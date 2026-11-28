@@ -3,9 +3,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { squadService } from '../services/squad.service';
 import type { PlayerProfile, SquadFilterDto } from '../types/squad.types';
+import { useAppState } from '@/contexts/AppStateContext';
 
 export function useSquads(initialGame: string = 'ALL') {
-  const [activeGame, setActiveGame] = useState<string>(initialGame);
+  const { squadActiveGame, setSquadActiveGame } = useAppState();
+  const activeGame = squadActiveGame || initialGame;
   const [players, setPlayers] = useState<PlayerProfile[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export function useSquads(initialGame: string = 'ALL') {
   }, [activeGame, fetchPlayers]);
 
   const selectGame = (game: string) => {
-    setActiveGame(game);
+    setSquadActiveGame(game);
   };
 
   const invitePlayer = async (playerId: string, roomId?: string) => {

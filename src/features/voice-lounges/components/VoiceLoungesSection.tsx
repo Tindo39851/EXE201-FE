@@ -8,12 +8,15 @@ import { CreateRoomModal } from './CreateRoomModal';
 import { ActiveRoom } from './ActiveRoom';
 import { useVoiceRooms } from '../hooks/useVoiceRooms';
 import type { VoiceRoom } from '../types/voice.types';
+import { useAppState } from '@/contexts/AppStateContext';
+import { useVoiceSession } from '@/contexts/VoiceSessionContext';
 
 export const VoiceLoungesSection: React.FC = () => {
   const searchParams = useSearchParams();
   const joinRoomParam = searchParams.get('joinRoom') || searchParams.get('roomId');
 
-  const [activeJoinedRoom, setActiveJoinedRoom] = useState<VoiceRoom | null>(null);
+  const { activeJoinedRoom, setActiveJoinedRoom } = useAppState();
+  const { isRoomMinimized, setIsRoomMinimized, leaveRoom } = useVoiceSession();
   const [hasAutoJoined, setHasAutoJoined] = useState(false);
 
   const {
@@ -48,12 +51,15 @@ export const VoiceLoungesSection: React.FC = () => {
   }, [joinRoomParam, hasAutoJoined, rooms]);
 
   // If user is currently in a room, render the inside room view (Screenshot 2)
-  if (activeJoinedRoom) {
+  if (activeJoinedRoom && !isRoomMinimized) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <ActiveRoom
           initialRoom={activeJoinedRoom}
-          onLeave={() => setActiveJoinedRoom(null)}
+          onLeave={() => {
+            setActiveJoinedRoom(null);
+            setIsRoomMinimized(false);
+          }}
         />
       </div>
     );
@@ -87,6 +93,39 @@ export const VoiceLoungesSection: React.FC = () => {
           <span className="text-gray-400">PLAYERS ONLINE</span>
         </div>
       </div>
+
+      {/* Active Voice Session Banner when Minimized */}
+      {activeJoinedRoom && (
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-gt-cyan/50 bg-[#0B0F17]/90 px-5 py-3 shadow-[0_0_15px_rgba(0,240,255,0.15)]">
+          <div className="flex items-center gap-3">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
+            <div>
+              <div className="text-[10px] font-mono text-emerald-400 font-bold tracking-wider uppercase">
+                ĐANG KẾT NỐI VOICE CHAT
+              </div>
+              <div className="font-orbitron font-bold text-white text-sm">
+                {activeJoinedRoom.name}{' '}
+                <span className="text-xs font-mono text-gray-400 font-normal">({activeJoinedRoom.gameName})</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsRoomMinimized(false)}
+              className="px-4 py-2 rounded-xl border border-gt-cyan bg-gt-cyan/20 text-gt-cyan hover:bg-gt-cyan hover:text-black text-xs font-mono font-bold tracking-wider uppercase transition-all"
+            >
+              Mở lại phòng
+            </button>
+            <button
+              onClick={() => void leaveRoom()}
+              className="px-4 py-2 rounded-xl border border-rose-500/50 bg-rose-950/30 text-rose-300 hover:bg-rose-600 hover:text-white text-xs font-mono font-bold tracking-wider uppercase transition-all"
+            >
+              Rời phòng
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Filter Tabs & Search & Create */}
       <GameFilterTabs

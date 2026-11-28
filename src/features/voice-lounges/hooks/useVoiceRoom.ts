@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { getApiErrorMessage } from '@/services/api-client';
 import { voiceService } from '../services/voice.service';
 import type { VoiceRoom, ChatMessage } from '../types/voice.types';
+import { useAppState } from '@/contexts/AppStateContext';
 
 const sameMessages = (current: ChatMessage[], incoming: ChatMessage[]) =>
   current.length === incoming.length && current.every((message, index) => {
@@ -15,11 +16,21 @@ const sameMessages = (current: ChatMessage[], incoming: ChatMessage[]) =>
   });
 
 export function useVoiceRoom(roomId: string | null) {
+  const { voiceRoomMessages, setVoiceRoomMessages } = useAppState();
   const [room, setRoom] = useState<VoiceRoom | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    return (roomId && voiceRoomMessages[roomId]) ? voiceRoomMessages[roomId] : [];
+  });
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const roomGameId = room?.gameId;
+
+  // Sync initial cached messages if roomId changes
+  useEffect(() => {
+    if (roomId && voiceRoomMessages[roomId]) {
+      setMessages(voiceRoomMessages[roomId]);
+    }
+  }, [roomId, voiceRoomMessages]);
 
   // Load room details & sync presence
   const loadRoom = useCallback(async () => {
@@ -40,11 +51,15 @@ export function useVoiceRoom(roomId: string | null) {
     if (!roomId) return;
     try {
       const msgs = await voiceService.getMessages(roomId, roomGameId);
-      setMessages(current => sameMessages(current, msgs) ? current : msgs);
+      setMessages(current => {
+        if (sameMessages(current, msgs)) return current;
+        setVoiceRoomMessages(prev => ({ ...prev, [roomId]: msgs }));
+        return msgs;
+      });
     } catch (reason) {
       setError(getApiErrorMessage(reason, 'Không thể đồng bộ tin nhắn.'));
     }
-  }, [roomId, roomGameId]);
+  }, [roomId, roomGameId, setVoiceRoomMessages]);
 
   useEffect(() => {
     if (!roomId) {
@@ -75,6 +90,10 @@ export function useVoiceRoom(roomId: string | null) {
       room?.gameId
     );
     setMessages(prev => [...prev, sent]);
+    setVoiceRoomMessages(prev => ({
+      ...prev,
+      [roomId]: [...(prev[roomId] || []), sent],
+    }));
   };
 
   return {

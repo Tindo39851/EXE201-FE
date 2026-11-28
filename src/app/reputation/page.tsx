@@ -7,9 +7,10 @@ import { ArrowLeft, ShieldCheck, Award, ShieldAlert, Plus } from 'lucide-react';
 import { useReputation } from '@/features/reputation';
 import { ReviewModal } from '@/components/ui/ReviewModal';
 import { ReportModal } from '@/components/ui/ReportModal';
+import { useAppState } from '@/contexts/AppStateContext';
 
 export default function ReputationPage() {
-  const [activeTab, setActiveTab] = useState<'Overview' | 'Reports' | 'Reviews' | 'Leaderboard'>('Overview');
+  const { reputationTab: activeTab, setReputationTab: setActiveTab } = useAppState();
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const { metrics, reports, reviews, refetch } = useReputation();

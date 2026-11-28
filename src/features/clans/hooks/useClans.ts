@@ -1,16 +1,31 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { clanService } from '../services/clan.service';
 import type { Clan, ClanFilterDto } from '../types/clan.types';
+import { useAppState } from '@/contexts/AppStateContext';
 
 export function useClans() {
+  const {
+    clanTier: activeTier,
+    setClanTier: setActiveTier,
+    clanRegion: activeRegion,
+    setClanRegion: setActiveRegion,
+    selectedClanId,
+    setSelectedClanId,
+  } = useAppState();
   const [clans, setClans] = useState<Clan[]>([]);
-  const [selectedClan, setSelectedClan] = useState<Clan | null>(null);
-  const [activeTier, setActiveTier] = useState<string>('ALL');
-  const [activeRegion, setActiveRegion] = useState<string>('ALL');
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  const selectedClan = useMemo(() => {
+    if (clans.length === 0) return null;
+    if (selectedClanId !== null) {
+      const match = clans.find((c) => c.id === selectedClanId);
+      if (match) return match;
+    }
+    return clans[0];
+  }, [clans, selectedClanId]);
 
   const fetchClans = useCallback(async (tier: string, region: string) => {
     setIsLoading(true);
@@ -19,15 +34,12 @@ export function useClans() {
       const filters: ClanFilterDto = { tier, region };
       const data = await clanService.getClans(filters);
       setClans(data);
-      if (data.length > 0 && (!selectedClan || !data.some(c => c.id === selectedClan.id))) {
-        setSelectedClan(data[0]);
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch clans');
     } finally {
       setIsLoading(false);
     }
-  }, [selectedClan]);
+  }, []);
 
   useEffect(() => {
     // Data loading is intentionally triggered by filter changes.
@@ -36,10 +48,7 @@ export function useClans() {
   }, [activeTier, activeRegion, fetchClans]);
 
   const selectClanById = (id: number) => {
-    const found = clans.find(c => c.id === id);
-    if (found) {
-      setSelectedClan(found);
-    }
+    setSelectedClanId(id);
   };
 
   return {

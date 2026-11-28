@@ -6,6 +6,7 @@ import { useSocialFeed } from '../hooks/useSocialFeed';
 import { socialService } from '../services/social.service';
 import type { SocialComment } from '../types/social.types';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAppState } from '@/contexts/AppStateContext';
 
 const TABS = ['ALL', 'LFG', 'TOURNAMENT', 'RECRUIT', 'ACHIEVEMENT'];
 
@@ -27,7 +28,10 @@ export const SocialFeedSection: React.FC = () => {
   } = useSocialFeed();
   const { user } = useAuth();
 
-  const [broadcastText, setBroadcastText] = useState('');
+  const {
+    socialBroadcastText: broadcastText,
+    setSocialBroadcastText: setBroadcastText,
+  } = useAppState();
   const [openComments, setOpenComments] = useState<string | number | null>(null);
   const [commentsByPost, setCommentsByPost] = useState<Record<string, SocialComment[]>>({});
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});

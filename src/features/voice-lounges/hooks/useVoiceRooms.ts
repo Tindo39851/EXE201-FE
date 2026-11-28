@@ -4,12 +4,17 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getApiErrorMessage } from '@/services/api-client';
 import { voiceService } from '../services/voice.service';
 import type { VoiceRoom, GameHubItem, CreateRoomDto } from '../types/voice.types';
+import { useAppState } from '@/contexts/AppStateContext';
 
 export function useVoiceRooms() {
+  const {
+    voiceActiveGameId: activeGameId,
+    setVoiceActiveGameId: setActiveGameId,
+    voiceSearchQuery: searchQuery,
+    setVoiceSearchQuery: setSearchQuery,
+  } = useAppState();
   const [games, setGames] = useState<GameHubItem[]>([]);
   const [rooms, setRooms] = useState<VoiceRoom[]>([]);
-  const [activeGameId, setActiveGameId] = useState<string>('all');
-  const [searchQuery, setSearchQuery] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '@/services/api-client';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAppState } from '@/contexts/AppStateContext';
 import { PremiumModal } from '@/components/ui/PremiumModal';
 
 interface AiRecommendation {
@@ -62,8 +63,12 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
   const [data, setData] = useState<AiResponseData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [premiumModalOpen, setPremiumModalOpen] = useState<boolean>(false);
-  const [preference, setPreference] = useState('');
-  const [appliedPreference, setAppliedPreference] = useState('');
+  const {
+    aiRoomPreference: preference,
+    setAiRoomPreference: setPreference,
+    aiRoomAppliedPreference: appliedPreference,
+    setAiRoomAppliedPreference: setAppliedPreference,
+  } = useAppState();
 
   const fetchRecommendations = useCallback(async () => {
     setLoading(true);

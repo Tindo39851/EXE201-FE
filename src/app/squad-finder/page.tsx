@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Navbar from '@/components/layout/Navbar';
 import { DiscordLobby, SquadFinderSection } from '@/features/squads';
 import { Users, Radio } from 'lucide-react';
+import { useAppState } from '@/contexts/AppStateContext';
 
 export default function SquadFinderPage() {
-  const [activeTab, setActiveTab] = useState<'players' | 'matchmaking'>('players');
+  const { squadFinderTab: activeTab, setSquadFinderTab: setActiveTab } = useAppState();
 
   return (
     <div className="min-h-screen bg-gt-bg text-gt-text flex flex-col font-rajdhani selection:bg-gt-cyan selection:text-black">

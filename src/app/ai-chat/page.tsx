@@ -17,6 +17,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import { PremiumModal } from '@/components/ui/PremiumModal';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAppState } from '@/contexts/AppStateContext';
 import { getApiErrorMessage } from '@/services/api-client';
 import { aiChatService } from '@/features/ai-chat/services/ai-chat.service';
 import type {
@@ -39,8 +40,13 @@ const SUGGESTIONS = [
 
 export default function AiChatPage() {
   const { user, loading: authLoading } = useAuth();
-  const [messages, setMessages] = useState<AiChatMessage[]>([WELCOME_MESSAGE]);
-  const [input, setInput] = useState('');
+  const {
+    aiMessages: messages,
+    setAiMessages: setMessages,
+    aiInput: input,
+    setAiInput: setInput,
+    resetAiChat,
+  } = useAppState();
   const [sending, setSending] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
   const [status, setStatus] = useState<AiStatusResponse | null>(null);
@@ -95,8 +101,7 @@ export default function AiChatPage() {
   };
 
   const resetChat = () => {
-    setMessages([WELCOME_MESSAGE]);
-    setInput('');
+    resetAiChat();
     setChatError(null);
   };
 

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Hash, Mic, ChevronDown, Check, Zap, Radio, Volume2, UserCheck } from 'lucide-react';
 import { useSquadMatchmaking } from '../hooks/useSquadMatchmaking';
+import { useAppState } from '@/contexts/AppStateContext';
 
 const REGIONS = ['VN', 'SEA', 'NA', 'EUW', 'KR', 'OCE'];
 
@@ -121,13 +122,36 @@ const GAME_RANKS_MAP: Record<string, string[]> = {
 };
 
 export const DiscordLobby: React.FC = () => {
-  const [selectedGame, setSelectedGame] = useState('LoL');
-  const [selectedChannel, setSelectedChannel] = useState('ranked-solo-duo');
-  const [selectedRole, setSelectedRole] = useState('Mid');
-  const [selectedRank, setSelectedRank] = useState('Diamond');
-  const [selectedRegion, setSelectedRegion] = useState('VN');
-  const [neededRoles, setNeededRoles] = useState<string[]>(['Jungle', 'Support']);
-  const [micRequired, setMicRequired] = useState(true);
+  const { discordLobby, setDiscordLobby } = useAppState();
+  const {
+    selectedGame,
+    selectedChannel,
+    selectedRole,
+    selectedRank,
+    selectedRegion,
+    neededRoles,
+    micRequired,
+  } = discordLobby;
+
+  const setSelectedGame = (val: string) => setDiscordLobby({ selectedGame: val });
+  const setSelectedChannel = (val: string) => setDiscordLobby({ selectedChannel: val });
+  const setSelectedRole = (val: string) => setDiscordLobby({ selectedRole: val });
+  const setSelectedRank = (val: string) => setDiscordLobby({ selectedRank: val });
+  const setSelectedRegion = (val: string) => setDiscordLobby({ selectedRegion: val });
+  const setNeededRoles = (val: string[] | ((prev: string[]) => string[])) => {
+    if (typeof val === 'function') {
+      setDiscordLobby((prev) => ({ ...prev, neededRoles: val(prev.neededRoles) }));
+    } else {
+      setDiscordLobby({ neededRoles: val });
+    }
+  };
+  const setMicRequired = (val: boolean | ((prev: boolean) => boolean)) => {
+    if (typeof val === 'function') {
+      setDiscordLobby((prev) => ({ ...prev, micRequired: val(prev.micRequired) }));
+    } else {
+      setDiscordLobby({ micRequired: val });
+    }
+  };
 
   const { isSearching, matchResult, error, startMatchmaking, resetMatchmaking } = useSquadMatchmaking();
 
@@ -135,14 +159,16 @@ export const DiscordLobby: React.FC = () => {
   const currentCategories = GAME_CHANNELS_MAP[selectedGame] || GAME_CHANNELS_MAP.LoL;
 
   const handleSelectGame = (gameId: string) => {
-    setSelectedGame(gameId);
     const ranks = GAME_RANKS_MAP[gameId] || GAME_RANKS_MAP.LoL;
-    setSelectedRank(ranks[Math.min(5, ranks.length - 1)]);
     const roles = GAME_ROLES_MAP[gameId] || GAME_ROLES_MAP.LoL;
-    setSelectedRole(roles.myRoles[0]);
-    setNeededRoles([roles.squadRoles[1], roles.squadRoles[2]]);
     const channelCat = GAME_CHANNELS_MAP[gameId] || GAME_CHANNELS_MAP.LoL;
-    setSelectedChannel(channelCat[0].channels[0].name);
+    setDiscordLobby({
+      selectedGame: gameId,
+      selectedRank: ranks[Math.min(5, ranks.length - 1)],
+      selectedRole: roles.myRoles[0],
+      neededRoles: [roles.squadRoles[1], roles.squadRoles[2]],
+      selectedChannel: channelCat[0].channels[0].name,
+    });
   };
 
   const toggleNeededRole = (role: string) => {

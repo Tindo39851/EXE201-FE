@@ -10,3 +10,4 @@ export * from './components/ActiveRoom';
 export * from './components/PlayerSlot';
 export * from './components/RoomChat';
 export * from './components/VoiceControls';
+export * from './components/PersistentVoiceBar';
