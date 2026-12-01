@@ -11,6 +11,8 @@ interface AuthContextType {
   register: (username: string, email: string, password: string) => Promise<void>;
   sendRegistrationOtp: (username: string, email: string) => Promise<void>;
   verifyRegistrationOtp: (username: string, email: string, password: string, otp: string) => Promise<void>;
+  sendForgotPasswordOtp: (email: string) => Promise<void>;
+  resetPassword: (email: string, otp: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (avatarUrl: string) => Promise<void>;
 }
@@ -22,6 +24,8 @@ const AuthContext = createContext<AuthContextType>({
   register: async () => {},
   sendRegistrationOtp: async () => {},
   verifyRegistrationOtp: async () => {},
+  sendForgotPasswordOtp: async () => {},
+  resetPassword: async () => {},
   logout: async () => {},
   updateProfile: async () => {},
 });
@@ -106,6 +110,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(unwrapAuthUser(res.data));
   };
 
+  const sendForgotPasswordOtp = async (email: string) => {
+    await apiClient.post('/auth/forgot-password', { email });
+  };
+
+  const resetPassword = async (email: string, otp: string, newPassword: string) => {
+    await apiClient.post('/auth/reset-password', { email, otp, newPassword });
+  };
+
   const logout = async () => {
     try {
       await apiClient.post('/auth/logout');
@@ -129,6 +141,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         register,
         sendRegistrationOtp,
         verifyRegistrationOtp,
+        sendForgotPasswordOtp,
+        resetPassword,
         logout,
         updateProfile,
       }}

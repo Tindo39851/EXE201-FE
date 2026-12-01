@@ -18,7 +18,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   defaultMode = 'login',
 }) => {
   const router = useRouter();
-  const [mode, setMode] = useState<'login' | 'register'>(defaultMode);
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(defaultMode);
   const [step, setStep] = useState<'form' | 'otp'>('form');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,15 +32,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
-  const { login, sendRegistrationOtp, verifyRegistrationOtp } = useAuth();
+  const { login, sendRegistrationOtp, verifyRegistrationOtp, sendForgotPasswordOtp, resetPassword } = useAuth();
 
   // Reset state when switching modes or closing
-  const handleSwitchMode = (newMode: 'login' | 'register') => {
+  const handleSwitchMode = (newMode: 'login' | 'register' | 'forgot') => {
     setMode(newMode);
     setStep('form');
     setErrorMsg(null);
     setSuccessNotice(null);
     setOtp('');
+    if (newMode === 'forgot') {
+      setPassword('');
+      setConfirmPassword('');
+    }
   };
 
   // Countdown timer for OTP
@@ -87,6 +91,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       } finally {
         setSubmitting(false);
       }
+    } else if (mode === 'forgot') {
+      // Forgot Password Step 1: Send Reset OTP
+      const cleanEmail = email.trim();
+      if (!cleanEmail) {
+        setErrorMsg('Vui lòng nhập email đã đăng ký tài khoản.');
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        await sendForgotPasswordOtp(cleanEmail);
+        setStep('otp');
+        setCountdown(300);
+        setOtp('');
+        setPassword('');
+        setConfirmPassword('');
+        setSuccessNotice(`Mã OTP đặt lại mật khẩu đã được gửi đến ${cleanEmail}.`);
+      } catch (err: unknown) {
+        setErrorMsg(getApiErrorMessage(err, 'Không thể gửi mã đặt lại mật khẩu. Vui lòng kiểm tra lại email.'));
+      } finally {
+        setSubmitting(false);
+      }
     } else {
       // Register Step 1: Validate & Send OTP
       if (password !== confirmPassword) {
@@ -124,6 +150,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
+    if (mode === 'forgot') {
+      if (password.length < 6) {
+        setErrorMsg('Mật khẩu mới phải chứa ít nhất 6 ký tự.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setErrorMsg('Mật khẩu mới và xác nhận mật khẩu không khớp nhau!');
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        await resetPassword(email.trim(), cleanOtp, password);
+        setMode('login');
+        setStep('form');
+        setOtp('');
+        setPassword('');
+        setConfirmPassword('');
+        setSuccessNotice('Đổi mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.');
+      } catch (err: unknown) {
+        setErrorMsg(getApiErrorMessage(err, 'Mã OTP không chính xác hoặc đã hết hạn.'));
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     setSubmitting(true);
     try {
       await verifyRegistrationOtp(username.trim(), email.trim(), password, cleanOtp);
@@ -145,7 +198,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMsg(null);
     setResending(true);
     try {
-      await sendRegistrationOtp(username.trim(), email.trim());
+      if (mode === 'forgot') {
+        await sendForgotPasswordOtp(email.trim());
+      } else {
+        await sendRegistrationOtp(username.trim(), email.trim());
+      }
       setCountdown(300);
       setSuccessNotice('Mã OTP mới đã được gửi lại thành công!');
     } catch (err: unknown) {
@@ -183,6 +240,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <h2 className="font-orbitron text-2xl font-black text-white uppercase tracking-wider text-glow-cyan">
             {mode === 'login'
               ? 'ACCESS TERMINAL'
+              : mode === 'forgot'
+              ? (step === 'otp' ? 'RESET PASSWORD' : 'PASSWORD RECOVERY')
               : step === 'otp'
               ? 'SECURITY CHECK'
               : 'INITIALIZE PROFILE'}
@@ -190,14 +249,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <p className="font-mono text-xs text-gt-text-dim mt-1">
             {mode === 'login'
               ? '// ENTER YOUR SQUAD CREDENTIALS'
+              : mode === 'forgot'
+              ? (step === 'otp' ? '// ENTER 6-DIGIT OTP & NEW PASSWORD' : '// VERIFY ACCOUNT EMAIL TO RESET PASSWORD')
               : step === 'otp'
               ? '// VERIFY 6-DIGIT SECURITY OTP CODE'
               : '// JOIN 62,000+ COMPETITIVE PLAYERS'}
           </p>
         </div>
 
-        {/* Tab switch (only in form step) */}
-        {step === 'form' && (
+        {/* Tab switch (only in login/register form step) */}
+        {step === 'form' && mode !== 'forgot' && (
           <div className="flex border border-gt-border mb-6 rounded-sm overflow-hidden p-1 bg-[#080B12]">
             <button
               type="button"
@@ -283,6 +344,46 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </p>
             </div>
 
+            {mode === 'forgot' && (
+              <>
+                <div>
+                  <label className="block text-gt-text-dim uppercase tracking-wider mb-1">
+                    New Password
+                  </label>
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
+                      className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-gt-text-dim uppercase tracking-wider mb-1">
+                    Confirm New Password
+                  </label>
+                  <div className="relative">
+                    <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Nhập lại mật khẩu mới"
+                      className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
             <div className="flex items-center justify-between pt-1">
               <button
                 type="button"
@@ -318,16 +419,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               className="w-full py-3.5 mt-2 font-orbitron text-xs font-black uppercase tracking-widest transition-all duration-300 cyber-cut shimmer-effect flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-gt-magenta to-pink-600 text-white glow-magenta"
             >
               <Sparkles size={14} />
-              <span>{submitting ? 'VERIFYING...' : 'VERIFY & FINISH SIGN UP'}</span>
+              <span>
+                {mode === 'forgot'
+                  ? (submitting ? 'RESETTING...' : 'RESET PASSWORD')
+                  : (submitting ? 'VERIFYING...' : 'VERIFY & FINISH SIGN UP')}
+              </span>
               <ArrowRight size={14} />
             </button>
           </form>
         ) : (
-          /* STEP 1: FORM (LOGIN OR REGISTER STEP 1) */
+          /* STEP 1: FORM (LOGIN, REGISTER, OR FORGOT PASSWORD STEP 1) */
           <form onSubmit={handleSubmitForm} className="space-y-4 font-mono text-xs">
             {errorMsg && (
               <div className="p-2.5 bg-gt-red/10 border border-gt-red/40 text-gt-red rounded-sm text-[11px] animate-fadeIn">
                 {errorMsg}
+              </div>
+            )}
+            {successNotice && (
+              <div className="p-2.5 bg-gt-cyan/10 border border-gt-cyan/40 text-gt-cyan rounded-sm text-[11px] animate-fadeIn">
+                {successNotice}
               </div>
             )}
             {mode === 'register' && (
@@ -366,22 +476,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </div>
 
-            <div>
-              <label className="block text-gt-text-dim uppercase tracking-wider mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
-                />
+            {mode !== 'forgot' && (
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-gt-text-dim uppercase tracking-wider">
+                    Password
+                  </label>
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchMode('forgot')}
+                      className="text-[11px] text-gt-cyan hover:underline cursor-pointer"
+                    >
+                      Quên mật khẩu?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                  />
+                </div>
               </div>
-            </div>
+            )}
 
             {mode === 'register' && (
               <div>
@@ -415,10 +538,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span>
                 {mode === 'login'
                   ? (submitting ? 'AUTHORIZING...' : 'AUTHORIZE ACCESS')
+                  : mode === 'forgot'
+                  ? (submitting ? 'SENDING OTP...' : 'SEND RESET OTP')
                   : (submitting ? 'SENDING OTP...' : 'CONTINUE TO VERIFY')}
               </span>
               <ArrowRight size={14} />
             </button>
+
+            {mode === 'forgot' && (
+              <div className="text-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchMode('login')}
+                  className="inline-flex items-center gap-1.5 text-gt-text-dim hover:text-gt-cyan transition-colors cursor-pointer text-xs"
+                >
+                  <ArrowLeft size={14} />
+                  <span>Quay lại đăng nhập</span>
+                </button>
+              </div>
+            )}
           </form>
         )}
 

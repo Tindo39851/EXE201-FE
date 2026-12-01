@@ -113,7 +113,7 @@ apiClient.interceptors.response.use(
   async (error: AxiosError<ApiError>) => {
     const originalRequest = error.config as RetryableRequest | undefined;
     const requestUrl = originalRequest?.url || '';
-    const isAuthRequest = /\/auth\/(login|register|direct-register|verify-registration-otp|send-registration-otp|refresh|refresh-token|logout)/.test(requestUrl);
+    const isAuthRequest = /\/auth\/(login|register|direct-register|verify-registration-otp|send-registration-otp|forgot-password|reset-password|refresh|refresh-token|logout)/.test(requestUrl);
 
     if (error.response?.status === 401 && originalRequest && !isAuthRequest) {
       if (!originalRequest._authRetry) {
