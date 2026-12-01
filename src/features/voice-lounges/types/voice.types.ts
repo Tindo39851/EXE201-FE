@@ -45,6 +45,7 @@ export interface VoiceRoom {
   onlineCount: number;
   members: VoiceMember[];
   isLocked?: boolean;
+  hasPassword?: boolean;
   isDefault?: boolean;
   ownerId?: string;
   ownerUsername?: string;
@@ -56,6 +57,7 @@ export interface GameHubItem {
   name: string;
   shortName: string;
   count: number;
+  onlineCount?: number;
 }
 
 export interface ChatMessage {
@@ -66,6 +68,7 @@ export interface ChatMessage {
   authorAvatarLetter?: string;
   authorColor?: string;
   content: string;
+  imageUrl?: string | null;
   createdAt: string;
   isSystem?: boolean;
 }
@@ -80,6 +83,7 @@ export interface CreateRoomDto {
   description?: string;
   capacity: number;
   visibility?: RoomVisibility;
+  password?: string;
 }
 
 export interface VoiceJoinCredentials {

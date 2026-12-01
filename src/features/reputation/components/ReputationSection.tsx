@@ -21,10 +21,10 @@ export const ReputationSection: React.FC = () => {
       <div className="flex justify-between items-end pb-3 border-b border-gt-border/70">
         <div>
           <span className="text-gt-red section-label mb-1">
-            SECTION_04 // PLAYER INTEGRITY ENGINE
+            ĐÁNH GIÁ ĐỘ TIN CẬY
           </span>
           <h2 className="font-orbitron text-2xl font-extrabold text-white tracking-wide flex items-center gap-2">
-            REPUTATION SYSTEM
+            HỆ THỐNG UY TÍN
             <ShieldCheck size={20} className="text-gt-cyan animate-pulse" />
           </h2>
         </div>
@@ -33,7 +33,7 @@ export const ReputationSection: React.FC = () => {
           href="/reputation"
           className="group font-mono text-xs text-gt-cyan hover:text-white transition-colors uppercase tracking-widest flex items-center gap-1.5"
         >
-          <span>FULL ENGINE</span>
+          <span>XEM CHI TIẾT</span>
           <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>

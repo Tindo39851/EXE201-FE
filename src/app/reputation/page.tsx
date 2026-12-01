@@ -28,34 +28,44 @@ export default function ReputationPage() {
             className="inline-flex items-center gap-1.5 font-mono text-xs text-gt-cyan hover:text-white transition-colors mb-4 group tracking-wider uppercase"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-            <span>BACK TO HOME</span>
+            <span>Quay lại trang chủ</span>
           </Link>
 
           <div className="section-label text-gt-orange mb-1 font-mono text-xs uppercase tracking-widest">
-            REP_00 // PLAYER INTEGRITY ENGINE
+            Đánh giá &amp; Minh bạch cộng đồng
           </div>
 
           <h1 className="font-orbitron text-3xl md:text-5xl font-black uppercase text-white tracking-widest flex items-center gap-3">
-            REPUTATION SYSTEM
+            HỆ THỐNG UY TÍN
             <ShieldCheck size={32} className="text-gt-cyan" />
           </h1>
         </div>
 
         {/* Interactive Tabs */}
         <div className="flex border-b border-gt-border/80 mb-8 overflow-x-auto gap-1">
-          {(['Overview', 'Reports', 'Reviews', 'Leaderboard'] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-6 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm cursor-pointer whitespace-nowrap ${
-                activeTab === tab
-                  ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
-                  : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+          {(['Overview', 'Reports', 'Reviews', 'Leaderboard'] as const).map((tab) => {
+            const tabLabel =
+              tab === 'Overview'
+                ? 'Tổng quan'
+                : tab === 'Reports'
+                ? 'Báo cáo vi phạm'
+                : tab === 'Reviews'
+                ? 'Đánh giá đồng đội'
+                : 'Bảng xếp hạng';
+            return (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-6 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm cursor-pointer whitespace-nowrap ${
+                  activeTab === tab
+                    ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                    : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
+                }`}
+              >
+                {tabLabel}
+              </button>
+            );
+          })}
         </div>
 
         {/* Stats Bar */}
@@ -65,37 +75,37 @@ export default function ReputationPage() {
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-cyan mb-1">
                 {metrics ? `${metrics.avgRepScore}` : '9.1'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Avg Rep Score</div>
+              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Điểm uy tín TB</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-green mb-1">
                 {metrics ? metrics.squadsFormed.toLocaleString() : '62,100'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Squads Formed</div>
+              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Đội đã ghép</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-magenta mb-1">
                 {metrics ? metrics.activeNow.toLocaleString() : '1,203'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Active Now</div>
+              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Đang hoạt động</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-yellow mb-1">
                 {metrics ? metrics.totalSessions.toLocaleString() : '284,103'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Total Sessions</div>
+              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Phiên chơi</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-green mb-1">
                 {metrics ? `${metrics.toxicityRate}%` : '0.4%'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Toxicity Rate</div>
+              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Tỉ lệ vi phạm</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gt-cyan via-gt-magenta to-gt-yellow mb-1">
                 {metrics ? `${metrics.successRate}%` : '97.8%'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Success Rate</div>
+              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Hoàn thành tốt</div>
             </div>
           </div>
         </div>
@@ -156,10 +166,10 @@ export default function ReputationPage() {
               <div className="flex justify-between items-start mb-6 pb-2 border-b border-gt-border/60">
                 <div>
                   <div className="section-label text-gt-red mb-1 font-mono text-[10px] uppercase tracking-wide">
-                    RPT_LIVE // ENFORCEMENT
+                    Giám sát cộng đồng
                   </div>
                   <h2 className="font-orbitron text-base font-bold text-white uppercase flex items-center gap-2">
-                    RECENT REPORTS
+                    BÁO CÁO GẦN ĐÂY
                     <ShieldAlert size={16} className="text-gt-red" />
                   </h2>
                 </div>
@@ -168,11 +178,11 @@ export default function ReputationPage() {
                     onClick={() => setReportModalOpen(true)}
                     className="px-2.5 py-1 bg-gt-red/15 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/60 text-[11px] font-mono uppercase tracking-wider rounded-sm cyber-cut-sm transition-all flex items-center gap-1 cursor-pointer"
                   >
-                    <Plus size={12} /> Report
+                    <Plus size={12} /> Báo cáo
                   </button>
                   <div className="hidden sm:flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-gt-green animate-pulse"></span>
-                    <span className="font-mono text-xs text-gt-green uppercase tracking-wide font-semibold">Monitoring Active</span>
+                    <span className="font-mono text-xs text-gt-green uppercase tracking-wide font-semibold">Đang theo dõi</span>
                   </div>
                 </div>
               </div>
@@ -196,10 +206,10 @@ export default function ReputationPage() {
               <div className="flex justify-between items-start mb-6 pb-2 border-b border-gt-border/60">
                 <div>
                   <div className="section-label text-gt-magenta mb-1 font-mono text-[10px] uppercase tracking-wide">
-                    REV_LIVE // COMMUNITY REVIEWS
+                    Phản hồi từ người chơi
                   </div>
                   <h2 className="font-orbitron text-base font-bold text-white uppercase flex items-center gap-2">
-                    RECENT REVIEWS
+                    ĐÁNH GIÁ GẦN ĐÂY
                     <Award size={16} className="text-gt-yellow" />
                   </h2>
                 </div>
@@ -207,7 +217,7 @@ export default function ReputationPage() {
                   onClick={() => setReviewModalOpen(true)}
                   className="px-2.5 py-1 bg-gt-magenta/15 hover:bg-gt-magenta text-gt-magenta hover:text-white border border-gt-magenta/60 text-[11px] font-mono uppercase tracking-wider rounded-sm cyber-cut-sm transition-all flex items-center gap-1 cursor-pointer"
                 >
-                  <Plus size={12} /> Endorse
+                  <Plus size={12} /> Đánh giá
                 </button>
               </div>
 

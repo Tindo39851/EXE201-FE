@@ -2,13 +2,23 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { PlayerCard } from './PlayerCard';
 import { AiSquadRecommendations } from './AiSquadRecommendations';
 import { MySquadProfileModal } from './MySquadProfileModal';
 import { useSquads } from '../hooks/useSquads';
 import { squadService } from '../services/squad.service';
-import { Gamepad2, ArrowRight, UserCheck, Zap, Loader2 } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Gamepad2,
+  Loader2,
+  UserCheck,
+  Zap,
+} from 'lucide-react';
+
+const PAGE_SIZE = 6;
 
 const GAMES = [
   'ALL',
@@ -20,9 +30,22 @@ const GAMES = [
 
 export const SquadFinderSection: React.FC = () => {
   const router = useRouter();
+  const pathname = usePathname();
+  const isOnSquadFinderPage = pathname === '/squad-finder';
   const { players, activeGame, selectGame, invitePlayer, isLoading, refetch } = useSquads('ALL');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [matchmaking, setMatchmaking] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(players.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const paginatedPlayers = players.slice(startIndex, startIndex + PAGE_SIZE);
+
+  const handleSelectGame = (game: string) => {
+    selectGame(game);
+    setCurrentPage(1);
+  };
 
   const handleQuickMatch = async () => {
     setMatchmaking(true);
@@ -66,14 +89,14 @@ export const SquadFinderSection: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-gt-border/60">
           <div className="flex flex-col gap-1.5">
             <span className="section-label text-gt-cyan">
-              SECTION_02 // LIVE PLAYERS
+              Cộng đồng đang tìm đồng đội
             </span>
             <div className="flex items-center gap-3">
               <h2 className="font-orbitron text-2xl sm:text-3xl font-extrabold text-white uppercase tracking-wider text-glow-cyan">
-                SQUAD FINDER
+                TÌM ĐỒNG ĐỘI
               </h2>
-              <span className="px-2 py-0.5 rounded-full bg-gt-cyan/10 border border-gt-cyan/30 text-gt-cyan font-mono text-[11px] font-bold">
-                {players.length} ONLINE
+              <span className="px-2.5 py-0.5 rounded-full bg-gt-cyan/10 border border-gt-cyan/30 text-gt-cyan font-mono text-[11px] font-bold">
+                {players.length} đang tìm đội
               </span>
             </div>
           </div>
@@ -114,14 +137,14 @@ export const SquadFinderSection: React.FC = () => {
             return (
               <button
                 key={game}
-                onClick={() => selectGame(game)}
+                onClick={() => handleSelectGame(game)}
                 className={`whitespace-nowrap font-mono text-xs uppercase tracking-wider px-4 py-2 transition-all duration-300 border cyber-cut-sm cursor-pointer select-none ${
                   isActive
                     ? 'bg-gt-cyan text-black border-gt-cyan font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)] scale-105'
                     : 'bg-[#0D121B] text-gt-text-dim border-gt-border hover:border-gt-cyan/50 hover:text-gt-cyan'
                 }`}
               >
-                {game}
+                {game === 'ALL' ? 'Tất cả' : game}
               </button>
             );
           })}
@@ -131,35 +154,95 @@ export const SquadFinderSection: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {isLoading ? (
             <div className="col-span-full py-12 text-center text-gt-cyan font-mono text-sm">
-              CONNECTING TO SQUAD ENGINE...
+              Đang tải danh sách người chơi...
             </div>
-          ) : players.length > 0 ? (
-            players.map((player) => (
+          ) : paginatedPlayers.length > 0 ? (
+            paginatedPlayers.map((player) => (
               <PlayerCard key={player.id} player={player} onInvite={invitePlayer} />
             ))
           ) : (
             <div className="col-span-full py-16 text-center border border-dashed border-gt-border rounded-sm bg-gt-bg-card">
               <Gamepad2 size={36} className="mx-auto text-gt-text-dim mb-3 animate-bounce" />
               <p className="font-mono text-sm text-gt-text-dim uppercase tracking-wider">
-                No active squads in queue for {activeGame}.
+                Không có người chơi đang tìm đội cho {activeGame}.
               </p>
               <button
-                onClick={() => selectGame('ALL')}
-                className="mt-4 px-4 py-1.5 border border-gt-cyan text-gt-cyan font-orbitron text-xs uppercase"
+                onClick={() => handleSelectGame('ALL')}
+                className="mt-4 px-4 py-1.5 border border-gt-cyan text-gt-cyan font-orbitron text-xs uppercase cursor-pointer"
               >
-                View All Games
+                Xem tất cả game
               </button>
             </div>
           )}
         </div>
+
+        {/* Pagination Controls */}
+        {!isLoading && players.length > 0 && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-gt-border/50 text-xs">
+            <div className="font-mono text-gt-text-dim">
+              Hiển thị{' '}
+              <span className="text-white font-semibold">
+                {startIndex + 1}–{Math.min(startIndex + PAGE_SIZE, players.length)}
+              </span>{' '}
+              / <span className="text-white font-semibold">{players.length}</span> người chơi ·{' '}
+              <span className="text-gt-cyan font-semibold">
+                Trang {safePage} / {totalPages}
+              </span>
+              {totalPages === 1 && (
+                <span className="ml-2 text-emerald-400">(Đã hiển thị toàn bộ)</span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-gt-border bg-[#0D121B] text-gt-text-dim hover:text-white hover:border-gt-cyan/50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              >
+                <ChevronLeft size={14} />
+                Trước
+              </button>
+
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(page => (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => setCurrentPage(page)}
+                  className={`min-w-8 px-2.5 py-1.5 rounded-sm border font-mono text-xs transition-colors cursor-pointer ${
+                    page === safePage
+                      ? 'bg-gt-cyan text-black border-gt-cyan font-bold'
+                      : 'bg-[#0D121B] text-gt-text-dim border-gt-border hover:text-white hover:border-gt-cyan/50'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-gt-border bg-[#0D121B] text-gt-text-dim hover:text-white hover:border-gt-cyan/50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              >
+                Sau
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
         
         {/* Browse All Button */}
-        <div className="mt-8 flex justify-center">
+        <div className="mt-4 flex justify-center">
           <Link
-            href="/squad-finder"
+            href={isOnSquadFinderPage ? '/voice-lounges' : '/squad-finder'}
             className="group relative font-orbitron font-extrabold uppercase text-xs tracking-widest text-gt-cyan border border-gt-cyan/80 bg-gt-bg-card/80 px-10 py-4 cyber-cut hover:bg-gt-cyan hover:text-black transition-all duration-300 shadow-[0_0_20px_rgba(0,240,255,0.2)] hover:shadow-[0_0_30px_rgba(0,240,255,0.7)] flex items-center gap-3 active:scale-95 shimmer-effect"
           >
-            <span>BROWSE ALL PLAYERS &amp; ROOMS</span>
+            <span>
+              {isOnSquadFinderPage
+                ? 'KHÁM PHÁ TẤT CẢ PHÒNG VOICE'
+                : 'XEM TẤT CẢ NGƯỜI CHƠI & PHÒNG'}
+            </span>
             <ArrowRight size={15} className="group-hover:translate-x-1.5 transition-transform" />
           </Link>
         </div>

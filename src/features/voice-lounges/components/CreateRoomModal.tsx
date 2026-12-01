@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Mic, Users, Shield } from 'lucide-react';
+import { X, Mic, Users, Shield, Lock, Eye, EyeOff } from 'lucide-react';
 import type {
   CreateRoomDto,
   RoomPersonalityTag,
@@ -12,6 +12,7 @@ import { getApiErrorMessage } from '@/services/api-client';
 
 interface CreateRoomModalProps {
   isOpen: boolean;
+  defaultGameId?: string;
   onClose: () => void;
   onSubmit: (dto: CreateRoomDto) => Promise<VoiceRoom>;
 }
@@ -64,17 +65,28 @@ export const ROOM_PERSONALITY_TAGS: RoomPersonalityTag[] = [
 
 export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
   isOpen,
+  defaultGameId,
   onClose,
   onSubmit,
 }) => {
+  const initialGameId =
+    defaultGameId && GAME_RANK_DATA[defaultGameId] ? defaultGameId : 'valorant';
+  const initialGameData = GAME_RANK_DATA[initialGameId];
+
   const [name, setName] = useState('');
-  const [gameId, setGameId] = useState('valorant');
-  const [rank, setRank] = useState('Diamond');
-  const [playstyle, setPlaystyle] = useState('Leo Rank (Climbing)');
+  const [gameId, setGameId] = useState(initialGameId);
+  const [rank, setRank] = useState(
+    initialGameId === 'valorant' ? 'Diamond' : initialGameData.ranks[0]
+  );
+  const [playstyle, setPlaystyle] = useState(
+    initialGameData.playstyles[1] ?? initialGameData.playstyles[0]
+  );
   const [capacity, setCapacity] = useState(5);
   const [visibility, setVisibility] = useState<RoomVisibility>('Public');
   const [personalityTags, setPersonalityTags] = useState<RoomPersonalityTag[]>([]);
   const [description, setDescription] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -115,10 +127,13 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
         visibility,
         personalityTags,
         description: description.trim() || undefined,
+        password: password.trim() || undefined,
       });
       setName('');
       setPersonalityTags([]);
       setDescription('');
+      setPassword('');
+      setShowPassword(false);
       onClose();
     } catch (error: unknown) {
       setSubmitError(getApiErrorMessage(error, 'Không thể tạo voice room. Vui lòng thử lại.'));
@@ -138,16 +153,17 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             </div>
             <div>
               <h2 className="font-orbitron font-bold text-lg text-white tracking-wide">
-                CREATE VOICE LOUNGE
+                TẠO PHÒNG VOICE MỚI
               </h2>
               <p className="text-xs font-mono text-gray-400">
-                Setup room parameters and invite operatives (4 Supported Games)
+                Thiết lập phòng và mời đồng đội (Hỗ trợ 4 tựa game chính)
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-800/60 transition-colors"
+            aria-label="Đóng"
+            className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-gray-800/60 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -158,13 +174,13 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
           {/* Room Name */}
           <div>
             <label className="block text-xs font-mono text-gray-300 uppercase tracking-wider mb-2">
-              Room Name
+              Tên phòng
             </label>
             <input
               type="text"
               required
               maxLength={50}
-              placeholder="e.g. Leo rank tryhard, mic tốt 🎙️"
+              placeholder="VD: Leo rank tryhard, có mic vui vẻ..."
               value={name}
               onChange={e => setName(e.target.value)}
               className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg px-4 py-2.5 text-sm text-white placeholder-gray-500 font-rajdhani font-semibold outline-none transition-colors"
@@ -227,7 +243,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
           {/* Game Selection */}
           <div>
             <label className="block text-xs font-mono text-gray-300 uppercase tracking-wider mb-2">
-              Game Discipline
+              Tựa game
             </label>
             <select
               value={gameId}
@@ -247,7 +263,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             {/* Field 1: Bậc Rank */}
             <div>
               <label className="block text-xs font-mono text-gray-300 uppercase tracking-wider mb-2">
-                Bậc Rank (Rank Tier)
+                Bậc Rank
               </label>
               <select
                 value={rank}
@@ -255,7 +271,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                 className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg px-3 py-2.5 text-xs text-white font-mono outline-none"
               >
                 <option value="Tất cả rank" className="bg-[#0B0F17]">
-                  Tất cả rank (All Ranks)
+                  Tất cả rank
                 </option>
                 {currentRankData.ranks.map(r => (
                   <option key={r} value={r} className="bg-[#0B0F17]">
@@ -268,7 +284,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             {/* Field 2: Chế độ & Mục tiêu */}
             <div>
               <label className="block text-xs font-mono text-gray-300 uppercase tracking-wider mb-2">
-                Chế độ & Mục tiêu (Play Mode)
+                Chế độ & Mục tiêu
               </label>
               <select
                 value={playstyle}
@@ -289,7 +305,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             <div className="flex justify-between items-center mb-2">
               <label className="text-xs font-mono text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-gt-cyan" />
-                <span>Squad Capacity: {capacity} Players</span>
+                <span>Sức chứa tối đa: {capacity} người</span>
               </label>
             </div>
             <input
@@ -301,9 +317,9 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
               className="w-full accent-gt-cyan cursor-pointer"
             />
             <div className="flex justify-between text-[10px] font-mono text-gray-500 mt-1">
-              <span>Duo (2)</span>
-              <span>Squad (5)</span>
-              <span>Raid (12)</span>
+              <span>Đôi (2)</span>
+              <span>Đội 5 (5)</span>
+              <span>Nhóm lớn (12)</span>
             </div>
           </div>
 
@@ -311,23 +327,60 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
           <div>
             <label className="block text-xs font-mono text-gray-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5 text-amber-400" />
-              <span>Visibility Access</span>
+              <span>Quyền truy cập</span>
             </label>
             <div className="grid grid-cols-3 gap-2">
-              {(['Public', 'Clan Only', 'Rank Tryhard'] as RoomVisibility[]).map(v => (
-                <button
-                  type="button"
-                  key={v}
-                  onClick={() => setVisibility(v)}
-                  className={`px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider border transition-colors ${
-                    visibility === v
-                      ? 'bg-gt-cyan/15 border-gt-cyan text-gt-cyan font-bold'
-                      : 'bg-[#121824] border-gray-800 text-gray-400 hover:text-white'
-                  }`}
-                >
-                  {v}
-                </button>
-              ))}
+              {(['Public', 'Clan Only', 'Rank Tryhard'] as RoomVisibility[]).map(v => {
+                const label =
+                  v === 'Public' ? 'Công khai' : v === 'Clan Only' ? 'Chỉ Clan' : 'Tryhard';
+                return (
+                  <button
+                    type="button"
+                    key={v}
+                    onClick={() => setVisibility(v)}
+                    className={`px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
+                      visibility === v
+                        ? 'bg-gt-cyan/15 border-gt-cyan text-gt-cyan font-bold'
+                        : 'bg-[#121824] border-gray-800 text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Optional Room Password */}
+          <div>
+            <div className="flex items-center justify-between gap-3 mb-2">
+              <label htmlFor="room-password" className="text-xs font-mono text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5 text-amber-400" />
+                <span>Mật khẩu phòng <span className="normal-case text-gray-500">(tùy chọn)</span></span>
+              </label>
+              {password.trim() && (
+                <span className="text-[10px] font-mono text-amber-300">Yêu cầu mật khẩu khi vào</span>
+              )}
+            </div>
+            <div className="relative">
+              <input
+                id="room-password"
+                type={showPassword ? 'text' : 'password'}
+                maxLength={64}
+                autoComplete="new-password"
+                placeholder="Để trống nếu muốn mở phòng công khai"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg pl-4 pr-10 py-2.5 text-sm text-white placeholder-gray-500 font-rajdhani font-medium outline-none transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(prev => !prev)}
+                aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-white transition-colors cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
           </div>
 
@@ -342,16 +395,16 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-lg font-mono text-xs text-gray-400 hover:text-white transition-colors"
+              className="px-5 py-2.5 rounded-lg font-mono text-xs text-gray-400 hover:text-white transition-colors cursor-pointer"
             >
-              CANCEL
+              Hủy
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-gt-cyan text-gt-bg hover:bg-[#33f3ff] px-6 py-2.5 rounded-lg font-orbitron font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-[0_0_20px_rgba(0,240,255,0.3)] hover:shadow-[0_0_30px_rgba(0,240,255,0.5)] disabled:opacity-50"
+              className="bg-gt-cyan text-gt-bg hover:bg-[#33f3ff] px-6 py-2.5 rounded-lg font-orbitron font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-[0_0_20px_rgba(0,240,255,0.3)] hover:shadow-[0_0_30px_rgba(0,240,255,0.5)] disabled:opacity-50 cursor-pointer"
             >
-              {isSubmitting ? 'CREATING...' : 'LAUNCH ROOM'}
+              {isSubmitting ? 'Đang tạo...' : 'Tạo phòng'}
             </button>
           </div>
         </form>

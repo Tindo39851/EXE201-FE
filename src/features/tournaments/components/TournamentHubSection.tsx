@@ -16,10 +16,10 @@ export const TournamentHubSection: React.FC = () => {
       <div className="flex justify-between items-end pb-3 border-b border-gt-border/70">
         <div>
           <span className="text-gt-magenta section-label mb-1">
-            SECTION_04A // ESPORTS
+            GIẢI ĐẤU ESPORTS
           </span>
           <h2 className="font-orbitron text-2xl font-extrabold text-white tracking-wide flex items-center gap-2">
-            TOURNAMENT HUB
+            TRUNG TÂM GIẢI ĐẤU
             <span className="w-2 h-2 rounded-full bg-gt-magenta animate-ping"></span>
           </h2>
         </div>
@@ -28,7 +28,7 @@ export const TournamentHubSection: React.FC = () => {
           href="/tournament"
           className="group font-mono text-xs text-gt-cyan hover:text-white transition-colors uppercase tracking-widest flex items-center gap-1.5"
         >
-          <span>FULL ARENA</span>
+          <span>XEM TẤT CẢ GIẢI ĐẤU</span>
           <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>

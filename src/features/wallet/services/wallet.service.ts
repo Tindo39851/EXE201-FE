@@ -31,13 +31,37 @@ interface PaymentTransactionApiResponse {
   id?: string;
   orderCode: number;
   createdAt?: string;
-  method?: 'QR' | 'Card';
+  method?: string;
   amountVnd?: number;
   amountUsd?: number;
   status?: string;
   transferNote?: string;
   description?: string;
 }
+
+const formatTransactionTimestamp = (iso?: string): { createdAt: string; date: string; time: string } => {
+  const parsed = iso ? new Date(iso) : new Date();
+  const validDate = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const date = validDate.toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const time = validDate.toLocaleTimeString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  return { createdAt: validDate.toISOString(), date, time };
+};
+
+const mapTransactionStatus = (raw?: string): WalletTransaction['status'] => {
+  const upper = (raw || '').toUpperCase();
+  if (upper === 'SUCCESS') return 'Success';
+  if (upper === 'PENDING') return 'Pending';
+  if (upper === 'CANCELLED' || upper === 'EXPIRED') return 'Cancelled';
+  return 'Failed';
+};
 
 export const walletService = {
   async getBalance(): Promise<number> {
@@ -56,16 +80,39 @@ export const walletService = {
     const res = await apiClient.get<PaymentTransactionApiResponse[]>('/payment/transactions');
     const list = res.data;
     if (Array.isArray(list)) {
-      const mapped: WalletTransaction[] = list.map((item) => ({
-        id: item.id || `tx-${item.orderCode}`,
-        transactionId: `TXN-${item.orderCode}`,
-        date: item.createdAt ? item.createdAt.split('T')[0] : new Date().toISOString().split('T')[0],
-        method: item.method || 'QR',
-        amount: item.amountVnd || (item.amountUsd ? Math.round(item.amountUsd * USD_TO_VND_RATE) : 50000),
-        status: item.status === 'SUCCESS' ? 'Success' : item.status === 'PENDING' ? 'Pending' : 'Failed',
-        provider: item.method === 'Card' ? 'Credit Card' : 'PayOS VietQR',
-        note: item.transferNote || item.description,
-      }));
+      const mapped: WalletTransaction[] = list.map((item) => {
+        const ts = formatTransactionTimestamp(item.createdAt);
+        const upperMethod = (item.method || 'QR').toUpperCase();
+        const noteText = item.transferNote || item.description;
+        const lowerNote = (noteText || '').toLowerCase();
+        const rawAmount = item.amountVnd ?? (item.amountUsd ? Math.round(item.amountUsd * USD_TO_VND_RATE) : 50000);
+        const isDebit =
+          upperMethod === 'WALLET' ||
+          (typeof item.amountVnd === 'number' && item.amountVnd < 0) ||
+          lowerNote.includes('đăng ký') ||
+          lowerNote.includes('premium') ||
+          lowerNote.includes('mua gói');
+
+        return {
+          id: item.id || `tx-${item.orderCode}`,
+          orderCode: item.orderCode,
+          transactionId: `TXN-${item.orderCode}`,
+          createdAt: ts.createdAt,
+          date: ts.date,
+          time: ts.time,
+          method: item.method || 'QR',
+          direction: isDebit ? 'DEBIT' : 'CREDIT',
+          amount: Math.abs(rawAmount),
+          status: mapTransactionStatus(item.status),
+          provider:
+            upperMethod === 'WALLET'
+              ? 'Ví GameTrust'
+              : upperMethod === 'CARD'
+              ? 'Thẻ ngân hàng'
+              : 'PayOS VietQR',
+          note: noteText,
+        };
+      });
       return mapped;
     }
     throw new Error('Dữ liệu lịch sử giao dịch không hợp lệ.');
@@ -112,9 +159,7 @@ export const walletService = {
   },
 
   async createPayOSPaymentLink(amountVnd: number, provider: EWalletProvider = 'PAYOS'): Promise<PayOSCheckoutData> {
-    if (provider !== 'PAYOS') {
-      throw new Error(`${provider} chưa được kết nối. Vui lòng chọn PayOS.`);
-    }
+    void provider;
     try {
       const res = await apiClient.post<PaymentApiResponse>('/payment/create-payment-link', {
         amountVnd,
@@ -123,15 +168,20 @@ export const walletService = {
 
       const data = res.data as PaymentApiResponse;
       if (data && data.orderCode) {
-        const qrUrl = data.qrImageUrl || `https://img.vietqr.io/image/970422-0838939851-compact2.png?amount=${data.amountVnd}&addInfo=${encodeURIComponent(data.transferNote)}&accountName=DO%20TRONG%20TIN`;
+        const effectiveNote = data.transferNote || `GT${data.orderCode}`;
+        const accNum = data.accountNumber || '0838939851';
+        const accName = data.accountName || 'DO TRONG TIN';
+        const qrUrl =
+          data.qrImageUrl ||
+          `https://img.vietqr.io/image/970422-${accNum}-compact2.png?amount=${data.amountVnd}&addInfo=${encodeURIComponent(effectiveNote)}&accountName=${encodeURIComponent(accName)}`;
 
         return {
           orderCode: data.orderCode,
           amountVnd: data.amountVnd,
           amountUsd: data.amountUsd,
-          transferNote: data.transferNote,
-          accountNumber: data.accountNumber || '0838939851',
-          accountName: data.accountName || 'DO TRONG TIN',
+          transferNote: effectiveNote,
+          accountNumber: accNum,
+          accountName: accName,
           bankName: data.bankName || 'MBBank',
           qrUrl,
           checkoutUrl: data.checkoutUrl,
@@ -139,7 +189,15 @@ export const walletService = {
       }
       throw new Error('Dữ liệu cổng thanh toán không hợp lệ.');
     } catch (error: unknown) {
-      throw new Error(getApiErrorMessage(error, 'Không thể tạo cổng thanh toán PayOS. Vui lòng thử lại.'));
+      throw new Error(getApiErrorMessage(error, 'Không thể tạo mã VietQR. Vui lòng thử lại.'));
+    }
+  },
+
+  async cancelOrder(orderCode: number): Promise<void> {
+    try {
+      await apiClient.post(`/payment/cancel/${orderCode}`);
+    } catch (error: unknown) {
+      throw new Error(getApiErrorMessage(error, 'Không thể hủy lệnh nạp tiền.'));
     }
   },
 

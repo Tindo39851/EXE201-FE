@@ -1,70 +1,131 @@
 'use client';
 
 import React from 'react';
-import { MicOff, Volume2 } from 'lucide-react';
+import { MicOff, Volume2, Crown } from 'lucide-react';
 import type { VoiceMember } from '../types/voice.types';
+
+export type PlayerSlotDensity = 'solo' | 'duo' | 'quad' | 'medium' | 'compact';
 
 interface PlayerSlotProps {
   member?: VoiceMember | null;
   isEmpty?: boolean;
+  density?: PlayerSlotDensity;
 }
 
-export const PlayerSlot: React.FC<PlayerSlotProps> = ({ member, isEmpty }) => {
+const DENSITY_STYLES: Record<
+  PlayerSlotDensity,
+  {
+    card: string;
+    avatar: string;
+    name: string;
+    meta: string;
+    muteBadge: string;
+    muteIcon: string;
+  }
+> = {
+  solo: {
+    card: 'min-h-[300px] sm:min-h-[360px] w-full max-w-[460px] p-6',
+    avatar: 'w-28 h-28 text-4xl',
+    name: 'text-lg',
+    meta: 'text-xs',
+    muteBadge: '-bottom-1 -right-1 p-1.5',
+    muteIcon: 'w-4 h-4',
+  },
+  duo: {
+    card: 'min-h-[260px] sm:min-h-[310px] w-full p-5',
+    avatar: 'w-24 h-24 text-3xl',
+    name: 'text-base',
+    meta: 'text-xs',
+    muteBadge: '-bottom-1 -right-1 p-1.5',
+    muteIcon: 'w-4 h-4',
+  },
+  quad: {
+    card: 'min-h-[210px] sm:min-h-[240px] w-full p-4',
+    avatar: 'w-20 h-20 text-2xl',
+    name: 'text-sm',
+    meta: 'text-[11px]',
+    muteBadge: '-bottom-1 -right-1 p-1',
+    muteIcon: 'w-3.5 h-3.5',
+  },
+  medium: {
+    card: 'min-h-[180px] w-full p-4',
+    avatar: 'w-16 h-16 text-xl',
+    name: 'text-sm',
+    meta: 'text-[11px]',
+    muteBadge: '-bottom-0.5 -right-0.5 p-1',
+    muteIcon: 'w-3 h-3',
+  },
+  compact: {
+    card: 'min-h-[156px] w-full p-3',
+    avatar: 'w-14 h-14 text-lg',
+    name: 'text-xs',
+    meta: 'text-[10px]',
+    muteBadge: '-bottom-0.5 -right-0.5 p-1',
+    muteIcon: 'w-3 h-3',
+  },
+};
+
+export const PlayerSlot: React.FC<PlayerSlotProps> = ({
+  member,
+  isEmpty,
+  density = 'medium',
+}) => {
   if (isEmpty || !member) {
-    return (
-      <div className="w-48 h-56 rounded-xl border-2 border-dashed border-gray-800/80 bg-[#0B0F17]/40 flex flex-col items-center justify-center text-gray-600 hover:border-gt-cyan/30 transition-colors">
-        <div className="w-16 h-16 rounded-full border border-dashed border-gray-800 flex items-center justify-center text-xl font-mono text-gray-600 mb-3">
-          +
-        </div>
-        <span className="text-xs font-mono uppercase tracking-wider text-gray-600">
-          Empty Slot
-        </span>
-      </div>
-    );
+    return null;
   }
 
   const isCurrentUser = member.isCurrentUser || member.username === 'YOU';
   const isHost = member.isHost;
+  const size = DENSITY_STYLES[density];
 
   return (
     <div
       role="group"
-      aria-label={`${member.username} microphone ${member.muted ? 'muted' : 'active'}`}
-      className={`relative w-48 h-56 rounded-xl p-4 flex flex-col items-center justify-between transition-all duration-300 ${
+      aria-label={`${member.username} micro ${member.muted ? 'đang tắt' : 'đang bật'}`}
+      className={`relative rounded-2xl flex flex-col items-center justify-between transition-all duration-300 ${size.card} ${
+        member.isSpeaking ? 'ring-2 ring-emerald-400/70' : ''
+      } ${
         isCurrentUser
-          ? 'bg-[#0B0F17] border-2 border-gt-cyan shadow-[0_0_20px_rgba(0,240,255,0.25)]'
+          ? 'bg-[#0B0F17] border-2 border-gt-cyan shadow-[0_0_24px_rgba(0,240,255,0.22)]'
           : isHost
-          ? 'bg-[#0B0F17] border-2 border-amber-400/80 shadow-[0_0_20px_rgba(251,191,36,0.2)]'
+          ? 'bg-[#0B0F17] border-2 border-amber-400/80 shadow-[0_0_20px_rgba(251,191,36,0.18)]'
           : 'bg-[#0B0F17]/90 border border-gray-800/80 hover:border-gray-700'
       }`}
     >
       {/* Top badges / status */}
-      <div className="w-full flex items-center justify-between">
+      <div className="w-full flex items-center justify-between gap-2 min-h-[24px]">
         {member.isSpeaking ? (
-          <span className="flex items-center gap-1 text-[10px] font-mono text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/30">
+          <span className="flex items-center gap-1 text-[10px] font-mono font-semibold text-emerald-400 bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-500/40">
             <Volume2 className="w-3 h-3 animate-pulse" />
-            <span>SPEAKING</span>
+            <span>ĐANG NÓI</span>
+          </span>
+        ) : isHost ? (
+          <span className="flex items-center gap-1 text-[10px] font-mono font-semibold text-amber-300 bg-amber-950/40 px-2 py-0.5 rounded-full border border-amber-500/30">
+            <Crown className="w-3 h-3" />
+            <span>CHỦ PHÒNG</span>
           </span>
         ) : (
           <span />
         )}
 
         {isCurrentUser && (
-          <span className="text-[10px] font-orbitron font-bold text-gt-cyan bg-cyan-950/80 px-2 py-0.5 rounded border border-gt-cyan/50 tracking-wider">
-            YOU
+          <span className="text-[10px] font-orbitron font-bold text-gt-cyan bg-cyan-950/80 px-2 py-0.5 rounded-full border border-gt-cyan/50 tracking-wider">
+            BẠN
           </span>
         )}
       </div>
 
       {/* Avatar Circle */}
-      <div className="relative my-auto">
+      <div className="relative my-3">
         <div
-          className={`w-20 h-20 rounded-full flex items-center justify-center font-orbitron font-bold text-2xl transition-all duration-300 ${
-            isCurrentUser
-              ? 'border-2 border-gt-cyan bg-cyan-950/20 text-gt-cyan shadow-[0_0_15px_rgba(0,240,255,0.3)]'
+          className={`rounded-full flex items-center justify-center font-orbitron font-bold transition-all duration-300 ${size.avatar} ${
+            member.isSpeaking
+              ? 'border-2 border-emerald-400 bg-emerald-950/25 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.4)]'
+              : isCurrentUser
+              ? 'border-2 border-gt-cyan bg-cyan-950/20 text-gt-cyan shadow-[0_0_18px_rgba(0,240,255,0.3)]'
               : isHost
               ? 'border-2 border-amber-400 bg-amber-950/30 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.3)]'
-              : 'border border-gray-700 bg-gray-900 text-gray-300'
+              : 'border border-gray-700 bg-gray-900 text-gray-200'
           }`}
         >
           {member.avatarLetter || member.username[0].toUpperCase()}
@@ -72,21 +133,24 @@ export const PlayerSlot: React.FC<PlayerSlotProps> = ({ member, isEmpty }) => {
 
         {/* Muted Icon Badge */}
         {member.muted && (
-          <div className="absolute -bottom-1 -right-1 bg-rose-500 text-white rounded-full p-1 shadow-md">
-            <MicOff className="w-3.5 h-3.5" />
+          <div
+            title="Micro đang tắt"
+            className={`absolute bg-rose-600 text-white rounded-full shadow-md border border-[#0B0F17] ${size.muteBadge}`}
+          >
+            <MicOff className={size.muteIcon} />
           </div>
         )}
       </div>
 
       {/* User Info */}
       <div className="text-center w-full">
-        <h4 className="font-orbitron font-bold text-sm tracking-wider text-white truncate">
+        <h4 className={`font-orbitron font-bold tracking-wide text-white truncate ${size.name}`}>
           {member.username}
         </h4>
-        <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-gray-400 mt-1">
-          <span>{member.connectionQuality || member.role || 'Player'}</span>
+        <div className={`flex items-center justify-center gap-1.5 font-mono text-gray-400 mt-1 ${size.meta}`}>
+          <span>{member.connectionQuality || member.role || 'Thành viên'}</span>
           <span>·</span>
-          <span className="text-gray-300">{member.rank || 'Unranked'}</span>
+          <span className="text-gray-300">{member.rank || 'Chưa xếp hạng'}</span>
         </div>
       </div>
     </div>

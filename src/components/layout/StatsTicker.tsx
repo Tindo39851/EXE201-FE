@@ -1,13 +1,11 @@
 import React from 'react';
 
 const stats = [
-  { label: 'PLAYERS ONLINE', value: '62,100', color: 'text-gt-cyan' },
-  { label: 'REP SCORE AVG', value: '9.1/10', color: 'text-gt-green' },
-  { label: 'SESSIONS TODAY', value: '14,892', color: 'text-gt-yellow' },
-  { label: 'CLANS ACTIVE', value: '347', color: 'text-gt-cyan' },
-  { label: 'PLATFORM UPTIME', value: '99.97%', color: 'text-gt-green' },
-  { label: 'TOXICITY RATE', value: '0.4%', color: 'text-gt-red' },
-  { label: 'TEAMS FORMED', value: '8,441', color: 'text-gt-magenta' },
+  { label: 'THÀNH VIÊN ĐĂNG KÝ', value: 'CỘNG ĐỒNG VIỆT', color: 'text-gt-cyan' },
+  { label: 'PHÒNG VOICE LIVEKIT', value: 'HOẠT ĐỘNG 24/7', color: 'text-gt-green' },
+  { label: 'TỰA GAME HỖ TRỢ', value: 'VALORANT · LMHT · LIÊN QUÂN · FREE FIRE', color: 'text-gt-yellow' },
+  { label: 'ĐÁNH GIÁ UY TÍN', value: 'MINH BẠCH', color: 'text-gt-cyan' },
+  { label: 'NẠP VÍ VIETQR', value: 'PAYOS 24/7', color: 'text-gt-green' },
 ];
 
 export default function StatsTicker() {

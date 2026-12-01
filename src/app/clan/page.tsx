@@ -33,15 +33,15 @@ export default function ClanHubPage() {
             className="font-mono text-xs text-gt-cyan hover:text-white inline-flex items-center gap-1.5 group tracking-wider uppercase"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-            <span>BACK TO HOME</span>
+            <span>Quay lại trang chủ</span>
           </Link>
 
           <div className="space-y-1">
             <div className="text-gt-green font-mono text-xs tracking-widest uppercase section-label">
-              CLAN_00 // GUILD DIRECTORY
+              Cộng đồng đội nhóm
             </div>
             <h1 className="font-orbitron text-3xl sm:text-4xl font-black uppercase tracking-wider text-white flex items-center gap-3">
-              CLAN HUB
+              DANH SÁCH CLAN
               <Shield size={28} className="text-gt-cyan" />
             </h1>
           </div>
@@ -50,7 +50,7 @@ export default function ClanHubPage() {
         {/* Filters */}
         <div className="flex flex-wrap gap-6 items-center p-4 bg-[#0D121B] border border-gt-border rounded-sm">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs uppercase text-gt-text-dim mr-2 font-bold">FACTION TIER:</span>
+            <span className="font-mono text-xs uppercase text-gt-text-dim mr-2 font-bold">Hạng Clan:</span>
             <div className="flex flex-wrap gap-1.5">
               {TIERS.map(tier => (
                 <button
@@ -62,14 +62,14 @@ export default function ClanHubPage() {
                       : 'border border-gt-border text-gt-text-dim hover:border-gt-text-dim'
                   }`}
                 >
-                  {tier}
+                  {tier === 'ALL' ? 'Tất cả' : tier}
                 </button>
               ))}
             </div>
           </div>
           
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-mono text-xs uppercase text-gt-text-dim mr-2 font-bold">REGION:</span>
+            <span className="font-mono text-xs uppercase text-gt-text-dim mr-2 font-bold">Khu vực:</span>
             <div className="flex flex-wrap gap-1.5">
               {REGIONS.map(region => (
                 <button
@@ -81,7 +81,7 @@ export default function ClanHubPage() {
                       : 'border border-gt-border text-gt-text-dim hover:border-gt-text-dim'
                   }`}
                 >
-                  {region}
+                  {region === 'ALL' ? 'Tất cả' : region}
                 </button>
               ))}
             </div>
@@ -94,7 +94,7 @@ export default function ClanHubPage() {
           {/* Left Panel - Clan List */}
           <div className="lg:col-span-4 space-y-3">
             <div className="font-mono text-[11px] text-gt-text-dim uppercase tracking-wider mb-1">
-              {clans.length} CLANS REGISTERED
+              {clans.length} Clan đã đăng ký
             </div>
 
             {clans.map((clan) => {

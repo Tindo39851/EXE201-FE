@@ -1,22 +1,126 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Smile, ChevronRight, Hash } from 'lucide-react';
+import Image from 'next/image';
+import { Send, Smile, ChevronRight, Hash, ImagePlus, X } from 'lucide-react';
 import { getApiErrorMessage } from '@/services/api-client';
 import type { ChatMessage } from '../types/voice.types';
 
-interface RoomChatProps {
-  messages: ChatMessage[];
-  onSendMessage: (content: string) => Promise<void>;
+const QUICK_EMOJIS = [
+  '😂', '🔥', '👍', '❤️', '😭', '💀',
+  '🎯', '⚔️', '👑', '🎮', '🏆', '😎',
+  '🤝', '👀', '💯', '🎉', '😤', '🤯',
+  '🙏', '✨', '🚀', '🛡️', '⚡', '👋',
+];
+
+const MAX_DIMENSION = 800;
+const MAX_IMAGE_BYTES = 295_000;
+const QUALITY_STEPS = [0.82, 0.7, 0.55, 0.4];
+
+function estimateDataUrlBytes(dataUrl: string): number {
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx === -1) return dataUrl.length;
+  const base64 = dataUrl.slice(commaIdx + 1);
+  return Math.ceil((base64.length * 3) / 4);
 }
 
-export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage }) => {
+async function compressImageToDataUrl(
+  file: File
+): Promise<{ dataUrl: string; sizeKb: number }> {
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+    throw new Error('Chỉ hỗ trợ ảnh PNG, JPG, WEBP hoặc GIF.');
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new window.Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Không thể đọc tệp ảnh đã chọn.'));
+      el.src = objectUrl;
+    });
+
+    const scale = Math.min(1, MAX_DIMENSION / Math.max(img.width || 1, img.height || 1));
+    const targetWidth = Math.max(1, Math.round((img.width || 1) * scale));
+    const targetHeight = Math.max(1, Math.round((img.height || 1) * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Trình duyệt không hỗ trợ xử lý ảnh.');
+    }
+
+    ctx.fillStyle = '#0B0F17';
+    ctx.fillRect(0, 0, targetWidth, targetHeight);
+    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+    for (const quality of QUALITY_STEPS) {
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      const bytes = estimateDataUrlBytes(dataUrl);
+      if (bytes <= MAX_IMAGE_BYTES) {
+        return { dataUrl, sizeKb: Math.max(1, Math.round(bytes / 1024)) };
+      }
+    }
+
+    throw new Error('Ảnh sau khi nén vẫn vượt quá giới hạn 300KB. Hãy chọn ảnh nhỏ hơn.');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+interface RoomChatProps {
+  messages: ChatMessage[];
+  onSendMessage: (content: string, imageUrl?: string) => Promise<void>;
+  onCollapse?: () => void;
+}
+
+export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage, onCollapse }) => {
   const [inputText, setInputText] = useState('');
+  const [pendingImage, setPendingImage] = useState<{ dataUrl: string; sizeKb: number } | null>(null);
+  const [isCompressing, setIsCompressing] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const emojiContainerRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
   const previousLastMessageIdRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (!showEmojiPicker) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (emojiContainerRef.current && !emojiContainerRef.current.contains(event.target as Node)) {
+        setShowEmojiPicker(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowEmojiPicker(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showEmojiPicker]);
+
+  useEffect(() => {
+    if (!lightboxImage) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLightboxImage(null);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxImage]);
 
   useEffect(() => {
     const lastMessageId = messages.at(-1)?.id;
@@ -39,14 +143,37 @@ export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage }) =
     shouldAutoScrollRef.current = distanceFromBottom < 48;
   };
 
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setSendError(null);
+    setIsCompressing(true);
+    try {
+      const compressed = await compressImageToDataUrl(file);
+      setPendingImage(compressed);
+      inputRef.current?.focus();
+    } catch (error) {
+      setSendError(
+        error instanceof Error ? error.message : 'Không thể xử lý ảnh vừa chọn.'
+      );
+    } finally {
+      setIsCompressing(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputText.trim() || isSending) return;
+    const trimmed = inputText.trim();
+    if ((!trimmed && !pendingImage) || isSending || isCompressing) return;
     setIsSending(true);
     setSendError(null);
     try {
-      await onSendMessage(inputText.trim());
+      await onSendMessage(trimmed, pendingImage?.dataUrl);
       setInputText('');
+      setPendingImage(null);
+      setShowEmojiPicker(false);
     } catch (error) {
       setSendError(getApiErrorMessage(error, 'Không thể gửi tin nhắn. Vui lòng thử lại.'));
     } finally {
@@ -54,93 +181,242 @@ export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage }) =
     }
   };
 
+  const handleSelectEmoji = (emoji: string) => {
+    setInputText(prev => prev + emoji);
+    inputRef.current?.focus();
+  };
+
+  const canSend = (Boolean(inputText.trim()) || Boolean(pendingImage)) && !isSending && !isCompressing;
+
   return (
-    <div className="w-80 lg:w-96 bg-[#0B0F17]/95 border-l border-gray-800/80 flex flex-col h-full">
-      {/* Chat Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800/80 bg-[#0B0F17]">
-        <div className="flex items-center gap-2 text-gray-200">
-          <Hash className="w-4 h-4 text-gray-500" />
-          <span className="font-mono text-xs uppercase tracking-wider font-semibold">
-            room-chat
-          </span>
-        </div>
-        <button className="text-gray-500 hover:text-gray-300 p-1 rounded transition-colors">
-          <ChevronRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* Messages Scroll Area */}
-      <div
-        ref={scrollAreaRef}
-        onScroll={handleChatScroll}
-        className="flex-1 p-4 overflow-y-auto space-y-4 scrollbar-thin scrollbar-thumb-gray-800"
-      >
-        {messages.map(msg => {
-          if (msg.isSystem) {
-            return (
-              <div
-                key={msg.id}
-                className="text-center text-[11px] font-mono text-gray-500 py-1 italic"
-              >
-                {msg.content}
-              </div>
-            );
-          }
-
-          return (
-            <div key={msg.id} className="flex items-start gap-2.5 group">
-              {/* Avatar circle */}
-              <div className="w-7 h-7 rounded-full bg-cyan-950/60 border border-gt-cyan/40 text-gt-cyan flex items-center justify-center text-xs font-orbitron font-bold shrink-0 mt-0.5">
-                {msg.authorAvatarLetter || (msg.authorUsername || 'U')[0].toUpperCase()}
-              </div>
-
-              {/* Message details */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-baseline gap-2 mb-0.5">
-                  <span className="font-orbitron font-bold text-xs text-gt-cyan tracking-wider">
-                    {msg.authorUsername}
-                  </span>
-                  <span className="text-[10px] font-mono text-gray-500">
-                    {msg.createdAt}
-                  </span>
-                </div>
-                <p className="text-xs text-gray-300 font-rajdhani font-medium leading-relaxed break-words">
-                  {msg.content}
-                </p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Input Form */}
-      <div className="p-3 border-t border-gray-800/80 bg-[#0B0F17]">
-        {sendError && <p role="alert" className="mb-2 text-[11px] text-rose-400">{sendError}</p>}
-        <form onSubmit={handleSubmit} className="relative flex items-center">
-          <input
-            type="text"
-            placeholder="Type a message..."
-            value={inputText}
-            onChange={e => setInputText(e.target.value)}
-            className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan/60 rounded-xl pl-4 pr-20 py-2.5 text-xs text-white placeholder-gray-500 font-rajdhani outline-none transition-colors"
-          />
-          <div className="absolute right-2 flex items-center gap-1.5">
+    <>
+      <div className="w-full md:w-80 lg:w-96 bg-[#0B0F17]/95 border-t md:border-t-0 md:border-l border-gray-800/80 flex flex-col h-full">
+        {/* Chat Header */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800/80 bg-[#0B0F17]">
+          <div className="flex items-center gap-2 text-gray-200">
+            <Hash className="w-4 h-4 text-gray-500" />
+            <span className="font-mono text-xs uppercase tracking-wider font-semibold">
+              Chat phòng
+            </span>
+          </div>
+          {onCollapse && (
             <button
               type="button"
-              className="text-gray-400 hover:text-gray-200 p-1.5 rounded-lg hover:bg-gray-800/60 transition-colors"
+              onClick={onCollapse}
+              title="Thu gọn khung chat"
+              aria-label="Thu gọn khung chat"
+              className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-gray-800/70 transition-colors cursor-pointer"
             >
-              <Smile className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" />
             </button>
-            <button
-              type="submit"
-              disabled={!inputText.trim() || isSending}
-              className="text-gt-cyan hover:text-[#33f3ff] p-1.5 rounded-lg hover:bg-cyan-950/40 transition-colors disabled:opacity-30 disabled:hover:text-gt-cyan"
+          )}
+        </div>
+
+        {/* Messages Scroll Area */}
+        <div
+          ref={scrollAreaRef}
+          onScroll={handleChatScroll}
+          className="flex-1 p-4 overflow-y-auto space-y-4 scrollbar-thin scrollbar-thumb-gray-800"
+        >
+          {messages.map(msg => {
+            if (msg.isSystem) {
+              return (
+                <div
+                  key={msg.id}
+                  className="text-center text-[11px] font-mono text-gray-500 py-1 italic"
+                >
+                  {msg.content}
+                </div>
+              );
+            }
+
+            const hasValidImage = Boolean(msg.imageUrl?.startsWith('data:image/'));
+
+            return (
+              <div key={msg.id} className="flex items-start gap-2.5 group">
+                {/* Avatar circle */}
+                <div className="w-7 h-7 rounded-full bg-cyan-950/60 border border-gt-cyan/40 text-gt-cyan flex items-center justify-center text-xs font-orbitron font-bold shrink-0 mt-0.5">
+                  {msg.authorAvatarLetter || (msg.authorUsername || 'U')[0].toUpperCase()}
+                </div>
+
+                {/* Message details */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-baseline gap-2 mb-0.5">
+                    <span className="font-orbitron font-bold text-xs text-gt-cyan tracking-wider">
+                      {msg.authorUsername}
+                    </span>
+                    <span className="text-[10px] font-mono text-gray-500">
+                      {msg.createdAt}
+                    </span>
+                  </div>
+                  {msg.content && (
+                    <p className="text-xs text-gray-300 font-rajdhani font-medium leading-relaxed break-words">
+                      {msg.content}
+                    </p>
+                  )}
+                  {hasValidImage && msg.imageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setLightboxImage(msg.imageUrl!)}
+                      className="mt-1.5 block rounded-lg overflow-hidden border border-gray-700/80 hover:border-gt-cyan/60 transition-colors cursor-zoom-in"
+                      title="Bấm để phóng to ảnh"
+                    >
+                      <Image
+                        src={msg.imageUrl}
+                        alt="Ảnh trong khung chat"
+                        width={260}
+                        height={180}
+                        unoptimized
+                        className="max-h-48 w-auto object-contain bg-black/40"
+                      />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Input Form */}
+        <div ref={emojiContainerRef} className="relative p-3 border-t border-gray-800/80 bg-[#0B0F17]">
+          {showEmojiPicker && (
+            <div
+              role="dialog"
+              aria-label="Chọn biểu tượng cảm xúc"
+              className="absolute bottom-16 right-3 z-40 w-64 rounded-xl border border-gt-cyan/40 bg-[#0B0F17] p-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.85)]"
             >
-              <Send className="w-4 h-4" />
-            </button>
-          </div>
-        </form>
+              <div className="text-[11px] font-mono text-gray-400 px-1 pb-2 mb-1.5 border-b border-gray-800">
+                Chọn emoji
+              </div>
+              <div className="grid grid-cols-6 gap-1">
+                {QUICK_EMOJIS.map(emoji => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => handleSelectEmoji(emoji)}
+                    className="h-9 rounded-lg flex items-center justify-center text-lg hover:bg-gray-800/80 active:scale-95 transition-all cursor-pointer"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {pendingImage && (
+            <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-gt-cyan/30 bg-[#121824] p-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Image
+                  src={pendingImage.dataUrl}
+                  alt="Ảnh xem trước"
+                  width={44}
+                  height={44}
+                  unoptimized
+                  className="w-11 h-11 rounded-lg object-cover border border-gray-700 shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-medium text-white truncate">Ảnh đính kèm</div>
+                  <div className="text-[11px] font-mono text-gray-400">{pendingImage.sizeKb} KB</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingImage(null)}
+                aria-label="Xóa ảnh đính kèm"
+                className="p-1 rounded-lg text-gray-400 hover:text-rose-400 hover:bg-gray-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {sendError && <p role="alert" className="mb-2 text-[11px] text-rose-400">{sendError}</p>}
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
+          <form onSubmit={handleSubmit} className="relative flex items-center">
+            <input
+              ref={inputRef}
+              type="text"
+              placeholder={isCompressing ? 'Đang nén ảnh...' : 'Nhập tin nhắn...'}
+              value={inputText}
+              onChange={e => setInputText(e.target.value)}
+              className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan/60 rounded-xl pl-4 pr-28 py-2.5 text-xs text-white placeholder-gray-500 font-rajdhani outline-none transition-colors"
+            />
+            <div className="absolute right-2 flex items-center gap-1">
+              <button
+                type="button"
+                disabled={isCompressing}
+                onClick={() => fileInputRef.current?.click()}
+                aria-label="Gửi ảnh"
+                title="Gửi ảnh"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gt-cyan hover:bg-gray-800/60 transition-colors disabled:opacity-40 cursor-pointer"
+              >
+                <ImagePlus className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowEmojiPicker(prev => !prev)}
+                aria-expanded={showEmojiPicker}
+                aria-label="Chọn emoji"
+                title="Chọn emoji"
+                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                  showEmojiPicker
+                    ? 'bg-gt-cyan/20 text-gt-cyan'
+                    : 'text-gray-400 hover:text-gray-200 hover:bg-gray-800/60'
+                }`}
+              >
+                <Smile className="w-4 h-4" />
+              </button>
+              <button
+                type="submit"
+                disabled={!canSend}
+                aria-label="Gửi tin nhắn"
+                title="Gửi tin nhắn"
+                className="text-gt-cyan hover:text-[#33f3ff] p-1.5 rounded-lg hover:bg-cyan-950/40 transition-colors disabled:opacity-30 disabled:hover:text-gt-cyan cursor-pointer"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+
+      {/* Fullscreen Image Lightbox */}
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Xem ảnh phóng to"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxImage(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImage(null)}
+            aria-label="Đóng ảnh"
+            className="absolute top-5 right-5 p-2 rounded-full bg-gray-900/80 border border-gray-700 text-gray-300 hover:text-white hover:border-gt-cyan cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <div onClick={e => e.stopPropagation()}>
+            <Image
+              src={lightboxImage}
+              alt="Xem ảnh phóng to"
+              width={1200}
+              height={900}
+              unoptimized
+              className="max-h-[88vh] max-w-[92vw] w-auto h-auto rounded-xl object-contain border border-gray-700 shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
+    </>
   );
 };

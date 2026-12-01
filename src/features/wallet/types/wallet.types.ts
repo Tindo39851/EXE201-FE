@@ -1,13 +1,18 @@
 export type PaymentMethod = 'E_WALLET' | 'CREDIT_CARD';
 export type EWalletProvider = 'MOMO' | 'ZALOPAY' | 'PAYOS';
-export type TransactionStatus = 'Success' | 'Pending' | 'Failed';
+export type TransactionStatus = 'Success' | 'Pending' | 'Cancelled' | 'Failed';
+export type TransactionDirection = 'CREDIT' | 'DEBIT';
 
 export interface WalletTransaction {
   id: string;
+  orderCode?: number;
   transactionId: string;
+  createdAt: string;
   date: string;
-  method: 'QR' | 'Card';
-  amount: number; // in VND
+  time: string;
+  method: 'QR' | 'Card' | 'WALLET' | string;
+  direction: TransactionDirection;
+  amount: number; // positive magnitude in VND
   status: TransactionStatus;
   provider?: string;
   note?: string;

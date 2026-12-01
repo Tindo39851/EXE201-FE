@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import { useAuth } from '@/contexts/AuthContext';
 import { tournamentService } from '@/features/tournaments/services/tournament.service';
 import { walletService } from '@/features/wallet/services/wallet.service';
+import { squadService } from '@/features/squads/services/squad.service';
+import { MySquadProfileModal } from '@/features/squads/components/MySquadProfileModal';
 import type { TournamentRegistration } from '@/features/tournaments/types/tournament.types';
+import type { PlayerProfile } from '@/features/squads/types/squad.types';
 import {
   ArrowLeft,
   Shield,
@@ -17,6 +20,10 @@ import {
   CheckCircle,
   Clock,
   Crown,
+  Gamepad2,
+  MapPin,
+  Mic,
+  UserCheck,
 } from 'lucide-react';
 
 const AVATAR_PRESETS = [
@@ -35,33 +42,51 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [squadProfile, setSquadProfile] = useState<PlayerProfile | null>(null);
+  const [squadModalOpen, setSquadModalOpen] = useState(false);
+
+  const refreshSquadProfile = useCallback(async () => {
+    if (!user) return;
+    try {
+      const profile = await squadService.getMyProfile();
+      setSquadProfile(profile);
+    } catch {
+      // ignore if not initialized yet
+    }
+  }, [user]);
 
   useEffect(() => {
-    walletService.getBalance().then((bal) => setWalletBalance(bal));
+    const timer = window.setTimeout(() => {
+      void walletService.getBalance().then((bal) => setWalletBalance(bal)).catch(() => {});
+    }, 0);
     const handleBalanceUpdate = (event: Event) => {
       const balance = (event as CustomEvent<unknown>).detail;
       if (typeof balance === 'number') setWalletBalance(balance);
-      else walletService.getBalance().then((bal) => setWalletBalance(bal));
+      else void walletService.getBalance().then((bal) => setWalletBalance(bal)).catch(() => {});
     };
     window.addEventListener('wallet:balance-updated', handleBalanceUpdate);
-    return () => window.removeEventListener('wallet:balance-updated', handleBalanceUpdate);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('wallet:balance-updated', handleBalanceUpdate);
+    };
   }, []);
 
   useEffect(() => {
-    const fetchMyTournaments = async () => {
+    if (!user) return;
+    const timer = window.setTimeout(async () => {
       setLoadingTournaments(true);
       try {
-        const data = await tournamentService.getMyTournaments();
+        const [data] = await Promise.all([
+          tournamentService.getMyTournaments(),
+          refreshSquadProfile(),
+        ]);
         setTournaments(data);
       } finally {
         setLoadingTournaments(false);
       }
-    };
-
-    if (user) {
-      fetchMyTournaments();
-    }
-  }, [user]);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [user, refreshSquadProfile]);
 
   const handleSaveAvatar = async (preset: string) => {
     setSelectedPreset(preset);
@@ -81,7 +106,7 @@ export default function ProfilePage() {
       <div className="min-h-screen bg-gt-bg text-gt-text flex flex-col font-rajdhani">
         <Navbar />
         <div className="flex-1 flex items-center justify-center font-mono text-sm text-gt-cyan">
-          INITIALIZING NEURAL PROFILE...
+          Đang tải hồ sơ cá nhân...
         </div>
       </div>
     );
@@ -96,16 +121,16 @@ export default function ProfilePage() {
             <Shield size={32} />
           </div>
           <h1 className="font-orbitron text-2xl font-black text-white uppercase mb-2">
-            UNAUTHENTICATED OPERATIVE
+            CHƯA ĐĂNG NHẬP
           </h1>
           <p className="font-mono text-xs text-gt-text-dim mb-6 max-w-sm">
-            Please log in through the top navigation bar to access your operative profile and tournament seeds.
+            Vui lòng đăng nhập ở thanh điều hướng phía trên để xem hồ sơ cá nhân, ví tiền và giải đấu đã đăng ký.
           </p>
           <Link
             href="/"
             className="px-6 py-2.5 bg-gt-cyan text-black font-orbitron text-xs font-bold uppercase cyber-cut glow-cyan"
           >
-            RETURN TO GRID
+            Về trang chủ
           </Link>
         </main>
       </div>
@@ -117,6 +142,11 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gt-bg text-gt-text font-rajdhani selection:bg-gt-cyan selection:text-black">
       <Navbar />
+      <MySquadProfileModal
+        isOpen={squadModalOpen}
+        onClose={() => setSquadModalOpen(false)}
+        onProfileSaved={() => void refreshSquadProfile()}
+      />
 
       <main className="pt-24 pb-20 px-4 md:px-8 max-w-6xl mx-auto space-y-8">
         {/* Header Breadcrumb */}
@@ -126,15 +156,15 @@ export default function ProfilePage() {
             className="inline-flex items-center gap-1.5 font-mono text-xs text-gt-cyan hover:text-white transition-colors mb-4 group tracking-wider uppercase"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-            <span>BACK TO HOME</span>
+            <span>Quay lại trang chủ</span>
           </Link>
 
           <div className="section-label text-gt-cyan mb-1 font-mono text-xs uppercase tracking-widest">
-            OPERATIVE_ID // DATA SHEET
+            Tài khoản thành viên
           </div>
 
           <h1 className="font-orbitron text-3xl md:text-5xl font-black uppercase text-white tracking-widest flex items-center gap-3">
-            GAMER PROFILE
+            HỒ SƠ CÁ NHÂN
             <Sparkles size={28} className="text-gt-cyan" />
           </h1>
         </div>
@@ -178,16 +208,24 @@ export default function ProfilePage() {
 
                 <div className="font-mono text-xs text-gt-yellow flex items-center gap-2 pt-1 font-bold">
                   <Award size={14} />
-                  <span>REPUTATION SCORE: {user.reputationScore ?? 100} / 100</span>
+                  <span>ĐIỂM UY TÍN: {user.reputationScore ?? 100} / 100</span>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-2 flex flex-wrap items-center gap-2.5">
                   <Link
                     href="/wallet"
                     className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/50 hover:border-yellow-400 text-yellow-400 font-orbitron text-xs font-bold uppercase rounded-sm cyber-cut-sm shadow-[0_0_12px_rgba(234,179,8,0.2)] transition-all"
                   >
                     <span>⚡ NẠP TIỀN / VÍ ({walletBalance !== null ? walletBalance.toLocaleString('vi-VN') : (user.walletBalance ?? 0).toLocaleString('vi-VN')} đ)</span>
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => setSquadModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-gt-cyan/15 hover:bg-gt-cyan/25 border border-gt-cyan/50 text-gt-cyan font-orbitron text-xs font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer"
+                  >
+                    <UserCheck size={14} />
+                    <span>Chỉnh sửa Hồ sơ Squad</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -195,10 +233,10 @@ export default function ProfilePage() {
             {/* Avatar Theme Picker */}
             <div className="pt-6 space-y-3">
               <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider flex justify-between items-center">
-                <span>SELECT CYBERPUNK BADGE GLOW</span>
+                <span>CHỌN MÀU KHUNG ẢNH ĐẠI DIỆN</span>
                 {saveSuccess && (
                   <span className="text-gt-green flex items-center gap-1 font-bold animate-fadeIn">
-                    <CheckCircle size={12} /> PROFILE SYNCHRONIZED
+                    <CheckCircle size={12} /> ĐÃ LƯU HỒ SƠ
                   </span>
                 )}
               </div>
@@ -223,30 +261,102 @@ export default function ProfilePage() {
           {/* Trust Standing Panel */}
           <div className="bg-[#0D121B] border border-gt-border p-6 rounded-sm space-y-4">
             <div className="section-label text-gt-green text-[10px] font-mono uppercase">
-              STATUS // VERIFIED
+              Trạng thái // Đã xác thực
             </div>
             <h3 className="font-orbitron text-lg font-bold text-white uppercase">
-              COMMUNITY TRUST
+              ĐỘ UY TÍN CỘNG ĐỒNG
             </h3>
             <div className="space-y-3 font-mono text-xs text-gt-text-dim">
               <div className="flex justify-between pb-2 border-b border-gt-border/40">
-                <span>Account Standing</span>
-                <span className="text-gt-green font-bold">PRISTINE</span>
+                <span>Tình trạng tài khoản</span>
+                <span className="text-gt-green font-bold">Tốt</span>
               </div>
               <div className="flex justify-between pb-2 border-b border-gt-border/40">
-                <span>Disciplinary Strikes</span>
-                <span className="text-white font-bold">0 Active</span>
+                <span>Số lần vi phạm</span>
+                <span className="text-white font-bold">0 lần</span>
               </div>
               <div className="flex justify-between pb-2 border-b border-gt-border/40">
-                <span>Match Reliability</span>
-                <span className="text-gt-cyan font-bold">99.4%</span>
+                <span>Điểm uy tín</span>
+                <span className="text-gt-cyan font-bold">{user.reputationScore ?? 100} / 100</span>
               </div>
               <div className="flex justify-between">
-                <span>Mic Endorsement</span>
-                <span className="text-gt-magenta font-bold">COMM-CLEAR</span>
+                <span>Giao tiếp Mic</span>
+                <span className="text-gt-magenta font-bold">Văn minh</span>
               </div>
             </div>
           </div>
+        </div>
+
+        {/* My Squad Profile Card */}
+        <div className="bg-[#0D121B] border border-gt-border p-6 sm:p-8 rounded-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-gt-border/60">
+            <div>
+              <div className="section-label text-gt-cyan text-[10px] font-mono uppercase">
+                HỒ SƠ TÌM ĐỘI // SQUAD FINDER
+              </div>
+              <h2 className="font-orbitron text-xl font-black text-white uppercase tracking-wider flex items-center gap-2">
+                HỒ SƠ SQUAD CỦA BẠN
+                <Gamepad2 size={18} className="text-gt-cyan" />
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSquadModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/60 font-orbitron text-xs font-bold uppercase tracking-wider transition-all cursor-pointer self-start sm:self-auto"
+            >
+              <UserCheck size={14} />
+              <span>Chỉnh sửa Hồ sơ Squad</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm space-y-1">
+              <div className="text-gt-text-dim font-mono uppercase text-[10px]">Tựa game chính</div>
+              <div className="text-white font-bold text-sm">{squadProfile?.game || 'Valorant'}</div>
+            </div>
+            <div className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm space-y-1">
+              <div className="text-gt-text-dim font-mono uppercase text-[10px]">Bậc xếp hạng</div>
+              <div className="text-amber-300 font-bold text-sm">{squadProfile?.rank || 'Chưa thiết lập'}</div>
+            </div>
+            <div className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm space-y-1">
+              <div className="text-gt-text-dim font-mono uppercase text-[10px] flex items-center gap-1">
+                <MapPin size={11} className="text-gt-magenta" /> Khu vực / Thành phố
+              </div>
+              <div className="text-white font-bold text-sm">{squadProfile?.timezone || 'TP. Hồ Chí Minh'}</div>
+            </div>
+            <div className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm space-y-1">
+              <div className="text-gt-text-dim font-mono uppercase text-[10px] flex items-center gap-1">
+                <Mic size={11} className="text-emerald-400" /> Mic &amp; Trạng thái
+              </div>
+              <div className="text-emerald-300 font-bold text-sm">
+                {squadProfile?.micAvailable !== false ? 'Có mic' : 'Không mic'} ·{' '}
+                {squadProfile?.status === 'LFG' ? 'Đang tìm đội' : 'Đang ẩn'}
+              </div>
+            </div>
+          </div>
+
+          {(squadProfile?.roles?.length || squadProfile?.description) && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 text-xs">
+              {squadProfile?.roles && squadProfile.roles.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-gt-text-dim font-mono mr-1">Vai trò:</span>
+                  {squadProfile.roles.map(role => (
+                    <span
+                      key={role}
+                      className="px-2.5 py-0.5 rounded bg-gt-magenta/15 border border-gt-magenta/40 text-pink-300 font-medium"
+                    >
+                      {role}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {squadProfile?.description && (
+                <p className="text-gray-400 italic truncate max-w-xl">
+                  &ldquo;{squadProfile.description}&rdquo;
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* My Registered Tournaments */}
@@ -254,10 +364,10 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
             <div>
               <div className="section-label text-gt-yellow text-[10px] font-mono uppercase">
-                BRACKET_SEEDS // REGISTRATION HISTORY
+                Lịch sử đăng ký giải đấu
               </div>
               <h2 className="font-orbitron text-xl font-black text-white uppercase tracking-wider flex items-center gap-2">
-                MY TOURNAMENT REGISTRATIONS
+                GIẢI ĐẤU ĐÃ ĐĂNG KÝ
                 <Trophy size={18} className="text-gt-yellow" />
               </h2>
             </div>
@@ -265,23 +375,23 @@ export default function ProfilePage() {
               href="/tournament"
               className="font-mono text-xs text-gt-cyan hover:text-white uppercase tracking-wider"
             >
-              BROWSE EVENTS →
+              XEM GIẢI ĐẤU →
             </Link>
           </div>
 
           {loadingTournaments ? (
             <div className="py-8 text-center font-mono text-xs text-gt-text-dim">
-              Loading confirmed seeds...
+              Đang tải danh sách giải đấu...
             </div>
           ) : tournaments.length === 0 ? (
             <div className="py-8 text-center font-mono text-xs text-gt-text-dim space-y-2">
               <Trophy size={28} className="mx-auto text-gt-text-dim/40" />
-              <p>No tournament squads registered under this operative tag.</p>
+              <p>Bạn chưa đăng ký tham gia giải đấu nào.</p>
               <Link
                 href="/tournament"
                 className="inline-block mt-2 px-4 py-1.5 bg-gt-yellow/20 border border-gt-yellow text-gt-yellow font-orbitron text-xs font-bold uppercase rounded-sm hover:bg-gt-yellow hover:text-black transition-all"
               >
-                Register For an Event
+                Đăng ký giải đấu
               </Link>
             </div>
           ) : (

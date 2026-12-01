@@ -8,7 +8,6 @@ import {
   useConnectionState,
   useLocalParticipant,
   useParticipants,
-  useRoomContext,
   useTrackToggle,
 } from '@livekit/components-react';
 import { ConnectionState, Participant, ParticipantEvent, Track, TrackPublication } from 'livekit-client';
@@ -31,7 +30,7 @@ export interface VoiceSessionContextType {
   participants: Participant[];
   isRoomMinimized: boolean;
   setIsRoomMinimized: (val: boolean) => void;
-  joinRoom: (room: VoiceRoom) => Promise<void>;
+  joinRoom: (room: VoiceRoom, password?: string) => Promise<void>;
   leaveRoom: () => Promise<void>;
   toggleMute: () => Promise<void>;
   toggleDeafen: () => void;
@@ -62,7 +61,7 @@ interface ActiveBridgeProps {
   setIsRoomMinimized: (val: boolean) => void;
   setConnectionError: (err: string | null) => void;
   setMediaError: (err: string | null) => void;
-  joinRoom: (room: VoiceRoom) => Promise<void>;
+  joinRoom: (room: VoiceRoom, password?: string) => Promise<void>;
   leaveRoom: () => Promise<void>;
 }
 
@@ -107,9 +106,13 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
   const isMuted = !microphone.enabled || microphoneEventMuted;
 
   const toggleMute = useCallback(async () => {
+    const nextEnabled = isMuted;
     try {
       setMediaError(null);
-      await microphone.toggle(!isMuted);
+      const result = await microphone.toggle(nextEnabled);
+      if (result !== false) {
+        setMicrophoneEventMuted(!nextEnabled);
+      }
     } catch (err) {
       setMediaError(getApiErrorMessage(err, 'Không thể thay đổi trạng thái microphone.'));
     }
@@ -182,7 +185,7 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   // Core join room handler
   const joinRoom = useCallback(
-    async (room: VoiceRoom) => {
+    async (room: VoiceRoom, password?: string) => {
       if (authLoading) return;
       if (!user) {
         setConnectionError('Bạn cần đăng nhập trước khi tham gia voice room.');
@@ -199,8 +202,8 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       setMediaError(null);
 
       try {
-        await voiceService.joinRoom(room.id, { id: user.id, username: user.username });
-        const creds = await voiceService.createVoiceToken(room.id);
+        await voiceService.joinRoom(room.id, { id: user.id, username: user.username }, password);
+        const creds = await voiceService.createVoiceToken(room.id, password);
         setCredentials(creds);
         setConnectedRoom(room);
         setActiveJoinedRoom(room);
@@ -230,21 +233,27 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setActiveJoinedRoom(null);
     setConnectionError(null);
     setMediaError(null);
-  }, [connectedRoom?.id, activeJoinedRoom?.id, user?.id, setActiveJoinedRoom]);
+  }, [connectedRoom?.id, activeJoinedRoom?.id, user, setActiveJoinedRoom]);
 
   // Keep in sync with AppState activeJoinedRoom
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
       if (connectedRoom) {
-        setCredentials(null);
-        setConnectedRoom(null);
+        const timer = window.setTimeout(() => {
+          setCredentials(null);
+          setConnectedRoom(null);
+        }, 0);
+        return () => window.clearTimeout(timer);
       }
       return;
     }
 
     if (activeJoinedRoom && (!connectedRoom || connectedRoom.id !== activeJoinedRoom.id)) {
-      void joinRoom(activeJoinedRoom);
+      const timer = window.setTimeout(() => {
+        void joinRoom(activeJoinedRoom);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
   }, [activeJoinedRoom, connectedRoom, authLoading, user, joinRoom]);
 

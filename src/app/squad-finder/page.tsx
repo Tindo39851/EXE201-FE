@@ -25,7 +25,7 @@ export default function SquadFinderPage() {
             }`}
           >
             <Users size={15} />
-            <span>OPERATIVES ROSTER (INVITE PLAYERS)</span>
+            <span>Danh sách người chơi</span>
           </button>
 
           <button
@@ -37,7 +37,7 @@ export default function SquadFinderPage() {
             }`}
           >
             <Radio size={15} />
-            <span>VOICE RADAR MATCHMAKING</span>
+            <span>Ghép đội tự động</span>
           </button>
         </div>
 

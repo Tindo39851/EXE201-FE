@@ -15,57 +15,57 @@ export default function Footer() {
               </div>
               <span className="font-orbitron text-lg font-bold text-white tracking-wider">GAMETRUST</span>
             </div>
-            <p className="text-gt-text-dim text-xs font-mono leading-relaxed">
-              THE PREMIER COMPETITIVE<br />PLAYER MATCHING PLATFORM
+            <p className="text-gt-text-dim text-xs leading-relaxed">
+              Nền tảng kết nối game thủ uy tín, phòng Voice &amp; giải đấu cộng đồng.
             </p>
           </div>
 
           {/* Links */}
           <div>
-            <h4 className="font-orbitron text-xs font-bold text-gt-cyan mb-4 uppercase tracking-wider">Platform</h4>
-            <ul className="space-y-2 font-mono text-xs text-gt-text-dim">
-              <li><Link href="/squad-finder" className="hover:text-gt-cyan transition-colors">Squad Finder</Link></li>
-              <li><Link href="/tournament" className="hover:text-gt-cyan transition-colors">Tournaments</Link></li>
-              <li><Link href="/clan" className="hover:text-gt-cyan transition-colors">Clans</Link></li>
-              <li><Link href="/reputation" className="hover:text-gt-cyan transition-colors">Reputation</Link></li>
+            <h4 className="font-bold text-xs text-gt-cyan mb-4 uppercase tracking-wider">Tính năng</h4>
+            <ul className="space-y-2 text-xs text-gt-text-dim">
+              <li><Link href="/squad-finder" className="hover:text-gt-cyan transition-colors">Tìm đồng đội</Link></li>
+              <li><Link href="/voice-lounges" className="hover:text-gt-cyan transition-colors">Phòng Voice</Link></li>
+              <li><Link href="/tournament" className="hover:text-gt-cyan transition-colors">Giải đấu</Link></li>
+              <li><Link href="/clan" className="hover:text-gt-cyan transition-colors">Clan</Link></li>
+              <li><Link href="/reputation" className="hover:text-gt-cyan transition-colors">Uy tín</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-orbitron text-xs font-bold text-gt-cyan mb-4 uppercase tracking-wider">Games</h4>
-            <ul className="space-y-2 font-mono text-xs text-gt-text-dim">
+            <h4 className="font-bold text-xs text-gt-cyan mb-4 uppercase tracking-wider">Tựa game hỗ trợ</h4>
+            <ul className="space-y-2 text-xs text-gt-text-dim">
               <li className="hover:text-gt-cyan cursor-pointer transition-colors">Liên Quân Mobile</li>
               <li className="hover:text-gt-cyan cursor-pointer transition-colors">Free Fire</li>
               <li className="hover:text-gt-cyan cursor-pointer transition-colors">Valorant</li>
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Counter-Strike 2</li>
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">League of Legends</li>
+              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Liên Minh Huyền Thoại</li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-orbitron text-xs font-bold text-gt-cyan mb-4 uppercase tracking-wider">Network</h4>
-            <ul className="space-y-2 font-mono text-xs text-gt-text-dim">
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Discord Server</li>
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Twitter / X</li>
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">API Documentation</li>
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Contact Support</li>
+            <h4 className="font-bold text-xs text-gt-cyan mb-4 uppercase tracking-wider">Hỗ trợ</h4>
+            <ul className="space-y-2 text-xs text-gt-text-dim">
+              <li><Link href="/social-feed" className="hover:text-gt-cyan transition-colors">Bảng tin cộng đồng</Link></li>
+              <li><Link href="/ai-chat" className="hover:text-gt-cyan transition-colors">Trợ lý AI Coach</Link></li>
+              <li><Link href="/wallet" className="hover:text-gt-cyan transition-colors">Ví &amp; Thanh toán</Link></li>
+              <li><Link href="/profile" className="hover:text-gt-cyan transition-colors">Hồ sơ cá nhân</Link></li>
             </ul>
           </div>
         </div>
 
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-gt-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="font-mono text-xs text-gt-text-dim">
-            © 2026 GAMETRUST ENTERPRISE. ALL RIGHTS RESERVED.
+          <p className="text-xs text-gt-text-dim">
+            © 2026 GameTrust Vietnam. Nền tảng kết nối game thủ uy tín.
           </p>
-          <div className="flex gap-6 font-mono text-xs text-gt-text-dim">
-            <span className="hover:text-gt-cyan cursor-pointer transition-colors">PRIVACY POLICY</span>
-            <span className="hover:text-gt-cyan cursor-pointer transition-colors">TERMS OF SERVICE</span>
-            <span className="hover:text-gt-cyan cursor-pointer transition-colors">SECURITY</span>
+          <div className="flex gap-6 text-xs text-gt-text-dim">
+            <span className="hover:text-gt-cyan cursor-pointer transition-colors">Chính sách bảo mật</span>
+            <span className="hover:text-gt-cyan cursor-pointer transition-colors">Điều khoản sử dụng</span>
+            <span className="hover:text-gt-cyan cursor-pointer transition-colors">An toàn cộng đồng</span>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-gt-green animate-pulse"></div>
-            <span className="font-mono text-xs text-gt-green">ALL SYSTEMS OPERATIONAL</span>
+            <span className="text-xs text-gt-green">Hệ thống hoạt động ổn định</span>
           </div>
         </div>
       </div>

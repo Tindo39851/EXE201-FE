@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell, Sparkles, LogOut, Wallet, Crown } from 'lucide-react';
@@ -9,6 +9,10 @@ import { InboxModal } from '@/components/ui/InboxModal';
 import { PremiumModal } from '@/components/ui/PremiumModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { walletService } from '@/features/wallet/services/wallet.service';
+import { squadService } from '@/features/squads/services/squad.service';
+import type { SquadInvite } from '@/features/squads/types/squad.types';
+
+const inviteReadKey = (invite: SquadInvite) => `${invite.id}:${invite.status}`;
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -17,35 +21,129 @@ export default function Navbar() {
   const [inboxOpen, setInboxOpen] = useState(false);
   const [premiumOpen, setPremiumOpen] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [invites, setInvites] = useState<SquadInvite[]>([]);
+  const [readNotifKeys, setReadNotifKeys] = useState<string[]>([]);
   const { user, logout } = useAuth();
 
   useEffect(() => {
     if (!user) return;
-    walletService.getBalance().then((bal) => setWalletBalance(bal));
+    const timeout = window.setTimeout(() => {
+      void walletService.getBalance().then((bal) => setWalletBalance(bal)).catch(() => {});
+    }, 0);
 
     const handleBalanceUpdate = (event: Event) => {
       const balance = (event as CustomEvent<unknown>).detail;
       if (typeof balance === 'number') {
         setWalletBalance(balance);
       } else {
-        walletService.getBalance().then((bal) => setWalletBalance(bal));
+        void walletService.getBalance().then((bal) => setWalletBalance(bal)).catch(() => {});
       }
     };
     window.addEventListener('wallet:balance-updated', handleBalanceUpdate);
-    return () => window.removeEventListener('wallet:balance-updated', handleBalanceUpdate);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener('wallet:balance-updated', handleBalanceUpdate);
+    };
   }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    const storageKey = `gametrust_read_notifs_${user.id}`;
+
+    const hydrateAndPoll = async () => {
+      try {
+        const stored = window.localStorage.getItem(storageKey);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            setReadNotifKeys(parsed.filter((item): item is string => typeof item === 'string'));
+          }
+        } else {
+          setReadNotifKeys([]);
+        }
+      } catch {
+        setReadNotifKeys([]);
+      }
+
+      try {
+        const list = await squadService.getMyInvites();
+        setInvites(list);
+      } catch {
+        // ignore background poll errors
+      }
+    };
+
+    const initialTimer = window.setTimeout(() => void hydrateAndPoll(), 0);
+    const interval = window.setInterval(async () => {
+      try {
+        const list = await squadService.getMyInvites();
+        setInvites(list);
+      } catch {
+        // ignore background poll errors
+      }
+    }, 20000);
+
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(interval);
+    };
+  }, [user]);
+
+  const markInvitesAsRead = useCallback(
+    (list: SquadInvite[]) => {
+      if (!user || list.length === 0) return;
+      const storageKey = `gametrust_read_notifs_${user.id}`;
+      setReadNotifKeys(prev => {
+        const nextSet = new Set(prev);
+        for (const inv of list) {
+          nextSet.add(inviteReadKey(inv));
+        }
+        const nextArray = Array.from(nextSet);
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(nextArray));
+        } catch {
+          // ignore localStorage errors
+        }
+        return nextArray;
+      });
+    },
+    [user]
+  );
+
+  const unreadCount = useMemo(() => {
+    if (!user) return 0;
+    const readSet = new Set(readNotifKeys);
+    return invites.filter(inv => {
+      const isSender = inv.invitedBy?.toLowerCase() === user.username.toLowerCase();
+      if (isSender && inv.status === 'PENDING') return false;
+      return !readSet.has(inviteReadKey(inv));
+    }).length;
+  }, [invites, readNotifKeys, user]);
+
+  const handleOpenInbox = () => {
+    markInvitesAsRead(invites);
+    setInboxOpen(true);
+  };
+
+  const handleInboxLoaded = useCallback(
+    (loadedInvites: SquadInvite[]) => {
+      setInvites(loadedInvites);
+      markInvitesAsRead(loadedInvites);
+    },
+    [markInvitesAsRead]
+  );
 
   const visibleWalletBalance = user ? walletBalance : null;
 
   const navLinks = [
-    { name: 'Squad Finder', href: '/squad-finder' },
-    { name: 'Voice Lounges', href: '/voice-lounges' },
+    { name: 'Tìm đội', href: '/squad-finder' },
+    { name: 'Phòng Voice', href: '/voice-lounges' },
     { name: 'AI Coach', href: '/ai-chat' },
-    { name: 'Tournament', href: '/tournament' },
+    { name: 'Giải đấu', href: '/tournament' },
     { name: 'Clan', href: '/clan' },
-    { name: 'Reputation', href: '/reputation' },
-    { name: 'Social Feed', href: '/#social-feed' },
-    ...(user?.role === 'ADMIN' ? [{ name: '⚡ Admin Console', href: '/admin' }] : []),
+    { name: 'Uy tín', href: '/reputation' },
+    { name: 'Bảng tin', href: '/social-feed' },
+    ...(user?.role === 'ADMIN' ? [{ name: '⚡ Quản trị', href: '/admin' }] : []),
   ];
 
   const handleOpenAuth = (mode: 'login' | 'register') => {
@@ -86,8 +184,8 @@ export default function Navbar() {
                 GAMETRUST
                 <span className="w-1.5 h-1.5 rounded-full bg-gt-cyan animate-pulse"></span>
               </span>
-              <span className="font-mono text-[10px] tracking-[0.25em] text-gt-text-dim uppercase -mt-1">
-                Esports Matchmaking
+              <span className="font-mono text-[10px] tracking-[0.2em] text-gt-text-dim uppercase -mt-1">
+                Kết nối đồng đội Esports
               </span>
             </div>
           </Link>
@@ -95,8 +193,7 @@ export default function Navbar() {
           {/* Center: Navigation Links */}
           <div className="hidden md:flex items-center gap-0.5 2xl:gap-2">
             {navLinks.map((link) => {
-              const isSocialFeed = link.href === '/#social-feed';
-              const isActive = isSocialFeed ? pathname === '/' : pathname === link.href;
+              const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.href}
@@ -125,24 +222,29 @@ export default function Navbar() {
           <div className="flex items-center gap-1 sm:gap-4 shrink-0">
             <div className="hidden 2xl:flex items-center gap-2 px-2.5 py-1 bg-gt-bg-card border border-gt-border rounded-sm font-mono text-[11px] text-gt-cyan">
               <span className="w-2 h-2 rounded-full bg-gt-green animate-pulse"></span>
-              <span className="tracking-wider">62.1K LIVE</span>
+              <span className="tracking-wider">Đang trực tuyến</span>
             </div>
 
             <button 
-              aria-label="Notifications & Invites"
-              title="Squad Invites & Alerts"
-              onClick={() => setInboxOpen(true)}
+              aria-label="Thông báo & Lời mời"
+              title="Thông báo & Lời mời đội"
+              onClick={handleOpenInbox}
               className="relative hidden sm:inline-flex p-2 text-gt-text-dim hover:text-gt-cyan hover:bg-gt-cyan/10 border border-transparent hover:border-gt-cyan/30 rounded-sm transition-all duration-300 cursor-pointer"
             >
               <Bell size={18} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-gt-cyan rounded-full shadow-[0_0_8px_#00F0FF] animate-pulse"></span>
+              {user && unreadCount > 0 && (
+                <span
+                  aria-label={`${unreadCount} thông báo chưa đọc`}
+                  className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full shadow-[0_0_8px_#f43f5e] ring-2 ring-[#07090E]"
+                />
+              )}
             </button>
 
             {user ? (
               <div className="flex items-center gap-1 sm:gap-3">
                 <Link
                   href="/profile"
-                  title="View Operative Profile"
+                  title="Xem hồ sơ cá nhân"
                   className="flex items-center gap-2 px-1.5 sm:px-3 py-1 bg-gt-bg-card border border-gt-cyan/50 hover:border-gt-cyan rounded-sm cyber-cut-sm shadow-[0_0_10px_rgba(0,240,255,0.2)] hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
                 >
                   <div className="w-6 h-6 rounded-sm bg-gt-cyan/20 border border-gt-cyan flex items-center justify-center font-orbitron font-bold text-xs text-gt-cyan">
@@ -153,7 +255,7 @@ export default function Navbar() {
                       {user.username}
                     </span>
                     <span className="font-mono text-[9px] text-gt-text-dim leading-none">
-                      {user.role} • REP {user.reputationScore ?? 99}
+                      {user.role === 'ADMIN' ? 'Quản trị' : 'Thành viên'} • Uy tín {user.reputationScore ?? 99}
                     </span>
                   </div>
                 </Link>
@@ -195,17 +297,18 @@ export default function Navbar() {
                 {user.role === 'ADMIN' && (
                   <Link
                     href="/admin"
-                    title="Open Supreme Admin Console"
+                    title="Mở bảng điều khiển quản trị"
                     className="flex items-center gap-1.5 px-2 sm:px-3 py-1 bg-gt-yellow/20 hover:bg-gt-yellow text-gt-yellow hover:text-black border border-gt-yellow font-orbitron text-[11px] font-bold uppercase rounded-sm cyber-cut-sm shadow-[0_0_10px_rgba(255,215,0,0.3)] hover:shadow-[0_0_15px_rgba(255,215,0,0.6)] transition-all cursor-pointer"
                   >
                     <span>⚡</span>
-                    <span className="hidden xl:inline">ADMIN PANEL</span>
+                    <span className="hidden xl:inline">QUẢN TRỊ</span>
                   </Link>
                 )}
 
                 <button
                   onClick={logout}
-                  title="Logout"
+                  title="Đăng xuất"
+                  aria-label="Đăng xuất"
                   className="p-2 border border-gt-border hover:border-gt-red hover:bg-gt-red/10 text-gt-text-dim hover:text-gt-red rounded-sm transition-all duration-200 cursor-pointer"
                 >
                   <LogOut size={16} />
@@ -217,7 +320,7 @@ export default function Navbar() {
                   onClick={() => handleOpenAuth('login')}
                   className="hidden sm:inline-flex items-center justify-center px-4 py-1.5 border border-gt-border-bright text-gt-text hover:text-gt-cyan hover:border-gt-cyan font-orbitron text-xs font-semibold uppercase tracking-wider transition-all duration-300 hover:shadow-[0_0_12px_rgba(0,240,255,0.25)] cyber-cut-sm cursor-pointer"
                 >
-                  Sign In
+                  Đăng nhập
                 </button>
 
                 <button
@@ -225,7 +328,7 @@ export default function Navbar() {
                   className="relative px-4 sm:px-5 py-2 bg-gradient-to-r from-gt-magenta to-pink-600 hover:from-gt-magenta hover:to-gt-purple text-white font-orbitron text-xs font-bold uppercase tracking-wider transition-all duration-300 glow-magenta cyber-cut shimmer-effect flex items-center gap-1.5 active:scale-95 cursor-pointer"
                 >
                   <Sparkles size={13} className="text-white animate-spin" style={{ animationDuration: '6s' }} />
-                  <span>Create Account</span>
+                  <span>Tạo tài khoản</span>
                 </button>
               </>
             )}
@@ -237,6 +340,7 @@ export default function Navbar() {
       <InboxModal
         isOpen={inboxOpen}
         onClose={() => setInboxOpen(false)}
+        onInvitesLoaded={handleInboxLoaded}
       />
     </>
   );

@@ -26,10 +26,14 @@ interface AiRecommendation {
   roomName: string;
   game: string;
   rankTarget: string;
-  fairPlayScore: number;
-  completionRate: number;
-  retentionScore: number;
-  antiFraudVerified: boolean;
+  playMode?: string;
+  onlineCount?: number;
+  capacity?: number;
+  ownerUsername?: string;
+  ownerRepScore?: number | null;
+  isDefaultRoom?: boolean;
+  hasVerifiedHistory?: boolean;
+  dataSource?: string;
   slotsAvailable: string;
   voiceStatus: string;
   aiReason: string;
@@ -88,10 +92,10 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
         game: activeGame,
         message: 'Tính năng AI Room Recommendation chỉ dành riêng cho tài khoản GameTrust Premium.',
         features: [
-          'Đánh giá chất lượng phòng dựa trên tỉ lệ hoàn thành trận (>98%)',
-          'Phát hiện hành vi gian lận (tạo acc ảo, tự vote, vote chéo)',
-          'Bộ lọc đồng đội theo phong cách chơi, rank, server, vai trò và ngôn ngữ',
-          'Ưu tiên kết nối phòng voice SFU HD với ping thấp nhất',
+          'Đề xuất phòng Voice thực tế theo mô tả, bậc rank, chế độ chơi và chỗ trống',
+          'Hiển thị đúng số người đang hoạt động và điểm uy tín thật từ hồ sơ chủ phòng',
+          'Bộ lọc đồng đội theo phong cách chơi, rank, khu vực, vai trò và ngôn ngữ',
+          'Ưu tiên kết nối phòng voice LiveKit trực tiếp theo tình trạng chỗ trống',
         ],
       });
     } finally {
@@ -143,14 +147,14 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-yellow-400 font-bold flex items-center gap-1">
-                <Bot size={13} /> AI_NEURAL_ENGINE // ROOM_RECOMMENDATION
+                <Bot size={13} /> GỢI Ý PHÒNG BẰNG AI
               </span>
               <span className="px-2 py-0.5 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 font-mono text-[10px] font-bold">
-                {isUnlocked ? 'PREMIUM UNLOCKED' : 'PREMIUM ONLY'}
+                {isUnlocked ? 'ĐÃ MỞ KHÓA PREMIUM' : 'CHỈ DÀNH CHO PREMIUM'}
               </span>
             </div>
             <h3 className="font-orbitron text-xl sm:text-2xl font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <span>AI SMART SQUAD RECOMMENDATION</span>
+              <span>GỢI Ý PHÒNG VOICE THÔNG MINH</span>
               <Sparkles size={18} className="text-yellow-400 animate-pulse" />
             </h3>
           </div>
@@ -158,7 +162,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
           <div className="flex items-center gap-3">
             {isUnlocked ? (
               <span className="font-mono text-xs text-yellow-400 flex items-center gap-1.5 px-3 py-1 bg-yellow-400/10 border border-yellow-400/40 rounded-sm">
-                <Crown size={14} /> TÀI KHOẢN PREMIUM ACTIVE
+                <Crown size={14} /> HỘI VIÊN PREMIUM ĐANG HOẠT ĐỘNG
               </span>
             ) : (
               <button
@@ -235,10 +239,10 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
         ) : isUnlocked && data?.recommendations && data.recommendations.length > 0 ? (
           /* PREMIUM UNLOCKED: REAL AI RECOMMENDATIONS */
           <div className="mt-6 flex flex-col gap-4">
-            <div className="flex items-center justify-between text-xs font-mono text-gt-text-dim">
-              <span>ĐÃ PHÂN TÍCH {data.analyzedRoomsCount || 42} PHÒNG HOẠT ĐỘNG • LỌC THEO MÔ TẢ, FAIR-PLAY &amp; CHỐNG TROLL</span>
+            <div className="flex items-center justify-between text-xs font-mono text-gt-text-dim flex-wrap gap-2">
+              <span>ĐÃ PHÂN TÍCH {data.analyzedRoomsCount ?? 0} PHÒNG HOẠT ĐỘNG • DỮ LIỆU TRỰC TIẾP TỪ PHÒNG VOICE</span>
               <span className="text-yellow-400 flex items-center gap-1">
-                <CheckCircle2 size={13} /> {data.aiEngine || 'GameTrust Neural Matcher v2.1'}
+                <CheckCircle2 size={13} /> {data.aiEngine || 'GameTrust Room Matcher'}
               </span>
             </div>
 
@@ -249,13 +253,18 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
                   className="relative bg-[#0E1422] border-2 border-yellow-400/60 hover:border-yellow-400 rounded-sm p-4 flex flex-col justify-between gap-3 transition-all duration-300 hover:-translate-y-1 shadow-[0_0_15px_rgba(250,204,21,0.15)] hover:shadow-[0_0_25px_rgba(250,204,21,0.35)] group"
                 >
                   <div className="flex flex-col gap-2">
-                    {/* Fair Play & Anti-Fraud Badges */}
+                    {/* Verified Room Source Badges */}
                     <div className="flex items-center justify-between gap-1">
                       <span className="px-2 py-0.5 rounded-full bg-yellow-400/15 border border-yellow-400/50 text-yellow-300 font-mono text-[10px] font-bold flex items-center gap-1">
-                        <Sparkles size={10} /> {rec.fairPlayScore}% FAIR PLAY
+                        <Sparkles size={10} />{' '}
+                        {rec.isDefaultRoom
+                          ? 'Phòng mặc định'
+                          : rec.ownerRepScore != null
+                          ? `Uy tín: ${rec.ownerRepScore}`
+                          : 'Phòng mới'}
                       </span>
                       <span className="font-mono text-[10px] text-gt-cyan flex items-center gap-1 bg-gt-cyan/10 px-2 py-0.5 rounded-full border border-gt-cyan/30">
-                        <ShieldCheck size={11} /> ANTI-FRAUD
+                        <ShieldCheck size={11} /> Dữ liệu thật
                       </span>
                     </div>
 
@@ -278,7 +287,8 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
                         {rec.roomName}
                       </h4>
                       <span className="font-mono text-[11px] text-gt-text-dim">
-                        Mục tiêu: <span className="text-white font-semibold">{rec.rankTarget}</span>
+                        Bậc rank: <span className="text-white font-semibold">{rec.rankTarget}</span>
+                        {rec.playMode ? ` · ${rec.playMode}` : ''}
                       </span>
                     </div>
 
@@ -290,10 +300,10 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
 
                     {/* Stats Row */}
                     <div className="grid grid-cols-2 gap-2 font-mono text-[10px] text-gt-text-dim pt-1 border-t border-gt-border/40">
-                      <div>Hoàn thành: <span className="text-gt-green font-bold">{rec.completionRate}%</span></div>
-                      <div>Giữ chân: <span className="text-gt-cyan font-bold">{rec.retentionScore}%</span></div>
-                      <div>Chỗ trống: <span className="text-white font-bold">{rec.slotsAvailable}</span></div>
-                      <div>Voice: <span className="text-yellow-400 font-bold">{rec.voiceStatus.split(' ')[0]}</span></div>
+                      <div>Thành viên: <span className="text-white font-bold">{rec.slotsAvailable}</span></div>
+                      <div>Chế độ: <span className="text-gt-cyan font-bold truncate">{rec.playMode || 'Giao lưu'}</span></div>
+                      <div>Chủ phòng: <span className="text-white font-bold truncate">{rec.ownerUsername || 'Hệ thống'}</span></div>
+                      <div>Lịch sử: <span className="text-yellow-400 font-bold">{rec.hasVerifiedHistory ? 'Đã đánh giá' : 'Chưa có'}</span></div>
                     </div>
                   </div>
 
@@ -352,7 +362,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
               </h4>
 
               <p className="font-rajdhani text-xs sm:text-sm text-gt-text-dim max-w-lg mb-4">
-                Thuật toán AI tự động phân tích độ uy tín, tỉ lệ hoàn thành trận &gt; 98%, phát hiện gian lận (tạo acc ảo, tự vote, vote chéo) và đề xuất phòng chuẩn Rank, Role &amp; Server.
+                Tính năng AI đề xuất phòng chơi theo mô tả mong muốn, bậc rank, chế độ chơi và số người đang hoạt động thực tế.
               </p>
 
               <button

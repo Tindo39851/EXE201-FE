@@ -30,34 +30,44 @@ export default function TournamentPage() {
             className="font-mono text-xs text-gt-cyan hover:text-white inline-flex items-center gap-1.5 mb-4 group tracking-wider uppercase"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-            <span>BACK TO HOME</span>
+            <span>Quay lại trang chủ</span>
           </Link>
 
           <div className="text-gt-magenta section-label mb-1">
-            TOUR_00 // ESPORTS ARENA
+            Đấu trường Esports cộng đồng
           </div>
 
           <h1 className="font-orbitron text-3xl sm:text-4xl text-white font-black tracking-wider flex items-center gap-3">
-            TOURNAMENT HUB
+            GIẢI ĐẤU ESPORTS
             <Trophy size={28} className="text-gt-yellow" />
           </h1>
         </div>
 
         {/* Filter Tabs */}
         <div className="flex border-b border-gt-border/80 mb-8 gap-1">
-          {(['ALL', 'LIVE', 'OPEN', 'UPCOMING'] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`py-2.5 px-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 cyber-cut-sm cursor-pointer select-none ${
-                activeTab === tab
-                  ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
-                  : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+          {(['ALL', 'LIVE', 'OPEN', 'UPCOMING'] as const).map((tab) => {
+            const tabLabel =
+              tab === 'ALL'
+                ? 'Tất cả'
+                : tab === 'LIVE'
+                ? 'Đang diễn ra'
+                : tab === 'OPEN'
+                ? 'Đang mở'
+                : 'Sắp tới';
+            return (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`py-2.5 px-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 cyber-cut-sm cursor-pointer select-none ${
+                  activeTab === tab
+                    ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                    : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
+                }`}
+              >
+                {tabLabel}
+              </button>
+            );
+          })}
         </div>
 
         {/* Two Panel Layout */}
@@ -66,8 +76,8 @@ export default function TournamentPage() {
           {/* Left Panel: Tournament List */}
           <div className="w-full lg:w-[36%] flex flex-col gap-3">
             <div className="font-mono text-[11px] text-gt-text-dim uppercase tracking-wider flex justify-between">
-              <span>{tournaments.length} EVENTS AVAILABLE</span>
-              <span className="text-gt-cyan">SELECT TO VIEW BRACKET</span>
+              <span>{tournaments.length} giải đấu</span>
+              <span className="text-gt-cyan">Chọn để xem nhánh đấu</span>
             </div>
             
             <div className="flex flex-col gap-3">

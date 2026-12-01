@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Mic, MicOff, Volume2, VolumeX, PhoneOff, ExternalLink, Radio } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, PhoneOff, Maximize2, Users } from 'lucide-react';
 import { useVoiceSession } from '@/contexts/VoiceSessionContext';
 import { ConnectionState } from 'livekit-client';
 
@@ -12,6 +12,7 @@ export const PersistentVoiceBar: React.FC = () => {
   const {
     connectedRoom,
     connectionState,
+    participants,
     isMuted,
     isDeafened,
     isRoomMinimized,
@@ -21,66 +22,149 @@ export const PersistentVoiceBar: React.FC = () => {
     leaveRoom,
   } = useVoiceSession();
 
-  // If not in a room, or already viewing the full active room on /voice-lounges, don't show floating bar
+  // If not in a room, or already viewing the full active room on /voice-lounges, don't show floating mini-call
   if (!connectedRoom || (pathname === '/voice-lounges' && !isRoomMinimized)) {
     return null;
   }
 
   const isConnected = connectionState === ConnectionState.Connected;
+  const activeCount = participants.length > 0 ? participants.length : (connectedRoom.onlineCount || 1);
+  const capacity = connectedRoom.capacity || 10;
+
+  const featuredParticipant =
+    participants.find(p => p.isSpeaking) ||
+    participants.find(p => p.isLocal) ||
+    participants[0];
+
+  const featuredName =
+    featuredParticipant?.name ||
+    featuredParticipant?.identity ||
+    connectedRoom.members[0]?.username ||
+    'Bạn';
+  const featuredLetter = (featuredName || 'B')[0].toUpperCase();
+  const isFeaturedSpeaking = Boolean(featuredParticipant?.isSpeaking);
+  const isFeaturedMuted = featuredParticipant
+    ? featuredParticipant.isLocal
+      ? isMuted
+      : !featuredParticipant.isMicrophoneEnabled
+    : isMuted;
+
+  const handleOpenRoom = () => {
+    setIsRoomMinimized(false);
+    router.push('/voice-lounges');
+  };
 
   return (
     <aside
-      aria-label="Active voice session"
-      className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#0B0F17]/95 border border-gt-cyan/50 shadow-[0_0_25px_rgba(0,240,255,0.3)] rounded-2xl px-5 py-3 backdrop-blur-md animate-in slide-in-from-bottom-4 duration-300"
+      aria-label="Cửa sổ cuộc gọi voice thu nhỏ"
+      className="fixed bottom-5 right-5 z-50 w-72 rounded-2xl border border-gt-cyan/50 bg-[#0B0F17]/95 shadow-[0_12px_40px_rgba(0,0,0,0.8),0_0_25px_rgba(0,240,255,0.2)] backdrop-blur-md overflow-hidden animate-in slide-in-from-bottom-4 duration-300"
     >
-      {/* Left Status: Pulse indicator & Room info */}
-      <div className="flex items-center gap-3 pr-3.5 border-r border-gray-800">
-        <div className="relative flex items-center justify-center">
+      {/* Top Header Bar */}
+      <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-800/80 bg-[#0F1522]">
+        <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`w-3 h-3 rounded-full block ${
+            className={`w-2 h-2 rounded-full shrink-0 ${
               isConnected
-                ? 'bg-emerald-400 shadow-[0_0_10px_#10b981]'
-                : 'bg-amber-400 shadow-[0_0_10px_#f59e0b]'
+                ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]'
+                : 'bg-amber-400 animate-pulse'
             }`}
           />
-          {isConnected && (
-            <span className="w-3 h-3 rounded-full bg-emerald-400 animate-ping absolute inset-0 opacity-75" />
-          )}
+          <span className="font-orbitron font-bold text-xs text-white truncate">
+            {connectedRoom.name}
+          </span>
         </div>
 
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold flex items-center gap-1">
-              <Radio className="w-3 h-3 inline" />
-              <span>{isConnected ? 'VOICE CONNECTED' : 'CONNECTING...'}</span>
-            </span>
-            <span className="text-[10px] font-mono text-gray-500">
-              {connectedRoom.ping || 20}ms
-            </span>
-          </div>
-
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="flex items-center gap-1 text-[11px] font-mono font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+            <Users className="w-3 h-3" />
+            <span>{activeCount}/{capacity}</span>
+          </span>
           <button
-            onClick={() => {
-              setIsRoomMinimized(false);
-              router.push('/voice-lounges');
-            }}
-            className="font-orbitron font-bold text-white text-xs hover:text-gt-cyan transition-colors flex items-center gap-1.5 text-left group"
-            title="Quay lại giao diện phòng voice"
+            type="button"
+            onClick={handleOpenRoom}
+            title="Mở rộng phòng voice"
+            aria-label="Mở rộng phòng voice"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-gt-cyan hover:bg-gray-800/70 transition-colors cursor-pointer"
           >
-            <span className="max-w-[160px] truncate">{connectedRoom.name}</span>
-            <span className="text-[10px] font-mono text-gray-400">· {connectedRoom.gameName || 'Room'}</span>
-            <ExternalLink className="w-3 h-3 text-gt-cyan opacity-80 group-hover:opacity-100 transition-opacity shrink-0" />
+            <Maximize2 className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Right Controls: Mic, Deafen, Return, Disconnect */}
-      <div className="flex items-center gap-2">
-        {/* Mic Toggle */}
+      {/* Middle Visual Stage (Google Meet style mini-call preview) */}
+      <div
+        onClick={handleOpenRoom}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleOpenRoom();
+          }
+        }}
+        title="Bấm để mở lại giao diện phòng"
+        className="relative h-32 px-4 py-3 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,_rgba(0,240,255,0.12)_0%,_#07090E_75%)] cursor-pointer group"
+      >
+        <div className="relative">
+          <div
+            className={`w-14 h-14 rounded-full flex items-center justify-center font-orbitron font-bold text-xl transition-all duration-300 ${
+              isFeaturedSpeaking
+                ? 'border-2 border-emerald-400 bg-emerald-950/40 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.5)] scale-105'
+                : 'border-2 border-gt-cyan/70 bg-cyan-950/30 text-gt-cyan shadow-[0_0_15px_rgba(0,240,255,0.2)]'
+            }`}
+          >
+            {featuredLetter}
+          </div>
+          {isFeaturedMuted && (
+            <span className="absolute -bottom-1 -right-1 bg-rose-600 text-white rounded-full p-1 border border-[#07090E]">
+              <MicOff className="w-3 h-3" />
+            </span>
+          )}
+        </div>
+
+        <div className="mt-2 text-center max-w-full">
+          <div className="text-xs font-orbitron font-semibold text-white truncate px-2 group-hover:text-gt-cyan transition-colors">
+            {featuredName}
+          </div>
+          <div className="text-[11px] font-mono text-gray-400">
+            {isFeaturedSpeaking
+              ? 'Đang nói...'
+              : isConnected
+              ? connectedRoom.gameName || 'Đã kết nối voice'
+              : 'Đang kết nối...'}
+          </div>
+        </div>
+
+        {/* Participant avatar chips if multiple people */}
+        {participants.length > 1 && (
+          <div className="absolute top-2.5 right-2.5 flex -space-x-1.5">
+            {participants.slice(0, 3).map((p, idx) => (
+              <div
+                key={p.sid || idx}
+                title={p.name || p.identity}
+                className="w-6 h-6 rounded-full border border-[#07090E] bg-[#151D2B] text-[10px] font-orbitron font-bold text-cyan-300 flex items-center justify-center"
+              >
+                {(p.name || p.identity || 'U')[0].toUpperCase()}
+              </div>
+            ))}
+            {participants.length > 3 && (
+              <div className="w-6 h-6 rounded-full border border-[#07090E] bg-gray-800 text-[10px] font-mono text-gray-300 flex items-center justify-center">
+                +{participants.length - 3}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Quick-Action Bar */}
+      <div className="flex items-center justify-center gap-2.5 px-3 py-2.5 border-t border-gray-800/80 bg-[#0B0F17]">
         <button
+          type="button"
           onClick={() => void toggleMute()}
-          title={isMuted ? 'Bật Microphone' : 'Tắt Microphone'}
-          className={`p-2.5 rounded-xl border transition-all duration-200 active:scale-95 ${
+          aria-pressed={isMuted}
+          aria-label={isMuted ? 'Bật micro' : 'Tắt micro'}
+          title={isMuted ? 'Bật micro' : 'Tắt micro'}
+          className={`p-2.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
             isMuted
               ? 'bg-rose-950/60 border-rose-500/60 text-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
               : 'bg-[#121824] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
@@ -89,11 +173,13 @@ export const PersistentVoiceBar: React.FC = () => {
           {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
         </button>
 
-        {/* Deafen Toggle */}
         <button
+          type="button"
           onClick={toggleDeafen}
-          title={isDeafened ? 'Bật âm thanh phòng' : 'Tắt âm thanh phòng (Deafen)'}
-          className={`p-2.5 rounded-xl border transition-all duration-200 active:scale-95 ${
+          aria-pressed={isDeafened}
+          aria-label={isDeafened ? 'Bật âm thanh phòng' : 'Tắt âm thanh phòng'}
+          title={isDeafened ? 'Bật âm thanh phòng' : 'Tắt âm thanh phòng'}
+          className={`p-2.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
             isDeafened
               ? 'bg-rose-950/60 border-rose-500/60 text-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
               : 'bg-[#121824] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
@@ -102,23 +188,21 @@ export const PersistentVoiceBar: React.FC = () => {
           {isDeafened ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
 
-        {/* Return to Room Button */}
         <button
-          onClick={() => {
-            setIsRoomMinimized(false);
-            router.push('/voice-lounges');
-          }}
+          type="button"
+          onClick={handleOpenRoom}
           title="Mở giao diện phòng voice"
-          className="px-3 py-2 rounded-xl bg-gt-cyan/20 border border-gt-cyan/50 text-gt-cyan hover:bg-gt-cyan hover:text-black font-mono text-xs uppercase tracking-wider transition-all duration-200 font-bold active:scale-95"
+          className="px-3 py-2 rounded-xl bg-gt-cyan/20 border border-gt-cyan/50 text-gt-cyan hover:bg-gt-cyan hover:text-black font-mono text-xs transition-all duration-200 font-bold active:scale-95 cursor-pointer"
         >
           Mở phòng
         </button>
 
-        {/* Disconnect Button */}
         <button
+          type="button"
           onClick={() => void leaveRoom()}
-          title="Ngắt kết nối voice room"
-          className="p-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-[0_0_15px_rgba(225,29,72,0.4)] hover:shadow-[0_0_20px_rgba(225,29,72,0.6)] transition-all duration-200 active:scale-95 ml-1"
+          aria-label="Rời phòng voice"
+          title="Rời phòng voice"
+          className="p-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-[0_0_15px_rgba(225,29,72,0.4)] hover:shadow-[0_0_20px_rgba(225,29,72,0.6)] transition-all duration-200 active:scale-95 cursor-pointer"
         >
           <PhoneOff className="w-4 h-4" />
         </button>

@@ -44,19 +44,20 @@ export function useVoiceRooms() {
   }, [activeGameId]);
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => void loadGames(), 0);
-    return () => window.clearTimeout(timeout);
-  }, [loadGames]);
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => void loadRooms(), 0);
-    // Poll rooms list every 5 seconds
-    const interval = setInterval(loadRooms, 5000);
+    const timeout = window.setTimeout(() => {
+      void loadGames();
+      void loadRooms();
+    }, 0);
+    // Poll games & rooms list every 5 seconds
+    const interval = setInterval(() => {
+      void loadGames();
+      void loadRooms();
+    }, 5000);
     return () => {
       window.clearTimeout(timeout);
       clearInterval(interval);
     };
-  }, [loadRooms]);
+  }, [loadGames, loadRooms]);
 
   // Compute total online count across all rooms
   const totalPlayersOnline = useMemo(() => {
@@ -77,7 +78,7 @@ export function useVoiceRooms() {
 
   const handleCreateRoom = async (dto: CreateRoomDto) => {
     const created = await voiceService.createRoom(dto);
-    await loadRooms();
+    await Promise.all([loadRooms(), loadGames()]);
     setIsCreateModalOpen(false);
     return created;
   };

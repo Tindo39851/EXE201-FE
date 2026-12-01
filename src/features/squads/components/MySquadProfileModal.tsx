@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, UserCheck, Mic, Shield, Sparkles, Check, Loader2, Gamepad2, Award } from 'lucide-react';
+import { X, UserCheck, Mic, Sparkles, Check, Loader2, Gamepad2, Award, MapPin } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { squadService } from '../services/squad.service';
 import type { PlayerProfile } from '../types/squad.types';
@@ -26,6 +26,36 @@ const GAME_ROLES: Record<string, string[]> = {
   'Free Fire': ['Rusher', 'Sniper', 'Support', 'IGL', 'Flex'],
 };
 
+const GAME_RANKS: Record<string, string[]> = {
+  Valorant: ['Sắt', 'Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Siêu Việt', 'Bất Tử', 'Tỏa Sáng'],
+  'League of Legends': ['Sắt', 'Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Lục Bảo', 'Kim Cương', 'Cao Thủ', 'Đại Cao Thủ', 'Thách Đấu'],
+  'Liên Quân': ['Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Tinh Anh', 'Cao Thủ', 'Đại Cao Thủ', 'Chiến Tướng', 'Chiến Thần', 'Thách Đấu'],
+  'Free Fire': ['Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Huyền Thoại', 'Huyền Thoại Tinh Anh', 'Cao Thủ', 'Thách Đấu'],
+};
+
+const VIETNAM_CITIES = [
+  'TP. Hồ Chí Minh',
+  'Hà Nội',
+  'Đà Nẵng',
+  'Hải Phòng',
+  'Cần Thơ',
+  'Bình Dương',
+  'Đồng Nai',
+  'Thừa Thiên Huế',
+  'Khánh Hòa (Nha Trang)',
+  'Lâm Đồng (Đà Lạt)',
+  'Bà Rịa - Vũng Tàu',
+  'Nghệ An',
+  'Thanh Hóa',
+  'Quảng Ninh',
+  'Bắc Ninh',
+  'Hải Dương',
+  'Thái Nguyên',
+  'Đắk Lắk',
+  'Kiên Giang',
+  'Khác (Việt Nam)',
+];
+
 export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
   isOpen,
   onClose,
@@ -38,9 +68,9 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [game, setGame] = useState('Valorant');
-  const [rank, setRank] = useState('Kim Cương II');
+  const [rank, setRank] = useState('Kim Cương');
   const [selectedRoles, setSelectedRoles] = useState<string[]>(['Duelist']);
-  const [region, setRegion] = useState('VN');
+  const [region, setRegion] = useState('TP. Hồ Chí Minh');
   const [micAvailable, setMicAvailable] = useState(true);
   const [bio, setBio] = useState('Tìm đồng đội tryhard leo rank, giao tiếp mic văn minh!');
   const [lookingForSquad, setLookingForSquad] = useState(true);
@@ -74,6 +104,13 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
   if (!isOpen) return null;
 
   const currentRoleOptions = GAME_ROLES[game] || GAME_ROLES['Valorant'];
+  const baseRankOptions = GAME_RANKS[game] || GAME_RANKS['Valorant'];
+  const currentRankOptions = rank && !baseRankOptions.includes(rank)
+    ? [rank, ...baseRankOptions]
+    : baseRankOptions;
+  const cityOptions = region && !VIETNAM_CITIES.includes(region)
+    ? [region, ...VIETNAM_CITIES]
+    : VIETNAM_CITIES;
 
   const toggleRole = (r: string) => {
     if (selectedRoles.includes(r)) {
@@ -183,6 +220,10 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                           setGame(g);
                           const newRoles = GAME_ROLES[g] || ['Flex'];
                           setSelectedRoles([newRoles[0]]);
+                          const newRanks = GAME_RANKS[g] || GAME_RANKS['Valorant'];
+                          if (!newRanks.includes(rank)) {
+                            setRank(newRanks.includes('Kim Cương') ? 'Kim Cương' : newRanks[0]);
+                          }
                         }}
                         className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all text-center ${
                           isSelected
@@ -197,33 +238,38 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                 </div>
               </div>
 
-              {/* Rank & Region */}
+              {/* Rank & Region / City */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2 flex items-center gap-2">
                     <Award className="w-4 h-4 text-amber-400" /> Bậc Xếp Hạng (Rank)
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={rank}
                     onChange={(e) => setRank(e.target.value)}
-                    placeholder="VD: Kim Cương, Immortal, Thách Đấu..."
-                    required
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:outline-none focus:border-gt-cyan transition-colors"
-                  />
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 text-white text-sm focus:outline-none focus:border-gt-cyan transition-colors cursor-pointer"
+                  >
+                    {currentRankOptions.map((r) => (
+                      <option key={r} value={r} className="bg-[#0B0F17] text-white">
+                        {r}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2 flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-gt-magenta" /> Khu Vực / Server
+                    <MapPin className="w-4 h-4 text-gt-magenta" /> Khu Vực / Thành Phố
                   </label>
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:outline-none focus:border-gt-cyan transition-colors"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 text-white text-sm focus:outline-none focus:border-gt-cyan transition-colors cursor-pointer"
                   >
-                    <option value="VN">Việt Nam (VN)</option>
-                    <option value="SEA">Đông Nam Á (SEA)</option>
-                    <option value="APAC">Châu Á Thái Bình Dương (APAC)</option>
+                    {cityOptions.map((city) => (
+                      <option key={city} value={city} className="bg-[#0B0F17] text-white">
+                        {city}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

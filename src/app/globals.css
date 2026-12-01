@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme {
+@theme inline {
   --color-gt-bg: #07090E;
   --color-gt-bg-card: #0D121B;
   --color-gt-bg-card-hover: #131B27;
@@ -16,9 +16,9 @@
   --color-gt-border-bright: #20334D;
   --color-gt-text: #EDF2F7;
   --color-gt-text-dim: #798B9F;
-  --font-orbitron: 'Exo 2', sans-serif;
-  --font-rajdhani: 'Be Vietnam Pro', sans-serif;
-  --font-mono: 'Share Tech Mono', monospace;
+  --font-orbitron: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-rajdhani: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 /* Base Smoothing */

@@ -90,13 +90,13 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             <Sparkles size={16} className="absolute -top-1 -right-1 text-amber-300" />
           </div>
           <span className="font-mono text-xs uppercase tracking-[0.25em] text-yellow-400 font-bold">
-            GAMETRUST OPERATIVE MEMBERSHIP
+            THÀNH VIÊN GAMETRUST PREMIUM
           </span>
           <h2 className="font-orbitron text-2xl sm:text-3xl font-black text-white uppercase tracking-wider text-glow-yellow">
             NÂNG CẤP PREMIUM
           </h2>
           <p className="font-rajdhani text-sm text-gt-text-dim max-w-sm">
-            Mở khóa toàn bộ sức mạnh AI Room Recommendation, thuật toán chống toxic và nhận diện Gold VIP độc quyền.
+            Mở khóa gợi ý phòng Voice thông minh, trợ lý AI Coach không giới hạn và huy hiệu Gold VIP nổi bật.
           </p>
         </div>
 
@@ -121,10 +121,10 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                 </div>
                 <div className="flex flex-col">
                   <span className="font-orbitron text-xs font-bold text-white uppercase tracking-wide">
-                    AI Room Recommendation
+                    Gợi Ý Phòng Bằng AI
                   </span>
                   <span className="font-rajdhani text-xs text-gt-text-dim">
-                    AI tự động phân tích & đề xuất phòng có tỉ lệ hoàn thành &gt; 98%, chống nick ảo, tự vote hoặc vote chéo.
+                    Phân tích và đề xuất phòng Voice phù hợp dựa trên mô tả thực tế, rank, chế độ chơi và chỗ trống.
                   </span>
                 </div>
               </div>
@@ -135,10 +135,10 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                 </div>
                 <div className="flex flex-col">
                   <span className="font-orbitron text-xs font-bold text-white uppercase tracking-wide">
-                    Priority Radar Matchmaking
+                    Ưu Tiên Tìm Đồng Đội &amp; AI Coach
                   </span>
                   <span className="font-rajdhani text-xs text-gt-text-dim">
-                    Ưu tiên hàng chờ radar số 1, tìm kiếm đồng đội cùng rank dưới 15 giây.
+                    Sử dụng đầy đủ AI Coach đa tựa game và ưu tiên hiển thị trong danh sách tìm đội.
                   </span>
                 </div>
               </div>
@@ -149,10 +149,10 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                 </div>
                 <div className="flex flex-col">
                   <span className="font-orbitron text-xs font-bold text-white uppercase tracking-wide">
-                    Huy Hiệu 👑 Gold VIP Operative
+                    Huy Hiệu 👑 Gold VIP Thành Viên
                   </span>
                   <span className="font-rajdhani text-xs text-gt-text-dim">
-                    Viền vàng kim phát sáng nổi bật trên Squad Finder Roster và LiveKit Voice Lounges.
+                    Viền vàng kim phát sáng nổi bật trên Tìm Đồng Đội và Phòng Voice.
                   </span>
                 </div>
               </div>

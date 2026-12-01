@@ -465,12 +465,12 @@ export default function AdminPage() {
   const pendingReportsCount = reports.filter(r => r.status === 'PENDING').length;
 
   const navTabs: { id: AdminTab; label: string; icon: React.ReactNode; badge?: string }[] = [
-    { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={16} /> },
-    { id: 'operatives', label: 'Operatives', icon: <Users size={16} />, badge: `${users.length}` },
-    { id: 'tournaments', label: 'Tournaments', icon: <Trophy size={16} />, badge: `${tournaments.length}` },
-    { id: 'reports', label: 'Moderation Reports', icon: <AlertTriangle size={16} />, badge: pendingReportsCount > 0 ? `${pendingReportsCount} NEW` : 'CLEAN' },
-    { id: 'ai-sentinel', label: 'AI Toxicity & Assistant', icon: <Bot size={16} />, badge: 'AI COPILOT' },
-    { id: 'clans', label: 'Clans', icon: <Shield size={16} />, badge: `${clans.length}` },
+    { id: 'overview', label: 'Tổng quan', icon: <LayoutDashboard size={16} /> },
+    { id: 'operatives', label: 'Thành viên', icon: <Users size={16} />, badge: `${users.length}` },
+    { id: 'tournaments', label: 'Giải đấu', icon: <Trophy size={16} />, badge: `${tournaments.length}` },
+    { id: 'reports', label: 'Báo cáo vi phạm', icon: <AlertTriangle size={16} />, badge: pendingReportsCount > 0 ? `${pendingReportsCount} MỚI` : 'SẠCH' },
+    { id: 'ai-sentinel', label: 'Trợ lý AI kiểm duyệt', icon: <Bot size={16} />, badge: 'TRỢ LÝ AI' },
+    { id: 'clans', label: 'Clan', icon: <Shield size={16} />, badge: `${clans.length}` },
   ];
 
   return (
@@ -624,7 +624,7 @@ export default function AdminPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm cyber-cut-sm">
                   <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
-                    <span>Total Operatives</span>
+                    <span>Tổng thành viên</span>
                     <Users size={16} className="text-gt-cyan" />
                   </div>
                   <div className="font-orbitron text-3xl font-black text-white">
@@ -691,10 +691,10 @@ export default function AdminPage() {
                   <div className="space-y-3 font-mono text-xs">
                     <div className="p-2.5 bg-black/40 border-l-2 border-gt-cyan rounded-xs flex items-start justify-between">
                       <div>
-                        <div className="text-white font-bold">New Operative Registered</div>
-                        <div className="text-gt-text-dim text-[11px]">User verification via OTP completed</div>
+                        <div className="text-white font-bold">Thành viên mới đăng ký</div>
+                        <div className="text-gt-text-dim text-[11px]">Xác thực tài khoản qua OTP thành công</div>
                       </div>
-                      <span className="text-[10px] text-gt-text-dim">Just now</span>
+                      <span className="text-[10px] text-gt-text-dim">Vừa xong</span>
                     </div>
 
                     <div className="p-2.5 bg-black/40 border-l-2 border-gt-green rounded-xs flex items-start justify-between">
@@ -755,28 +755,28 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* TAB 2: OPERATIVES MANAGEMENT */}
+          {/* TAB 2: MEMBERS MANAGEMENT */}
           {activeTab === 'operatives' && (
             <div className="space-y-6 animate-fadeIn">
               <div>
                 <div className="section-label text-gt-cyan mb-1 font-mono text-xs uppercase tracking-widest flex items-center gap-2">
                   <Users size={14} />
-                  <span>SECURITY_ROSTER // SYSTEM USERS</span>
+                  <span>QUẢN LÝ NGƯỜI DÙNG // TÀI KHOẢN HỆ THỐNG</span>
                 </div>
                 <h1 className="font-orbitron text-2xl md:text-3xl font-black uppercase text-white tracking-widest">
-                  OPERATIVES DIRECTORY
+                  DANH SÁCH THÀNH VIÊN
                 </h1>
               </div>
 
-              {/* Operatives Oversight Table */}
+              {/* Members Oversight Table */}
               <div className="bg-[#0D121B] border border-gt-border p-6 rounded-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
                   <div className="font-mono text-xs text-gt-text-dim">
-                    Showing <span className="text-white font-bold">{filteredUsers.length}</span> registered accounts
+                    Đang hiển thị <span className="text-white font-bold">{filteredUsers.length}</span> tài khoản đã đăng ký
                   </div>
                   <div className="flex items-center gap-2 font-mono text-xs text-gt-text-dim">
                     <Activity size={14} className="text-gt-cyan animate-pulse" />
-                    <span>LIVE SYNC</span>
+                    <span>ĐỒNG BỘ TRỰC TIẾP</span>
                   </div>
                 </div>
 
@@ -787,18 +787,18 @@ export default function AdminPage() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search operative by gamer tag or email..."
+                    placeholder="Tìm thành viên theo tên tài khoản hoặc email..."
                     className="w-full bg-[#080B12] border border-gt-border hover:border-gt-yellow/50 focus:border-gt-yellow focus:outline-none pl-9 pr-3 py-2 text-white font-mono text-xs rounded-sm transition-colors"
                   />
                 </div>
 
                 {loadingUsers ? (
                   <div className="py-12 text-center font-mono text-xs text-gt-text-dim">
-                    Scanning security credentials...
+                    Đang tải danh sách thành viên...
                   </div>
                 ) : filteredUsers.length === 0 ? (
                   <div className="py-12 text-center font-mono text-xs text-gt-text-dim">
-                    No operatives found matching &quot;{searchQuery}&quot;.
+                    Không tìm thấy thành viên nào khớp &quot;{searchQuery}&quot;.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -1209,12 +1209,12 @@ export default function AdminPage() {
                     <table className="w-full text-left font-mono text-xs">
                       <thead>
                         <tr className="border-b border-gt-border text-gt-text-dim uppercase text-[11px]">
-                          <th className="py-3 px-3">Ticket ID & Type</th>
-                          <th className="py-3 px-3">Target Operative</th>
-                          <th className="py-3 px-3">Infraction Details</th>
-                          <th className="py-3 px-3">Reporter</th>
-                          <th className="py-3 px-3">Status / Outcome</th>
-                          <th className="py-3 px-3 text-right">Moderator Decision</th>
+                          <th className="py-3 px-3">Mã &amp; Loại báo cáo</th>
+                          <th className="py-3 px-3">Thành viên bị báo cáo</th>
+                          <th className="py-3 px-3">Chi tiết vi phạm</th>
+                          <th className="py-3 px-3">Người báo cáo</th>
+                          <th className="py-3 px-3">Trạng thái</th>
+                          <th className="py-3 px-3 text-right">Xử lý</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gt-border/40">
@@ -1246,7 +1246,7 @@ export default function AdminPage() {
                                   {r.user}
                                 </div>
                                 <div className="text-[10px] text-gt-red font-mono">
-                                  Accused Operative
+                                  Thành viên bị báo cáo
                                 </div>
                               </td>
 
@@ -1301,7 +1301,7 @@ export default function AdminPage() {
                                     <button
                                       onClick={() => handleResolveReport(r.id, 'PENALTY')}
                                       disabled={actingReportId === r.id}
-                                      title="Penalize Operative (-20 Reputation Score)"
+                                      title="Trừ điểm uy tín (-20 điểm)"
                                       className="flex items-center gap-1 px-2.5 py-1 bg-gt-yellow/15 hover:bg-gt-yellow text-gt-yellow hover:text-black border border-gt-yellow/60 font-mono text-[10px] font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(255,215,0,0.2)] active:scale-95"
                                     >
                                       <Gavel size={11} />
@@ -1311,7 +1311,7 @@ export default function AdminPage() {
                                     <button
                                       onClick={() => handleResolveReport(r.id, 'BAN')}
                                       disabled={actingReportId === r.id}
-                                      title="Suspend/Ban Operative Account"
+                                      title="Khóa / Cấm tài khoản"
                                       className="flex items-center gap-1 px-2.5 py-1 bg-gt-red/20 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/60 font-mono text-[10px] font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(255,42,77,0.2)] active:scale-95"
                                     >
                                       <UserX size={11} />
@@ -1421,7 +1421,7 @@ export default function AdminPage() {
 
                               <td className="py-3.5 px-3">
                                 <span className="text-white font-bold">{c.membersCount ?? 1}</span>
-                                <span className="text-gt-text-dim text-[10px] ml-1">Operatives</span>
+                                <span className="text-gt-text-dim text-[10px] ml-1">Thành viên</span>
                               </td>
 
                               <td className="py-3.5 px-3">
@@ -1792,13 +1792,13 @@ export default function AdminPage() {
             <div className="mb-6">
               <div className="section-label text-gt-cyan mb-1 font-mono text-[10px] uppercase tracking-widest flex items-center gap-1.5">
                 <Sliders size={13} />
-                <span>OPERATIVE OVERSIGHT // CLEARANCE PROTOCOL</span>
+                <span>QUẢN LÝ TÀI KHOẢN THÀNH VIÊN</span>
               </div>
               <h2 className="font-orbitron text-xl font-black text-white uppercase tracking-wider">
-                ADJUST OPERATIVE PROFILE
+                ĐIỀU CHỈNH HỒ SƠ THÀNH VIÊN
               </h2>
               <div className="font-mono text-xs text-gt-text-dim mt-1">
-                Operative: <span className="text-white font-bold">{editingUser.username}</span> ({editingUser.email})
+                Thành viên: <span className="text-white font-bold">{editingUser.username}</span> ({editingUser.email})
               </div>
             </div>
 

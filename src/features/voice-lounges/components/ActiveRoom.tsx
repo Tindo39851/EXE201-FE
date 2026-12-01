@@ -1,15 +1,17 @@
 'use client';
 
-import React, { useCallback, useMemo } from 'react';
-import { AlertTriangle, LoaderCircle, Users, Minimize2 } from 'lucide-react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { AlertTriangle, KeyRound, LoaderCircle, Lock, MessageSquare, Minimize2, Unlock, Users } from 'lucide-react';
 import { ConnectionState, Participant } from 'livekit-client';
-import { PlayerSlot } from './PlayerSlot';
+import { PlayerSlot, type PlayerSlotDensity } from './PlayerSlot';
 import { RoomChat } from './RoomChat';
 import { VoiceControls } from './VoiceControls';
 import { useVoiceRoom } from '../hooks/useVoiceRoom';
+import { voiceService } from '../services/voice.service';
 import type { VoiceMember, VoiceRoom } from '../types/voice.types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useVoiceSession } from '@/contexts/VoiceSessionContext';
+import { getApiErrorMessage } from '@/services/api-client';
 
 interface ActiveRoomProps {
   initialRoom: VoiceRoom;
@@ -34,6 +36,7 @@ const ConnectedRoomView: React.FC<{
   room: VoiceRoom;
   onLeave: () => void;
 }> = ({ room: initialRoom, onLeave }) => {
+  const { user } = useAuth();
   const {
     connectionState,
     participants,
@@ -46,7 +49,10 @@ const ConnectedRoomView: React.FC<{
     leaveRoom,
   } = useVoiceSession();
 
-  const { room: restRoom, messages, sendMessage, error: roomSyncError } = useVoiceRoom(initialRoom.id);
+  const { room: restRoom, messages, sendMessage, error: roomSyncError, refreshRoom } = useVoiceRoom(initialRoom.id);
+  const [isChatOpen, setIsChatOpen] = useState(true);
+  const [isTogglingLock, setIsTogglingLock] = useState(false);
+  const [lockActionError, setLockActionError] = useState<string | null>(null);
 
   const members = useMemo(
     () => participants.map(participant => participantToMember(participant, initialRoom.ownerId)),
@@ -67,22 +73,74 @@ const ConnectedRoomView: React.FC<{
     }
   }, [leaveRoom, onLeave]);
 
-  const displaySlots: Array<VoiceMember | null> = [...members];
-  while (displaySlots.length < Math.min(currentRoom.capacity || 8, 8)) displaySlots.push(null);
+  const canManageRoom = Boolean(
+    user && (user.id === currentRoom.ownerId || user.role === 'ADMIN')
+  );
+
+  const handleToggleLock = useCallback(async () => {
+    if (!canManageRoom || isTogglingLock) return;
+    setIsTogglingLock(true);
+    setLockActionError(null);
+    try {
+      await voiceService.updateRoom(currentRoom.id, { locked: !currentRoom.isLocked });
+      await refreshRoom();
+    } catch (err) {
+      setLockActionError(getApiErrorMessage(err, 'Không thể thay đổi trạng thái khóa phòng.'));
+    } finally {
+      setIsTogglingLock(false);
+    }
+  }, [canManageRoom, currentRoom.id, currentRoom.isLocked, isTogglingLock, refreshRoom]);
+
+  const memberCount = members.length;
+  const memberDensity: PlayerSlotDensity =
+    memberCount <= 1
+      ? 'solo'
+      : memberCount === 2
+      ? 'duo'
+      : memberCount <= 4
+      ? 'quad'
+      : memberCount <= 6
+      ? 'medium'
+      : 'compact';
+
+  const gridClassName =
+    memberCount <= 1
+      ? 'flex items-center justify-center w-full max-w-2xl mx-auto'
+      : memberCount <= 4
+      ? 'grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 w-full max-w-4xl mx-auto'
+      : memberCount <= 6
+      ? 'grid grid-cols-2 lg:grid-cols-3 gap-4 w-full max-w-5xl mx-auto'
+      : 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 w-full max-w-6xl mx-auto';
+
+  const capacity = currentRoom.capacity || 10;
+  const isRoomFull = currentRoom.onlineCount >= capacity;
+  const isNearFull = !isRoomFull && currentRoom.onlineCount / capacity >= 0.8;
+  const counterBadgeClass = isRoomFull
+    ? 'bg-rose-950/60 border-rose-500/50 text-rose-300'
+    : isNearFull
+    ? 'bg-amber-950/60 border-amber-500/50 text-amber-300'
+    : 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
 
   return (
     <div className="flex flex-col h-[calc(100vh-140px)] min-h-[600px] bg-[#07090E] border border-gray-800/80 rounded-2xl overflow-hidden shadow-2xl">
       {/* Room Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800/80 bg-[#0B0F17]">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-800/80 bg-[#0B0F17] flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <span
-            className={`w-2.5 h-2.5 rounded-full ${
+            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
               connectionState === ConnectionState.Connected
                 ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]'
                 : 'bg-amber-400'
             }`}
           />
           <h2 className="font-orbitron font-bold text-white text-base tracking-wide">{currentRoom.name}</h2>
+          <div
+            title="Số người đang trong phòng"
+            className={`flex items-center gap-1.5 text-xs font-mono font-bold px-2.5 py-1 rounded-full border ${counterBadgeClass}`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>{currentRoom.onlineCount} / {capacity}</span>
+          </div>
           <span className="text-[11px] font-mono text-cyan-400 bg-cyan-950/40 border border-cyan-500/30 px-2.5 py-0.5 rounded">
             {currentRoom.rankRequirement || currentRoom.tag}
           </span>
@@ -91,17 +149,58 @@ const ConnectedRoomView: React.FC<{
               {currentRoom.playMode}
             </span>
           )}
+          {currentRoom.isLocked && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-amber-300 bg-amber-950/40 border border-amber-500/40 px-2.5 py-0.5 rounded">
+              <Lock className="w-3 h-3" />
+              Đã khóa
+            </span>
+          )}
+          {currentRoom.hasPassword && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-cyan-300 bg-cyan-950/40 border border-cyan-500/40 px-2.5 py-0.5 rounded">
+              <KeyRound className="w-3 h-3" />
+              Mật khẩu
+            </span>
+          )}
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs font-mono text-gray-400">
-            <Users className="w-4 h-4 text-gray-500" />
-            <span>{currentRoom.onlineCount}/{currentRoom.capacity}</span>
-          </div>
+        <div className="flex items-center gap-2.5">
+          {canManageRoom && (
+            <button
+              type="button"
+              disabled={isTogglingLock}
+              onClick={() => void handleToggleLock()}
+              title={currentRoom.isLocked ? 'Mở khóa phòng cho thành viên khác vào' : 'Khóa phòng không cho người mới vào'}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono transition-colors cursor-pointer disabled:opacity-50 ${
+                currentRoom.isLocked
+                  ? 'border-amber-500/50 bg-amber-950/40 text-amber-300 hover:bg-amber-500/20'
+                  : 'border-gray-700 bg-gray-900/60 text-gray-300 hover:border-amber-500/50 hover:text-amber-300'
+              }`}
+            >
+              {currentRoom.isLocked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">{currentRoom.isLocked ? 'Mở khóa' : 'Khóa phòng'}</span>
+            </button>
+          )}
+          {!isChatOpen && (
+            <button
+              type="button"
+              onClick={() => setIsChatOpen(true)}
+              title="Mở khung chat phòng"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gt-cyan/40 bg-cyan-950/30 hover:bg-gt-cyan/15 text-xs font-mono text-gt-cyan transition-colors cursor-pointer"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Mở chat</span>
+              {messages.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-gt-cyan text-black font-bold text-[10px]">
+                  {messages.length}
+                </span>
+              )}
+            </button>
+          )}
 
           <button
+            type="button"
             onClick={() => setIsRoomMinimized(true)}
             title="Thu nhỏ để xem danh sách phòng (vẫn giữ voice)"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-900/60 hover:border-gt-cyan/50 hover:text-gt-cyan text-xs font-mono text-gray-300 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-700 bg-gray-900/60 hover:border-gt-cyan/50 hover:text-gt-cyan text-xs font-mono text-gray-300 transition-colors cursor-pointer"
           >
             <Minimize2 className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Thu nhỏ</span>
@@ -111,14 +210,27 @@ const ConnectedRoomView: React.FC<{
 
       {/* Main Content Area: Player Slots & Room Chat */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        <div className="flex-1 p-8 flex items-center justify-center overflow-x-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/10 via-[#07090E] to-[#07090E]">
-          <div className="flex flex-wrap items-center justify-center gap-6 max-w-5xl">
-            {displaySlots.slice(0, 8).map((member, index) => (
-              <PlayerSlot key={member?.id || `empty_${index}`} member={member} isEmpty={!member} />
-            ))}
-          </div>
+        <div className="flex-1 p-4 sm:p-6 lg:p-8 flex items-center justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/10 via-[#07090E] to-[#07090E]">
+          {memberCount === 0 ? (
+            <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
+              <LoaderCircle className="w-4 h-4 animate-spin text-gt-cyan" />
+              <span>Đang đồng bộ thành viên...</span>
+            </div>
+          ) : (
+            <div className={gridClassName}>
+              {members.map(member => (
+                <PlayerSlot key={member.id} member={member} density={memberDensity} />
+              ))}
+            </div>
+          )}
         </div>
-        <RoomChat messages={messages} onSendMessage={sendMessage} />
+        {isChatOpen && (
+          <RoomChat
+            messages={messages}
+            onSendMessage={sendMessage}
+            onCollapse={() => setIsChatOpen(false)}
+          />
+        )}
       </div>
 
       {/* Bottom Voice Controls */}
@@ -127,7 +239,7 @@ const ConnectedRoomView: React.FC<{
         isMuted={isMuted}
         isDeafened={isDeafened}
         connectionState={connectionState}
-        controlError={mediaError || roomSyncError}
+        controlError={mediaError || roomSyncError || lockActionError}
         onToggleMute={() => void toggleMute()}
         onToggleDeafen={toggleDeafen}
         onLeaveRoom={() => void handleLeave()}

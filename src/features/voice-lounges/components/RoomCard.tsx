@@ -1,16 +1,18 @@
 'use client';
 
 import React from 'react';
-import { Wifi, Users, MicOff } from 'lucide-react';
+import { Wifi, Users, MicOff, Lock, KeyRound } from 'lucide-react';
 import type { VoiceRoom, VoiceMember } from '../types/voice.types';
 
 interface RoomCardProps {
   room: VoiceRoom;
+  canBypassLock?: boolean;
   onJoin: (room: VoiceRoom) => void;
 }
 
-export const RoomCard: React.FC<RoomCardProps> = ({ room, onJoin }) => {
+export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false, onJoin }) => {
   const isFull = room.onlineCount >= room.capacity;
+  const lockedForUser = Boolean(room.isLocked && !canBypassLock);
   const fillPercentage = Math.min(100, Math.round((room.onlineCount / room.capacity) * 100));
 
   // Determine tag style colors
@@ -107,8 +109,28 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, onJoin }) => {
                 room.visibility === 'Public' ? 'bg-emerald-400 shadow-[0_0_6px_#10b981]' : 'bg-amber-400'
               }`}
             />
-            <span>{room.visibility}</span>
+            <span>
+              {room.visibility === 'Public'
+                ? 'Công khai'
+                : room.visibility === 'Clan Only'
+                ? 'Chỉ Clan'
+                : room.visibility === 'Private'
+                ? 'Riêng tư'
+                : room.visibility}
+            </span>
           </div>
+          {room.isLocked && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded border border-amber-500/40 bg-amber-950/40 text-amber-300">
+              <Lock className="w-2.5 h-2.5" />
+              Đã khóa
+            </span>
+          )}
+          {room.hasPassword && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-950/40 text-cyan-300">
+              <KeyRound className="w-2.5 h-2.5" />
+              Mật khẩu
+            </span>
+          )}
         </div>
 
         {(room.personalityTags?.length || room.description) && (
@@ -204,14 +226,23 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, onJoin }) => {
             disabled
             className="px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-gray-800/60 text-gray-500 cursor-not-allowed border border-gray-700/30"
           >
-            ROOM FULL
+            ĐÃ ĐẦY
+          </button>
+        ) : lockedForUser ? (
+          <button
+            disabled
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-amber-950/40 text-amber-300/70 cursor-not-allowed border border-amber-500/30"
+          >
+            <Lock className="w-3 h-3" />
+            ĐÃ KHÓA
           </button>
         ) : (
           <button
             onClick={() => onJoin(room)}
-            className="px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-cyan-950/40 text-gt-cyan border border-gt-cyan/40 hover:bg-gt-cyan hover:text-gt-bg hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all duration-200 active:scale-95"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-cyan-950/40 text-gt-cyan border border-gt-cyan/40 hover:bg-gt-cyan hover:text-gt-bg hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all duration-200 active:scale-95 cursor-pointer"
           >
-            JOIN ROOM
+            {room.hasPassword && !canBypassLock && <KeyRound className="w-3 h-3" />}
+            {room.hasPassword && !canBypassLock ? 'NHẬP MẬT KHẨU' : 'VÀO PHÒNG'}
           </button>
         )}
       </div>

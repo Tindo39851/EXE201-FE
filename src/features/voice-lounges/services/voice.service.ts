@@ -20,6 +20,7 @@ interface ApiChannel {
   name: string;
   type: 'TEXT' | 'VOICE';
   locked?: boolean;
+  hasPassword?: boolean;
   capacity?: number;
   rankRequirement?: string;
   playMode?: string;
@@ -48,6 +49,7 @@ interface ApiChatMessage {
   authorId: string;
   authorUsername: string;
   content: string;
+  imageUrl?: string | null;
   createdAt: string;
 }
 
@@ -267,15 +269,24 @@ export const voiceService = {
       .filter(g => SUPPORTED_GAME_IDS.has(g.id))
       .map(g => {
         const voiceChannels = (g.channels || []).filter(c => c.type === 'VOICE');
+        const onlineCount = voiceChannels.reduce(
+          (sum, c) => sum + (c.onlineCount ?? c.members?.length ?? 0),
+          0
+        );
         return {
           id: g.id,
           name: g.id === 'lien-quan' ? 'Liên Quân Mobile' : g.name,
           shortName: g.shortName || g.name.substring(0, 3).toUpperCase(),
           count: voiceChannels.length,
+          onlineCount,
         };
       });
     const totalCount = items.reduce((sum, g) => sum + g.count, 0);
-    return [{ id: 'all', name: 'ALL GAMES', shortName: 'ALL', count: totalCount }, ...items];
+    const totalOnline = items.reduce((sum, g) => sum + (g.onlineCount ?? 0), 0);
+    return [
+      { id: 'all', name: 'ALL GAMES', shortName: 'ALL', count: totalCount, onlineCount: totalOnline },
+      ...items,
+    ];
   },
 
   /**
@@ -301,6 +312,7 @@ export const voiceService = {
               capacity: c.capacity || 10,
               onlineCount: c.onlineCount || (c.members ? c.members.length : 0),
               isLocked: !!c.locked,
+              hasPassword: !!c.hasPassword,
               isDefault: !!c.isDefault,
               ownerId: c.ownerId,
               ownerUsername: c.ownerUsername,
@@ -340,6 +352,7 @@ export const voiceService = {
                 capacity: c.capacity || 10,
                 onlineCount: c.onlineCount || 0,
                 isLocked: !!c.locked,
+                hasPassword: !!c.hasPassword,
                 isDefault: !!c.isDefault,
                 ownerId: c.ownerId,
                 ownerUsername: c.ownerUsername,
@@ -383,6 +396,7 @@ export const voiceService = {
           capacity: c.capacity || 10,
           onlineCount: c.onlineCount || (c.members ? c.members.length : 0),
           isLocked: !!c.locked,
+          hasPassword: !!c.hasPassword,
           isDefault: !!c.isDefault,
           ownerId: c.ownerId,
           ownerUsername: c.ownerUsername,
@@ -412,6 +426,7 @@ export const voiceService = {
       visibility: dto.visibility,
       personalityTags: dto.personalityTags,
       description: dto.description,
+      ...(dto.password?.trim() ? { password: dto.password.trim() } : {}),
     });
     const c = res.data;
     const newRoom: VoiceRoom = {
@@ -428,6 +443,10 @@ export const voiceService = {
       ping: 20,
       capacity: dto.capacity,
       onlineCount: 0,
+      isLocked: !!c.locked,
+      hasPassword: Boolean(c.hasPassword || dto.password?.trim()),
+      ownerId: c.ownerId,
+      ownerUsername: c.ownerUsername,
       members: [],
     };
     localRooms = [newRoom, ...localRooms];
@@ -438,9 +457,11 @@ export const voiceService = {
    * Request a short-lived, microphone-only LiveKit token from the authenticated backend.
    * This deliberately has no mock fallback: a failed token request must never look connected.
    */
-  async createVoiceToken(roomId: string): Promise<VoiceJoinCredentials> {
+  async createVoiceToken(roomId: string, password?: string): Promise<VoiceJoinCredentials> {
+    const body = password?.trim() ? { password: password.trim() } : undefined;
     const response = await apiClient.post<VoiceJoinCredentials>(
-      `/community/rooms/${roomId}/voice-token`
+      `/community/rooms/${roomId}/voice-token`,
+      body
     );
     return response.data;
   },
@@ -448,8 +469,13 @@ export const voiceService = {
   /**
    * Join a voice room
    */
-  async joinRoom(roomId: string, currentUser?: { id: string; username: string }): Promise<VoiceRoom> {
-    await apiClient.post(`/community/rooms/${roomId}/join`);
+  async joinRoom(
+    roomId: string,
+    currentUser?: { id: string; username: string },
+    password?: string
+  ): Promise<VoiceRoom> {
+    const body = password?.trim() ? { password: password.trim() } : undefined;
+    await apiClient.post(`/community/rooms/${roomId}/join`, body);
     void currentUser;
     const room = await this.getRoomDetails(roomId);
     if (!room) throw new Error('Voice room not found after joining.');
@@ -494,7 +520,10 @@ export const voiceService = {
     if (room) {
       if (data.name) room.name = data.name;
       if (data.capacity) room.capacity = data.capacity;
-      if (data.locked !== undefined) room.visibility = data.locked ? 'Clan Only' : 'Public';
+      if (data.locked !== undefined) {
+        room.isLocked = data.locked;
+        room.visibility = data.locked ? 'Clan Only' : 'Public';
+      }
     }
   },
 
@@ -520,6 +549,7 @@ export const voiceService = {
           authorAvatarLetter: (m.authorUsername || 'U')[0].toUpperCase(),
           authorColor: '#00F0FF',
           content: m.content,
+          imageUrl: m.imageUrl || undefined,
           createdAt: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     }));
   },
@@ -527,9 +557,17 @@ export const voiceService = {
   /**
    * Send a chat message
    */
-  async sendMessage(channelId: string, content: string, gameId?: string): Promise<ChatMessage> {
+  async sendMessage(
+    channelId: string,
+    content: string,
+    gameId?: string,
+    imageUrl?: string
+  ): Promise<ChatMessage> {
     void gameId;
-    const res = await apiClient.post<ApiChatMessage>(`/community/channels/${channelId}/messages`, { content });
+    const res = await apiClient.post<ApiChatMessage>(`/community/channels/${channelId}/messages`, {
+      content,
+      ...(imageUrl ? { imageUrl } : {}),
+    });
     const m = res.data;
     return {
       id: m.id,
@@ -539,6 +577,7 @@ export const voiceService = {
       authorAvatarLetter: (m.authorUsername || 'U')[0].toUpperCase(),
       authorColor: '#00F0FF',
       content: m.content,
+      imageUrl: m.imageUrl || undefined,
       createdAt: 'just now',
     };
   },

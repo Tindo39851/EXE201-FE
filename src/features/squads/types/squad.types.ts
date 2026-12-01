@@ -54,7 +54,7 @@ export interface SquadInvite {
   recipientUsername?: string;
   playerId?: string;
   roomId?: string;
-  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED';
   createdAt?: string;
 }
 

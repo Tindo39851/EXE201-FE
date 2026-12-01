@@ -16,10 +16,10 @@ export const ClanHubSection: React.FC = () => {
       <div className="flex justify-between items-end pb-3 border-b border-gt-border/70">
         <div>
           <span className="text-gt-green section-label mb-1">
-            SECTION_01B // GUILD WARS
+            CỘNG ĐỒNG CLAN
           </span>
           <h2 className="font-orbitron text-2xl font-extrabold text-white tracking-wide flex items-center gap-2">
-            CLAN HUB
+            TRUNG TÂM CLAN
             <Shield size={18} className="text-gt-green" />
           </h2>
         </div>
@@ -28,7 +28,7 @@ export const ClanHubSection: React.FC = () => {
           href="/clan"
           className="group font-mono text-xs text-gt-cyan hover:text-white transition-colors uppercase tracking-widest flex items-center gap-1.5"
         >
-          <span>DIRECTORY</span>
+          <span>DANH SÁCH CLAN</span>
           <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>

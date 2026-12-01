@@ -175,39 +175,42 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   // Hydrate from localStorage once on mount
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<AppStateData>;
-        if (parsed.aiMessages && Array.isArray(parsed.aiMessages) && parsed.aiMessages.length > 0) {
-          setAiMessages(parsed.aiMessages);
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved) as Partial<AppStateData>;
+          if (parsed.aiMessages && Array.isArray(parsed.aiMessages) && parsed.aiMessages.length > 0) {
+            setAiMessages(parsed.aiMessages);
+          }
+          if (typeof parsed.aiInput === 'string') setAiInput(parsed.aiInput);
+          if (parsed.squadFinderTab) setSquadFinderTab(parsed.squadFinderTab);
+          if (parsed.squadActiveGame) setSquadActiveGame(parsed.squadActiveGame);
+          if (typeof parsed.aiRoomPreference === 'string') setAiRoomPreference(parsed.aiRoomPreference);
+          if (typeof parsed.aiRoomAppliedPreference === 'string') setAiRoomAppliedPreference(parsed.aiRoomAppliedPreference);
+          if (parsed.discordLobby) setDiscordLobbyState(prev => ({ ...prev, ...parsed.discordLobby }));
+          if (parsed.voiceActiveGameId) setVoiceActiveGameId(parsed.voiceActiveGameId);
+          if (typeof parsed.voiceSearchQuery === 'string') setVoiceSearchQuery(parsed.voiceSearchQuery);
+          if (parsed.activeJoinedRoom) setActiveJoinedRoom(parsed.activeJoinedRoom);
+          if (parsed.voiceRoomMessages && typeof parsed.voiceRoomMessages === 'object') {
+            setVoiceRoomMessages(parsed.voiceRoomMessages);
+          }
+          if (parsed.tournamentStatus) setTournamentStatus(parsed.tournamentStatus);
+          if (parsed.selectedTournamentId !== undefined) setSelectedTournamentId(parsed.selectedTournamentId);
+          if (parsed.clanTier) setClanTier(parsed.clanTier);
+          if (parsed.clanRegion) setClanRegion(parsed.clanRegion);
+          if (parsed.selectedClanId !== undefined) setSelectedClanId(parsed.selectedClanId);
+          if (parsed.reputationTab) setReputationTab(parsed.reputationTab);
+          if (parsed.socialActiveTab) setSocialActiveTab(parsed.socialActiveTab);
+          if (typeof parsed.socialBroadcastText === 'string') setSocialBroadcastText(parsed.socialBroadcastText);
         }
-        if (typeof parsed.aiInput === 'string') setAiInput(parsed.aiInput);
-        if (parsed.squadFinderTab) setSquadFinderTab(parsed.squadFinderTab);
-        if (parsed.squadActiveGame) setSquadActiveGame(parsed.squadActiveGame);
-        if (typeof parsed.aiRoomPreference === 'string') setAiRoomPreference(parsed.aiRoomPreference);
-        if (typeof parsed.aiRoomAppliedPreference === 'string') setAiRoomAppliedPreference(parsed.aiRoomAppliedPreference);
-        if (parsed.discordLobby) setDiscordLobbyState(prev => ({ ...prev, ...parsed.discordLobby }));
-        if (parsed.voiceActiveGameId) setVoiceActiveGameId(parsed.voiceActiveGameId);
-        if (typeof parsed.voiceSearchQuery === 'string') setVoiceSearchQuery(parsed.voiceSearchQuery);
-        if (parsed.activeJoinedRoom) setActiveJoinedRoom(parsed.activeJoinedRoom);
-        if (parsed.voiceRoomMessages && typeof parsed.voiceRoomMessages === 'object') {
-          setVoiceRoomMessages(parsed.voiceRoomMessages);
-        }
-        if (parsed.tournamentStatus) setTournamentStatus(parsed.tournamentStatus);
-        if (parsed.selectedTournamentId !== undefined) setSelectedTournamentId(parsed.selectedTournamentId);
-        if (parsed.clanTier) setClanTier(parsed.clanTier);
-        if (parsed.clanRegion) setClanRegion(parsed.clanRegion);
-        if (parsed.selectedClanId !== undefined) setSelectedClanId(parsed.selectedClanId);
-        if (parsed.reputationTab) setReputationTab(parsed.reputationTab);
-        if (parsed.socialActiveTab) setSocialActiveTab(parsed.socialActiveTab);
-        if (typeof parsed.socialBroadcastText === 'string') setSocialBroadcastText(parsed.socialBroadcastText);
+      } catch {
+        // Ignored if JSON parsing fails
+      } finally {
+        setIsHydrated(true);
       }
-    } catch {
-      // Ignored if JSON parsing fails
-    } finally {
-      setIsHydrated(true);
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Save to localStorage when hydrated and state changes

@@ -11,6 +11,7 @@ const sameMessages = (current: ChatMessage[], incoming: ChatMessage[]) =>
     const next = incoming[index];
     return message.id === next.id
       && message.content === next.content
+      && message.imageUrl === next.imageUrl
       && message.createdAt === next.createdAt
       && message.authorUsername === next.authorUsername;
   });
@@ -27,11 +28,14 @@ export function useVoiceRoom(roomId: string | null) {
 
   // Sync initial cached messages if roomId changes
   useEffect(() => {
-    if (!roomId) {
-      setMessages([]);
-      return;
-    }
-    setMessages(voiceRoomMessages[roomId] || []);
+    const timer = window.setTimeout(() => {
+      if (!roomId) {
+        setMessages([]);
+        return;
+      }
+      setMessages(voiceRoomMessages[roomId] || []);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [roomId, voiceRoomMessages]);
 
   // Load room details & sync presence
@@ -84,12 +88,14 @@ export function useVoiceRoom(roomId: string | null) {
     };
   }, [roomId, loadRoom, loadMessages]);
 
-  const sendMessage = async (content: string) => {
-    if (!roomId || !content.trim()) return;
+  const sendMessage = async (content: string, imageUrl?: string) => {
+    const trimmed = content.trim();
+    if (!roomId || (!trimmed && !imageUrl)) return;
     const sent = await voiceService.sendMessage(
       roomId,
-      content,
-      room?.gameId
+      trimmed,
+      room?.gameId,
+      imageUrl
     );
     setMessages(prev => [...prev, sent]);
     setVoiceRoomMessages(prev => ({
