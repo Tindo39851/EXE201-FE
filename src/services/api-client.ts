@@ -24,38 +24,50 @@ export function getApiErrorStatus(error: unknown): number | undefined {
  */
 const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 const ACCESS_TOKEN_KEY = 'gametrust_token';
-const REFRESH_TOKEN_KEY = 'gametrust_refresh_token';
+const LEGACY_REFRESH_TOKEN_KEY = 'gametrust_refresh_token';
+let inMemoryAccessToken: string | null = null;
 
 export const tokenStorage = {
-  getAccessToken: () => typeof window === 'undefined' ? null : localStorage.getItem(ACCESS_TOKEN_KEY),
-  getRefreshToken: () => typeof window === 'undefined' ? null : localStorage.getItem(REFRESH_TOKEN_KEY),
-  setTokens: (accessToken: string, refreshToken: string) => {
-    localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
-    localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  getAccessToken: () => {
+    if (inMemoryAccessToken) return inMemoryAccessToken;
+    if (typeof window === 'undefined') return null;
+    inMemoryAccessToken = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+    return inMemoryAccessToken;
+  },
+  getRefreshToken: () => null,
+  setTokens: (accessToken: string, _refreshToken?: string) => {
+    void _refreshToken;
+    inMemoryAccessToken = accessToken;
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
+      localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY);
+    }
   },
   clear: () => {
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    inMemoryAccessToken = null;
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
+      localStorage.removeItem(LEGACY_REFRESH_TOKEN_KEY);
+    }
   },
 };
 
 type RetryableRequest = InternalAxiosRequestConfig & { _authRetry?: boolean };
-type AuthTokenResponse = { accessToken: string; refreshToken: string };
+type AuthTokenResponse = { accessToken: string; refreshToken?: string };
 let refreshInFlight: Promise<string | null> | null = null;
 
 async function refreshAccessToken(): Promise<string | null> {
-  const refreshToken = tokenStorage.getRefreshToken();
-  if (!refreshToken) return null;
-
   try {
     const response = await axios.post<{ data?: AuthTokenResponse }>(
       `${baseURL}/auth/refresh`,
-      { refreshToken },
+      {},
       { withCredentials: true, timeout: 15000 },
     );
     const tokens = response.data?.data;
-    if (!tokens?.accessToken || !tokens.refreshToken) return null;
-    tokenStorage.setTokens(tokens.accessToken, tokens.refreshToken);
+    if (!tokens?.accessToken) return null;
+    tokenStorage.setTokens(tokens.accessToken);
     return tokens.accessToken;
   } catch {
     return null;

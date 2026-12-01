@@ -59,6 +59,7 @@ function WalletContent() {
   const [timeLeft, setTimeLeft] = useState<number>(899); // 14:59 in seconds
   const [copied, setCopied] = useState<boolean>(false);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
+  const [isCreatingOrder, setIsCreatingOrder] = useState<boolean>(false);
   const [isPolling, setIsPolling] = useState<boolean>(false);
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [manualRef, setManualRef] = useState<string>('');
@@ -96,6 +97,12 @@ function WalletContent() {
   }, []);
 
   const generateOrder = useCallback(async (amountVnd: number) => {
+    if (amountVnd < 10000) {
+      setSuccessToast('Số tiền nạp tối thiểu là 10.000 VNĐ.');
+      setTimeout(() => setSuccessToast(null), 3500);
+      return;
+    }
+    setIsCreatingOrder(true);
     try {
       const order = await walletService.createPayOSPaymentLink(amountVnd, ewalletProvider);
       setTransferNote(order.transferNote);
@@ -109,17 +116,18 @@ function WalletContent() {
     } catch (error: unknown) {
       setSuccessToast(getApiErrorMessage(error, 'Không thể tạo mã VietQR từ PayOS. Vui lòng thử lại.'));
       setTimeout(() => setSuccessToast(null), 4000);
+    } finally {
+      setIsCreatingOrder(false);
     }
   }, [ewalletProvider]);
 
-  // Initial load
+  // Initial load: only load balance & transactions; create PayOS order only when user clicks
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void refreshUserData();
-      void generateOrder(50000);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [refreshUserData, generateOrder]);
+  }, [refreshUserData]);
 
   // Handle PayOS return redirect (?status=success&orderCode=XXXXX)
   useEffect(() => {
@@ -202,10 +210,17 @@ function WalletContent() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const clearActiveOrder = () => {
+    setOrderCode(null);
+    setQrUrl('');
+    setCheckoutUrl(undefined);
+    setTransferNote('');
+  };
+
   const handleSelectPreset = (amount: number) => {
     setSelectedAmount(amount);
     setCustomAmount('');
-    generateOrder(amount);
+    clearActiveOrder();
   };
 
   const parseCustomInput = (input: string): number => {
@@ -222,11 +237,9 @@ function WalletContent() {
     const val = e.target.value;
     setCustomAmount(val);
     const parsed = parseCustomInput(val);
-    if (parsed >= 10000) {
+    if (parsed > 0) {
       setSelectedAmount(parsed);
-      generateOrder(parsed);
-    } else if (parsed > 0) {
-      setSelectedAmount(parsed);
+      clearActiveOrder();
     }
   };
 
@@ -675,8 +688,13 @@ function WalletContent() {
                     {/* Cyber Scan beam effect */}
                     <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-gt-cyan to-transparent opacity-80 animate-pulse pointer-events-none top-1/2"></div>
 
-                    {/* QR Image or Loading */}
-                    {qrUrl ? (
+                    {/* QR Image, Loading, or Generate CTA */}
+                    {isCreatingOrder ? (
+                      <div className="w-56 h-56 sm:w-64 sm:h-64 flex flex-col items-center justify-center bg-[#07090E] rounded border border-gray-800 text-gt-cyan gap-3">
+                        <RefreshCw className="w-8 h-8 animate-spin text-gt-cyan" />
+                        <span className="font-mono text-xs text-gray-400">Đang khởi tạo PayOS...</span>
+                      </div>
+                    ) : qrUrl ? (
                       <Image
                         src={qrUrl}
                         alt="PayOS VietQR Code"
@@ -689,9 +707,19 @@ function WalletContent() {
                         }}
                       />
                     ) : (
-                      <div className="w-56 h-56 sm:w-64 sm:h-64 flex flex-col items-center justify-center bg-[#07090E] rounded border border-gray-800 text-gt-cyan gap-3">
-                        <RefreshCw className="w-8 h-8 animate-spin text-gt-cyan" />
-                        <span className="font-mono text-xs text-gray-400">Đang khởi tạo PayOS...</span>
+                      <div className="w-56 h-56 sm:w-64 sm:h-64 flex flex-col items-center justify-center bg-[#07090E] rounded border border-gray-800 text-center p-4 gap-3">
+                        <QrCode className="w-10 h-10 text-gt-cyan/80" />
+                        <p className="font-mono text-xs text-gray-400">
+                          Số tiền nạp: <strong className="text-white">{currentDepositAmount.toLocaleString('vi-VN')} VNĐ</strong>
+                        </p>
+                        <button
+                          type="button"
+                          disabled={currentDepositAmount < 10000}
+                          onClick={() => void generateOrder(currentDepositAmount)}
+                          className="px-4 py-2.5 rounded-lg bg-gt-cyan text-black font-orbitron font-bold text-xs uppercase tracking-wider hover:bg-white transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          TẠO MÃ QR NẠP TIỀN
+                        </button>
                       </div>
                     )}
                   </div>
