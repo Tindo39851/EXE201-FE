@@ -187,7 +187,14 @@ export const VoiceLoungesSection: React.FC = () => {
       <CreateRoomModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onSubmit={handleCreateRoom}
+        onSubmit={async dto => {
+          const created = await handleCreateRoom(dto);
+          if (created) {
+            setIsRoomMinimized(false);
+            setActiveJoinedRoom(created);
+          }
+          return created;
+        }}
       />
     </div>
   );

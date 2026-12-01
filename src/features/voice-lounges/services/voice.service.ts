@@ -510,8 +510,8 @@ export const voiceService = {
    * Get messages for a room/channel
    */
   async getMessages(channelId: string, gameId?: string): Promise<ChatMessage[]> {
-    const targetChannel = gameId ? `${gameId}_general` : channelId;
-    const res = await apiClient.get<ApiChatMessage[]>(`/community/channels/${targetChannel}/messages`);
+    void gameId;
+    const res = await apiClient.get<ApiChatMessage[]>(`/community/channels/${channelId}/messages`);
     return (Array.isArray(res.data) ? res.data : []).map(m => ({
           id: m.id,
           channelId: m.channelId,
@@ -528,8 +528,8 @@ export const voiceService = {
    * Send a chat message
    */
   async sendMessage(channelId: string, content: string, gameId?: string): Promise<ChatMessage> {
-    const targetChannel = gameId ? `${gameId}_general` : channelId;
-    const res = await apiClient.post<ApiChatMessage>(`/community/channels/${targetChannel}/messages`, { content });
+    void gameId;
+    const res = await apiClient.post<ApiChatMessage>(`/community/channels/${channelId}/messages`, { content });
     const m = res.data;
     return {
       id: m.id,

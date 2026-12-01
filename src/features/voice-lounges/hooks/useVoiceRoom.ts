@@ -27,9 +27,11 @@ export function useVoiceRoom(roomId: string | null) {
 
   // Sync initial cached messages if roomId changes
   useEffect(() => {
-    if (roomId && voiceRoomMessages[roomId]) {
-      setMessages(voiceRoomMessages[roomId]);
+    if (!roomId) {
+      setMessages([]);
+      return;
     }
+    setMessages(voiceRoomMessages[roomId] || []);
   }, [roomId, voiceRoomMessages]);
 
   // Load room details & sync presence
