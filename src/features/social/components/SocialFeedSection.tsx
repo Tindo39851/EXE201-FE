@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Heart, MessageSquare, Share2, Radio, TrendingUp, Send, Trash2 } from 'lucide-react';
+import { Heart, MessageSquare, Share2, Radio, TrendingUp, Send, Trash2, Check } from 'lucide-react';
 import { useSocialFeed } from '../hooks/useSocialFeed';
 import { socialService } from '../services/social.service';
 import type { SocialComment } from '../types/social.types';
@@ -9,6 +9,31 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAppState } from '@/contexts/AppStateContext';
 
 const TABS = ['ALL', 'LFG', 'TOURNAMENT', 'RECRUIT', 'ACHIEVEMENT'];
+const POST_TAGS = ['LFG', 'TOURNAMENT', 'RECRUIT', 'ACHIEVEMENT'] as const;
+
+function formatRelativeTimestamp(isoString?: string): string {
+  if (!isoString) return '';
+  const parsed = Date.parse(isoString);
+  if (Number.isNaN(parsed)) return '';
+  const diffSec = Math.floor((Date.now() - parsed) / 1000);
+  if (diffSec < 60) return 'Vừa xong';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} phút trước`;
+  const diffHour = Math.floor(diffMin / 60);
+  if (diffHour < 24) return `${diffHour} giờ trước`;
+  const diffDay = Math.floor(diffHour / 24);
+  if (diffDay < 30) return `${diffDay} ngày trước`;
+  const diffMonth = Math.floor(diffDay / 30);
+  if (diffMonth < 12) return `${diffMonth} tháng trước`;
+  const diffYear = Math.floor(diffDay / 365);
+  return `${diffYear} năm trước`;
+}
+
+function resolveDisplayTime(serverTime?: string, createdAt?: string): string {
+  const cleanServerTime = serverTime?.trim();
+  if (cleanServerTime) return cleanServerTime;
+  return formatRelativeTimestamp(createdAt);
+}
 
 export const SocialFeedSection: React.FC = () => {
   const {
@@ -37,6 +62,10 @@ export const SocialFeedSection: React.FC = () => {
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [loadingComments, setLoadingComments] = useState<string | number | null>(null);
   const [postingComment, setPostingComment] = useState<string | number | null>(null);
+  const [broadcastTag, setBroadcastTag] = useState<string>('LFG');
+  const [broadcastGame, setBroadcastGame] = useState<string>('');
+  const [copiedPostId, setCopiedPostId] = useState<string | number | null>(null);
+  const [shareFallback, setShareFallback] = useState<{ postId: string | number; url: string } | null>(null);
 
   useEffect(() => {
     if (openComments === null) return;
@@ -66,11 +95,31 @@ export const SocialFeedSection: React.FC = () => {
     };
   }, [openComments]);
 
-  const handleBroadcastSubmit = (e: React.FormEvent) => {
+  const handleBroadcastSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!broadcastText.trim()) return;
-    createBroadcast(broadcastText);
-    setBroadcastText('');
+    const ok = await createBroadcast(broadcastText, broadcastTag, broadcastGame);
+    if (ok) {
+      setBroadcastText('');
+      setBroadcastGame('');
+    }
+  };
+
+  const handleSharePost = async (postId: string | number) => {
+    const shareUrl = `${window.location.origin}/#social-feed?post=${encodeURIComponent(String(postId))}`;
+    setShareFallback(null);
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        throw new Error('Clipboard API unavailable');
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedPostId(postId);
+      window.setTimeout(() => {
+        setCopiedPostId(prev => (prev === postId ? null : prev));
+      }, 2000);
+    } catch {
+      setShareFallback({ postId, url: shareUrl });
+    }
   };
 
   const handleToggleComments = async (postId: string | number) => {
@@ -176,7 +225,6 @@ export const SocialFeedSection: React.FC = () => {
                     <div className={`w-10 h-10 rounded-sm border ${post.avatarColor} cyber-cut-sm flex items-center justify-center font-orbitron font-extrabold text-sm`}>
                       {post.initial}
                     </div>
-                    <div className="absolute -bottom-1 -right-1 w-2.5 h-2.5 bg-gt-green rounded-full border-2 border-gt-bg shadow-[0_0_6px_#00FF66]"></div>
                   </div>
                   
                   <div className="flex flex-col">
@@ -184,13 +232,15 @@ export const SocialFeedSection: React.FC = () => {
                       <span className="font-orbitron font-bold text-white text-sm group-hover:text-gt-cyan transition-colors">
                         {post.username}
                       </span>
-                      {post.timezone && <span className="font-mono text-xs text-gt-text-dim">[{post.timezone}]</span>}
+                      {post.timezone && post.timezone !== 'NOW' && (
+                        <span className="font-mono text-xs text-gt-text-dim">[{post.timezone}]</span>
+                      )}
                       <span className={`font-mono text-[9px] font-bold px-1.5 py-0.5 border rounded-sm uppercase tracking-wider ${post.tagColor}`}>
                         {post.tag}
                       </span>
                     </div>
 
-                    {post.game && (
+                    {post.game && post.game !== 'Active' && (
                       <span className="font-mono text-xs text-gt-text-dim mt-0.5">
                         {post.game}
                       </span>
@@ -198,7 +248,9 @@ export const SocialFeedSection: React.FC = () => {
                   </div>
                 </div>
                 
-                <span className="font-mono text-xs text-gt-text-dim whitespace-nowrap">{post.time}</span>
+                <span className="font-mono text-xs text-gt-text-dim whitespace-nowrap">
+                  {resolveDisplayTime(post.time, post.createdAt)}
+                </span>
               </div>
 
               <p className="font-rajdhani text-sm text-gt-text mb-4 leading-relaxed pl-13">
@@ -223,7 +275,7 @@ export const SocialFeedSection: React.FC = () => {
                   <span>{post.comments}</span>
                 </button>
 
-                {user && post.authorId === user.id && (
+                {user && (post.authorId === user.id || user.role === 'ADMIN') && (
                   <button
                     onClick={() => {
                       if (window.confirm('Delete this post?')) void deletePost(post.id);
@@ -236,11 +288,50 @@ export const SocialFeedSection: React.FC = () => {
                   </button>
                 )}
 
-                <button className="flex items-center gap-1.5 hover:text-gt-green transition-colors ml-auto cursor-pointer">
-                  <Share2 size={14} />
-                  <span>SHARE</span>
+                <button
+                  type="button"
+                  onClick={() => void handleSharePost(post.id)}
+                  className="flex items-center gap-1.5 hover:text-gt-green transition-colors ml-auto cursor-pointer"
+                >
+                  {copiedPostId === post.id ? (
+                    <>
+                      <Check size={14} className="text-gt-green" />
+                      <span className="text-gt-green">ĐÃ SAO CHÉP LINK!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 size={14} />
+                      <span>SHARE</span>
+                    </>
+                  )}
                 </button>
               </div>
+
+              {shareFallback?.postId === post.id && (
+                <div role="status" className="mt-3 pl-13">
+                  <div className="bg-[#070A10] border border-gt-yellow/50 rounded-sm p-2.5 flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-gt-yellow">
+                        Trình duyệt chặn tự động sao chép. Bạn hãy copy link bên dưới:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShareFallback(null)}
+                        className="font-mono text-[10px] text-gt-text-dim hover:text-white cursor-pointer"
+                      >
+                        Đóng
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      readOnly
+                      value={shareFallback.url}
+                      onFocus={(e) => e.currentTarget.select()}
+                      className="w-full bg-[#0D121B] border border-gt-border px-2.5 py-1.5 font-mono text-[11px] text-gt-cyan rounded-sm focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
 
               {openComments === post.id && (
                 <div className="mt-4 border-t border-gt-border/50 pt-4 pl-13">
@@ -250,12 +341,22 @@ export const SocialFeedSection: React.FC = () => {
                     <p className="font-mono text-xs text-gt-text-dim">No comments yet.</p>
                   ) : (
                     <div className="mb-3 flex flex-col gap-2">
-                      {(commentsByPost[String(post.id)] ?? []).map(comment => (
-                        <div key={comment.id} className="border-l-2 border-gt-cyan/50 pl-3">
-                          <span className="font-mono text-xs font-bold text-gt-cyan">{comment.username}</span>
-                          <p className="mt-1 text-sm text-gt-text">{comment.content}</p>
-                        </div>
-                      ))}
+                      {(commentsByPost[String(post.id)] ?? []).map(comment => {
+                        const commentTime = resolveDisplayTime(comment.time, comment.createdAt);
+                        return (
+                          <div key={comment.id} className="border-l-2 border-gt-cyan/50 pl-3">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs font-bold text-gt-cyan">{comment.username}</span>
+                              {commentTime && (
+                                <span className="font-mono text-[10px] text-gt-text-dim">
+                                  {commentTime}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-1 text-sm text-gt-text">{comment.content}</p>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                   {user ? (
@@ -320,10 +421,20 @@ export const SocialFeedSection: React.FC = () => {
             </h3>
             <div className="flex flex-col gap-2.5 font-mono text-xs">
               {trendingTags.map((tag, idx) => (
-                <div key={idx} className="flex items-center justify-between group cursor-pointer hover:translate-x-1 transition-transform">
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    const hash = tag.tag.startsWith('#') ? tag.tag : `#${tag.tag}`;
+                    if (!broadcastText.includes(hash)) {
+                      setBroadcastText(broadcastText ? `${broadcastText} ${hash}` : `${hash} `);
+                    }
+                  }}
+                  className="flex items-center justify-between w-full text-left group cursor-pointer hover:translate-x-1 transition-transform"
+                >
                   <span className={`${tag.color} transition-colors font-semibold`}>{tag.tag}</span>
                   <span className="text-gt-text-dim text-[11px]">#{idx + 1} ({tag.count})</span>
-                </div>
+                </button>
               ))}
               {trendingTags.length === 0 && (
                 <p className="font-mono text-xs text-gt-text-dim">Tags will appear as players post.</p>
@@ -331,26 +442,53 @@ export const SocialFeedSection: React.FC = () => {
             </div>
           </div>
 
-          {/* BROADCAST LFG */}
-          <form onSubmit={handleBroadcastSubmit} className="bg-[#0D121B] border border-gt-border rounded-sm p-4 sm:p-5">
+          {/* BROADCAST */}
+          <form onSubmit={e => void handleBroadcastSubmit(e)} className="bg-[#0D121B] border border-gt-border rounded-sm p-4 sm:p-5">
             <h3 className="font-orbitron text-xs font-bold text-gt-yellow mb-3 flex items-center gap-1.5 uppercase tracking-wider">
-              <Radio size={14} className="text-gt-yellow animate-ping" /> BROADCAST LFG
+              <Radio size={14} className="text-gt-yellow animate-ping" /> BROADCAST POST
             </h3>
+
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {POST_TAGS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setBroadcastTag(tag)}
+                  className={`font-mono text-[10px] uppercase tracking-wider px-2 py-1 border rounded-sm transition-all cursor-pointer ${
+                    broadcastTag === tag
+                      ? 'bg-gt-cyan text-black border-gt-cyan font-bold'
+                      : 'bg-[#070A10] border-gt-border text-gt-text-dim hover:text-white'
+                  }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+
+            <input
+              type="text"
+              value={broadcastGame}
+              onChange={(e) => setBroadcastGame(e.target.value)}
+              maxLength={40}
+              placeholder="Game (tùy chọn, vd: Valorant, Liên Quân...)"
+              className="w-full bg-[#070A10] border border-gt-border px-3 py-2 font-mono text-xs text-white placeholder-gt-text-dim focus:border-gt-cyan focus:outline-none mb-2.5 rounded-sm transition-colors"
+            />
 
             <textarea 
               value={broadcastText}
               onChange={(e) => setBroadcastText(e.target.value)}
               className="w-full h-20 bg-[#070A10] border border-gt-border p-3 font-mono text-xs text-white placeholder-gt-text-dim focus:border-gt-magenta focus:outline-none resize-none mb-3 rounded-sm transition-colors"
-              placeholder="Post your LFG status, game, rank, or scrim request..."
+              placeholder={user ? 'Post your LFG status, game, rank, or scrim request...' : 'Đăng nhập để đăng bài lên Social Feed...'}
             ></textarea>
 
             <button
               type="submit"
-              disabled={isPosting}
-              className="w-full bg-gradient-to-r from-gt-magenta to-pink-600 hover:from-gt-magenta hover:to-gt-purple text-white font-orbitron text-xs uppercase py-2.5 glow-magenta cyber-cut shimmer-effect font-bold tracking-widest transition-all duration-300 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-75 cursor-pointer"
+              disabled={isPosting || !user}
+              title={!user ? 'Vui lòng đăng nhập để đăng bài' : undefined}
+              className="w-full bg-gradient-to-r from-gt-magenta to-pink-600 hover:from-gt-magenta hover:to-gt-purple text-white font-orbitron text-xs uppercase py-2.5 glow-magenta cyber-cut shimmer-effect font-bold tracking-widest transition-all duration-300 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               <Send size={13} />
-              <span>{isPosting ? 'BROADCASTING...' : 'BROADCAST'}</span>
+              <span>{isPosting ? 'BROADCASTING...' : user ? 'BROADCAST' : 'SIGN IN TO BROADCAST'}</span>
             </button>
           </form>
 

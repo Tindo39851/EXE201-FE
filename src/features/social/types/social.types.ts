@@ -9,6 +9,7 @@ export interface SocialPost {
   tagColor: string;
   game: string;
   time: string;
+  createdAt?: string;
   content: string;
   likes: number;
   liked: boolean;
@@ -23,6 +24,7 @@ export interface SocialComment {
   username: string;
   content: string;
   createdAt: string;
+  time?: string;
 }
 
 export interface OnlinePlayer {

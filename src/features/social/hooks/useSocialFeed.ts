@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { getApiErrorMessage } from '@/services/api-client';
 import { socialService } from '../services/social.service';
 import type { SocialPost, OnlinePlayer, TrendingTag } from '../types/social.types';
+
+const VALID_TABS = new Set(['ALL', 'LFG', 'TOURNAMENT', 'RECRUIT', 'ACHIEVEMENT']);
 
 export function useSocialFeed() {
   const [activeTab, setActiveTab] = useState<string>('ALL');
@@ -12,6 +14,11 @@ export function useSocialFeed() {
   const [trendingTags, setTrendingTags] = useState<TrendingTag[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isPosting, setIsPosting] = useState<boolean>(false);
+  const isPostingRef = useRef<boolean>(false);
+  const activeTabRef = useRef<string>(activeTab);
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
   const [feedError, setFeedError] = useState<string | null>(null);
   const [pendingLikeIds, setPendingLikeIds] = useState<Set<string | number>>(() => new Set());
 
@@ -96,15 +103,32 @@ export function useSocialFeed() {
     }
   };
 
-  const createBroadcast = async (content: string) => {
-    if (!content.trim()) return;
+  const createBroadcast = async (content: string, tag?: string, game?: string): Promise<boolean> => {
+    if (!content.trim() || isPostingRef.current) return false;
+    isPostingRef.current = true;
     setIsPosting(true);
+    const tabAtSubmit = activeTabRef.current;
     try {
-      const newPost = await socialService.createPost({ content });
-      setPosts(prev => [newPost, ...prev]);
+      const newPost = await socialService.createPost({
+        content: content.trim(),
+        tag: tag || 'LFG',
+        game: game?.trim() || undefined,
+      });
+      const postTag = (newPost.tag || 'ALL').toUpperCase();
+      const targetTab = VALID_TABS.has(postTag) ? postTag : 'ALL';
+      const currentTab = activeTabRef.current;
+      const matchesCurrentTab = currentTab === 'ALL' || currentTab.toUpperCase() === targetTab;
+      if (matchesCurrentTab) {
+        setPosts(prev => [newPost, ...prev.filter(item => item.id !== newPost.id)]);
+      } else if (currentTab === tabAtSubmit) {
+        setActiveTab(targetTab);
+      }
+      return true;
     } catch (err: unknown) {
       alert(getApiErrorMessage(err, 'Failed to publish post'));
+      return false;
     } finally {
+      isPostingRef.current = false;
       setIsPosting(false);
     }
   };
