@@ -73,8 +73,12 @@ export const walletService = {
 
   async checkPaymentStatus(orderCode: number): Promise<PaymentStatusResponse> {
     try {
-      const res = await apiClient.get<PaymentStatusResponse>(`/payment/check-status/${orderCode}`);
-      const data = res.data as PaymentStatusResponse;
+      const res = await apiClient.get<PaymentStatusResponse & { paid?: boolean }>(`/payment/check-status/${orderCode}`);
+      const raw = res.data as PaymentStatusResponse & { paid?: boolean };
+      const data: PaymentStatusResponse = {
+        ...raw,
+        isPaid: Boolean(raw?.isPaid || raw?.paid || raw?.status?.toUpperCase() === 'SUCCESS'),
+      };
       if (data && typeof data.balance === 'number') {
         currentBalance = data.balance;
         if (typeof window !== 'undefined') {
@@ -89,8 +93,12 @@ export const walletService = {
 
   async checkByRef(ref: string): Promise<PaymentStatusResponse> {
     try {
-      const res = await apiClient.get<PaymentStatusResponse>(`/payment/check-by-ref?ref=${encodeURIComponent(ref)}`);
-      const data = res.data as PaymentStatusResponse;
+      const res = await apiClient.get<PaymentStatusResponse & { paid?: boolean }>(`/payment/check-by-ref?ref=${encodeURIComponent(ref)}`);
+      const raw = res.data as PaymentStatusResponse & { paid?: boolean };
+      const data: PaymentStatusResponse = {
+        ...raw,
+        isPaid: Boolean(raw?.isPaid || raw?.paid || raw?.status?.toUpperCase() === 'SUCCESS'),
+      };
       if (data && typeof data.balance === 'number') {
         currentBalance = data.balance;
         if (typeof window !== 'undefined') {
