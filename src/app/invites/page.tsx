@@ -156,7 +156,7 @@ export default function InvitesPage() {
         {authLoading ? (
           <div className="py-16 text-center font-mono text-xs text-gt-cyan">Đang kiểm tra tài khoản...</div>
         ) : !user ? (
-          <div className="bg-[#0D121B] border border-gt-border rounded-xl p-10 text-center space-y-3">
+          <div className="bg-[#111C2E] border border-gt-border rounded-xl p-10 text-center space-y-3">
             <Shield size={32} className="mx-auto text-gt-red" />
             <h2 className="font-orbitron text-lg font-bold text-white uppercase">Chưa đăng nhập</h2>
             <p className="font-mono text-xs text-gt-text-dim max-w-md mx-auto">
@@ -179,7 +179,7 @@ export default function InvitesPage() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`px-4 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm cursor-pointer whitespace-nowrap flex items-center gap-2 ${
                       activeTab === tab.id
-                        ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                        ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]'
                         : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
                     }`}
                   >
@@ -209,7 +209,7 @@ export default function InvitesPage() {
               </div>
             )}
 
-            <div className="bg-[#0D121B] border border-gt-border rounded-xl p-5">
+            <div className="bg-[#111C2E] border border-gt-border rounded-xl p-5">
               {loading ? (
                 <div className="py-12 text-center font-mono text-xs text-gt-cyan">
                   Đang tải danh sách lời mời...
@@ -236,7 +236,7 @@ export default function InvitesPage() {
                     return (
                       <div
                         key={invite.id}
-                        className="p-4 rounded-lg bg-[#080D15] border border-gt-border hover:border-gt-cyan/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs transition-colors"
+                        className="p-4 rounded-lg bg-[#0B1220] border border-gt-border hover:border-gt-cyan/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs transition-colors"
                       >
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">

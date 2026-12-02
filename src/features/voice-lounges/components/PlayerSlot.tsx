@@ -86,10 +86,10 @@ export const PlayerSlot: React.FC<PlayerSlotProps> = ({
         member.isSpeaking ? 'ring-2 ring-emerald-400/70' : ''
       } ${
         isCurrentUser
-          ? 'bg-[#0B0F17] border-2 border-gt-cyan shadow-[0_0_24px_rgba(0,240,255,0.22)]'
+          ? 'bg-[#111C2E] border-2 border-gt-cyan shadow-[0_0_24px_rgba(34,211,238,0.22)]'
           : isHost
-          ? 'bg-[#0B0F17] border-2 border-amber-400/80 shadow-[0_0_20px_rgba(251,191,36,0.18)]'
-          : 'bg-[#0B0F17]/90 border border-gray-800/80 hover:border-gray-700'
+          ? 'bg-[#111C2E] border-2 border-amber-400/80 shadow-[0_0_20px_rgba(251,191,36,0.18)]'
+          : 'bg-[#111C2E]/90 border border-gray-800/80 hover:border-gray-700'
       }`}
     >
       {/* Top badges / status */}
@@ -122,7 +122,7 @@ export const PlayerSlot: React.FC<PlayerSlotProps> = ({
             member.isSpeaking
               ? 'border-2 border-emerald-400 bg-emerald-950/25 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.4)]'
               : isCurrentUser
-              ? 'border-2 border-gt-cyan bg-cyan-950/20 text-gt-cyan shadow-[0_0_18px_rgba(0,240,255,0.3)]'
+              ? 'border-2 border-gt-cyan bg-cyan-950/20 text-gt-cyan shadow-[0_0_18px_rgba(34,211,238,0.3)]'
               : isHost
               ? 'border-2 border-amber-400 bg-amber-950/30 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.3)]'
               : 'border border-gray-700 bg-gray-900 text-gray-200'
@@ -135,7 +135,7 @@ export const PlayerSlot: React.FC<PlayerSlotProps> = ({
         {member.muted && (
           <div
             title="Micro đang tắt"
-            className={`absolute bg-rose-600 text-white rounded-full shadow-md border border-[#0B0F17] ${size.muteBadge}`}
+            className={`absolute bg-rose-600 text-white rounded-full shadow-md border border-[#111C2E] ${size.muteBadge}`}
           >
             <MicOff className={size.muteIcon} />
           </div>

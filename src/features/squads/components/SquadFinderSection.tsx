@@ -162,14 +162,14 @@ export const SquadFinderSection: React.FC = () => {
             {user && (
               <Link
                 href="/invites"
-                className="px-3.5 py-2 bg-[#080D15] hover:bg-gt-cyan/10 border border-gt-border hover:border-gt-cyan/50 text-gt-text hover:text-gt-cyan font-mono text-xs font-bold uppercase tracking-wider rounded-sm transition-all duration-200"
+                className="px-3.5 py-2 bg-[#0B1220] hover:bg-gt-cyan/10 border border-gt-border hover:border-gt-cyan/50 text-gt-text hover:text-gt-cyan font-mono text-xs font-bold uppercase tracking-wider rounded-sm transition-all duration-200"
               >
                 Lời mời đội
               </Link>
             )}
             <button
               onClick={() => setProfileModalOpen(true)}
-              className="px-4 py-2 bg-gt-cyan/10 hover:bg-gt-cyan/20 border border-gt-cyan/40 text-gt-cyan font-mono text-xs font-bold uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(0,240,255,0.2)]"
+              className="px-4 py-2 bg-gt-cyan/10 hover:bg-gt-cyan/20 border border-gt-cyan/40 text-gt-cyan font-mono text-xs font-bold uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(34,211,238,0.2)]"
             >
               <UserCheck size={14} />
               <span>HỒ SƠ CỦA TÔI</span>
@@ -178,7 +178,7 @@ export const SquadFinderSection: React.FC = () => {
             <button
               onClick={handleQuickMatch}
               disabled={matchmaking}
-              className="px-4 py-2 bg-gradient-to-r from-gt-cyan to-blue-600 hover:from-gt-cyan/90 hover:to-blue-500 text-black font-orbitron font-extrabold text-xs uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.4)] disabled:opacity-50"
+              className="px-4 py-2 bg-gradient-to-r from-gt-cyan to-blue-600 hover:from-gt-cyan/90 hover:to-blue-500 text-black font-orbitron font-extrabold text-xs uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.4)] disabled:opacity-50"
             >
               {matchmaking ? (
                 <>
@@ -205,8 +205,8 @@ export const SquadFinderSection: React.FC = () => {
                 onClick={() => handleSelectGame(game)}
                 className={`whitespace-nowrap font-mono text-xs uppercase tracking-wider px-4 py-2 transition-all duration-300 border cyber-cut-sm cursor-pointer select-none ${
                   isActive
-                    ? 'bg-gt-cyan text-black border-gt-cyan font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)] scale-105'
-                    : 'bg-[#0D121B] text-gt-text-dim border-gt-border hover:border-gt-cyan/50 hover:text-gt-cyan'
+                    ? 'bg-gt-cyan text-black border-gt-cyan font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)] scale-105'
+                    : 'bg-[#111C2E] text-gt-text-dim border-gt-border hover:border-gt-cyan/50 hover:text-gt-cyan'
                 }`}
               >
                 {game === 'ALL' ? 'Tất cả' : game}
@@ -273,7 +273,7 @@ export const SquadFinderSection: React.FC = () => {
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-gt-border bg-[#0D121B] text-gt-text-dim hover:text-white hover:border-gt-cyan/50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-gt-border bg-[#111C2E] text-gt-text-dim hover:text-white hover:border-gt-cyan/50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
               >
                 <ChevronLeft size={14} />
                 Trước
@@ -287,7 +287,7 @@ export const SquadFinderSection: React.FC = () => {
                   className={`min-w-8 px-2.5 py-1.5 rounded-sm border font-mono text-xs transition-colors cursor-pointer ${
                     page === safePage
                       ? 'bg-gt-cyan text-black border-gt-cyan font-bold'
-                      : 'bg-[#0D121B] text-gt-text-dim border-gt-border hover:text-white hover:border-gt-cyan/50'
+                      : 'bg-[#111C2E] text-gt-text-dim border-gt-border hover:text-white hover:border-gt-cyan/50'
                   }`}
                 >
                   {page}
@@ -298,7 +298,7 @@ export const SquadFinderSection: React.FC = () => {
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-gt-border bg-[#0D121B] text-gt-text-dim hover:text-white hover:border-gt-cyan/50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-gt-border bg-[#111C2E] text-gt-text-dim hover:text-white hover:border-gt-cyan/50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
               >
                 Sau
                 <ChevronRight size={14} />
@@ -311,7 +311,7 @@ export const SquadFinderSection: React.FC = () => {
         <div className="mt-4 flex justify-center">
           <Link
             href={isOnSquadFinderPage ? '/voice-lounges' : '/squad-finder'}
-            className="group relative font-orbitron font-extrabold uppercase text-xs tracking-widest text-gt-cyan border border-gt-cyan/80 bg-gt-bg-card/80 px-10 py-4 cyber-cut hover:bg-gt-cyan hover:text-black transition-all duration-300 shadow-[0_0_20px_rgba(0,240,255,0.2)] hover:shadow-[0_0_30px_rgba(0,240,255,0.7)] flex items-center gap-3 active:scale-95 shimmer-effect"
+            className="group relative font-orbitron font-extrabold uppercase text-xs tracking-widest text-gt-cyan border border-gt-cyan/80 bg-gt-bg-card/80 px-10 py-4 cyber-cut hover:bg-gt-cyan hover:text-black transition-all duration-300 shadow-[0_0_20px_rgba(34,211,238,0.2)] hover:shadow-[0_0_30px_rgba(34,211,238,0.7)] flex items-center gap-3 active:scale-95 shimmer-effect"
           >
             <span>
               {isOnSquadFinderPage

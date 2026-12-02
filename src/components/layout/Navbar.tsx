@@ -187,19 +187,19 @@ export default function Navbar() {
         onClose={() => setPremiumOpen(false)}
       />
 
-      <nav className="fixed top-0 left-0 w-full z-50 bg-gt-bg/85 backdrop-blur-xl border-b border-gt-border/80 transition-all duration-300">
-        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-gt-cyan to-gt-magenta opacity-80"></div>
+      <nav className="fixed top-0 left-0 w-full z-50 bg-[#111C2E]/92 backdrop-blur-xl border-b border-[#29384D] transition-all duration-300">
+        <div className="h-[2px] w-full bg-gradient-to-r from-gt-primary via-gt-cyan to-gt-primary opacity-90"></div>
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           
           {/* Left: Brand Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-9 h-9 flex items-center justify-center bg-gradient-to-br from-gt-cyan/30 to-gt-magenta/30 border border-gt-cyan/60 cyber-cut-sm shadow-[0_0_15px_rgba(0,240,255,0.4)] group-hover:shadow-[0_0_25px_rgba(0,240,255,0.8)] group-hover:scale-105 transition-all duration-300">
+            <div className="relative w-9 h-9 flex items-center justify-center bg-gradient-to-br from-gt-primary/30 to-gt-cyan/25 border border-gt-primary/60 cyber-cut-sm shadow-[0_0_15px_rgba(59,130,246,0.35)] group-hover:shadow-[0_0_24px_rgba(34,211,238,0.6)] group-hover:scale-105 transition-all duration-300">
               <span className="font-orbitron font-black text-xs tracking-wider text-gt-cyan group-hover:text-white transition-colors">
                 GT
               </span>
-              <div className="absolute -top-1 -right-1 w-2 h-2 bg-gt-magenta rounded-full animate-ping"></div>
-              <div className="absolute -top-1 -right-1 w-2 h-2 bg-gt-magenta rounded-full"></div>
+              <div className="absolute -top-1 -right-1 w-2 h-2 bg-gt-cyan rounded-full animate-ping"></div>
+              <div className="absolute -top-1 -right-1 w-2 h-2 bg-gt-cyan rounded-full"></div>
             </div>
             
             <div className="flex flex-col">
@@ -232,7 +232,7 @@ export default function Navbar() {
                   </span>
                   
                   {isActive && (
-                    <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-gradient-to-r from-gt-cyan to-gt-magenta shadow-[0_0_8px_#00F0FF]"></span>
+                    <span className="absolute bottom-0 left-2 right-2 h-[2px] bg-gradient-to-r from-gt-primary to-gt-cyan shadow-[0_0_8px_rgba(59,130,246,0.65)]"></span>
                   )}
                   
                   <span className="absolute inset-0 bg-gt-cyan/0 group-hover:bg-gt-cyan/5 rounded-sm transition-all duration-300"></span>
@@ -258,7 +258,7 @@ export default function Navbar() {
               {user && unreadCount > 0 && (
                 <span
                   aria-label={`${unreadCount} thông báo chưa đọc`}
-                  className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full shadow-[0_0_8px_#f43f5e] ring-2 ring-[#07090E]"
+                  className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-rose-500 rounded-full shadow-[0_0_8px_#f43f5e] ring-2 ring-[#0B1220]"
                 />
               )}
             </button>
@@ -283,7 +283,7 @@ export default function Navbar() {
                 <div
                   role="dialog"
                   aria-label="Cài đặt nhanh"
-                  className="absolute right-0 top-12 z-50 w-72 rounded-xl bg-[#0B0F17] border border-gt-border-bright shadow-[0_14px_36px_rgba(0,0,0,0.75)] p-4 space-y-4 font-mono text-xs"
+                  className="absolute right-0 top-12 z-50 w-72 rounded-xl bg-[#111C2E] border border-gt-border-bright shadow-[0_14px_36px_rgba(0,0,0,0.75)] p-4 space-y-4 font-mono text-xs"
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-gt-border/70">
                     <span className="font-orbitron font-bold text-white uppercase text-[11px] flex items-center gap-1.5">
@@ -356,7 +356,7 @@ export default function Navbar() {
                   </div>
 
                   {/* Reduced Motion */}
-                  <label className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-[#080D15] border border-gt-border cursor-pointer">
+                  <label className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-[#0B1220] border border-gt-border cursor-pointer">
                     <span className="text-[11px] text-gray-200">Giảm hiệu ứng động</span>
                     <input
                       type="checkbox"
@@ -402,7 +402,7 @@ export default function Navbar() {
                 <Link
                   href="/profile"
                   title="Xem hồ sơ cá nhân"
-                  className="flex items-center gap-2 px-1.5 sm:px-3 py-1 bg-gt-bg-card border border-gt-cyan/50 hover:border-gt-cyan rounded-sm cyber-cut-sm shadow-[0_0_10px_rgba(0,240,255,0.2)] hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
+                  className="flex items-center gap-2 px-1.5 sm:px-3 py-1 bg-gt-bg-card border border-gt-cyan/50 hover:border-gt-cyan rounded-sm cyber-cut-sm shadow-[0_0_10px_rgba(34,211,238,0.2)] hover:shadow-[0_0_15px_rgba(34,211,238,0.4)] transition-all cursor-pointer"
                 >
                   <UserAvatar
                     username={user.username}
@@ -479,14 +479,14 @@ export default function Navbar() {
               <>
                 <button
                   onClick={() => handleOpenAuth('login')}
-                  className="hidden sm:inline-flex items-center justify-center px-4 py-1.5 border border-gt-border-bright text-gt-text hover:text-gt-cyan hover:border-gt-cyan font-orbitron text-xs font-semibold uppercase tracking-wider transition-all duration-300 hover:shadow-[0_0_12px_rgba(0,240,255,0.25)] cyber-cut-sm cursor-pointer"
+                  className="hidden sm:inline-flex items-center justify-center px-4 py-1.5 border border-[#29384D] text-[#F1F5F9] hover:text-gt-cyan hover:border-gt-primary font-heading text-xs font-semibold uppercase tracking-wider transition-all duration-300 rounded-lg cursor-pointer"
                 >
                   Đăng nhập
                 </button>
 
                 <button
                   onClick={() => handleOpenAuth('register')}
-                  className="relative px-4 sm:px-5 py-2 bg-gradient-to-r from-gt-magenta to-pink-600 hover:from-gt-magenta hover:to-gt-purple text-white font-orbitron text-xs font-bold uppercase tracking-wider transition-all duration-300 glow-magenta cyber-cut shimmer-effect flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                  className="relative px-4 sm:px-5 py-2 bg-gt-primary hover:bg-blue-500 text-white font-heading text-xs font-bold uppercase tracking-wider transition-all duration-300 glow-primary rounded-lg shimmer-effect flex items-center gap-1.5 active:scale-95 cursor-pointer"
                 >
                   <Sparkles size={13} className="text-white animate-spin" style={{ animationDuration: '6s' }} />
                   <span>Tạo tài khoản</span>

@@ -147,7 +147,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-lg max-h-[92vh] bg-[#0B0F17] border border-gt-cyan/40 rounded-2xl shadow-[0_0_50px_rgba(0,240,255,0.15)] overflow-y-auto">
+      <div className="relative w-full max-w-lg max-h-[92vh] bg-[#111C2E] border border-gt-cyan/40 rounded-2xl shadow-[0_0_50px_rgba(34,211,238,0.15)] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-800">
           <div className="flex items-center gap-3">
@@ -186,7 +186,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
               placeholder="VD: Leo rank tryhard, có mic vui vẻ..."
               value={name}
               onChange={e => setName(e.target.value)}
-              className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg px-4 py-2.5 text-sm text-white placeholder-gray-500 font-rajdhani font-semibold outline-none transition-colors"
+              className="w-full bg-[#18263B] border border-gray-800 focus:border-gt-cyan rounded-lg px-4 py-2.5 text-sm text-white placeholder-gray-500 font-rajdhani font-semibold outline-none transition-colors"
             />
           </div>
 
@@ -214,7 +214,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     className={`px-3 py-1.5 rounded-full border text-[11px] font-mono transition-all ${
                       selected
                         ? 'border-gt-magenta bg-gt-magenta/15 text-pink-300 shadow-[0_0_10px_rgba(255,0,128,0.18)]'
-                        : 'border-gray-800 bg-[#121824] text-gray-400 hover:border-gt-cyan/50 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed'
+                        : 'border-gray-800 bg-[#18263B] text-gray-400 hover:border-gt-cyan/50 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed'
                     }`}
                   >
                     {tag}
@@ -239,7 +239,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
               placeholder="Ví dụ: Team vui vẻ, ưu tiên người có mic, chơi nghiêm túc nhưng không toxic..."
               value={description}
               onChange={event => setDescription(event.target.value)}
-              className="w-full resize-none bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg px-4 py-2.5 text-sm text-white placeholder-gray-500 font-rajdhani font-medium outline-none transition-colors"
+              className="w-full resize-none bg-[#18263B] border border-gray-800 focus:border-gt-cyan rounded-lg px-4 py-2.5 text-sm text-white placeholder-gray-500 font-rajdhani font-medium outline-none transition-colors"
             />
           </div>
 
@@ -251,10 +251,10 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             <select
               value={gameId}
               onChange={e => handleGameChange(e.target.value)}
-              className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg px-3 py-2.5 text-xs text-white font-mono outline-none"
+              className="w-full bg-[#18263B] border border-gray-800 focus:border-gt-cyan rounded-lg px-3 py-2.5 text-xs text-white font-mono outline-none"
             >
               {AVAILABLE_GAMES.map(g => (
-                <option key={g.id} value={g.id} className="bg-[#0B0F17]">
+                <option key={g.id} value={g.id} className="bg-[#111C2E]">
                   {g.name}
                 </option>
               ))}
@@ -271,13 +271,13 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
               <select
                 value={rank}
                 onChange={e => setRank(e.target.value)}
-                className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg px-3 py-2.5 text-xs text-white font-mono outline-none"
+                className="w-full bg-[#18263B] border border-gray-800 focus:border-gt-cyan rounded-lg px-3 py-2.5 text-xs text-white font-mono outline-none"
               >
-                <option value="Tất cả rank" className="bg-[#0B0F17]">
+                <option value="Tất cả rank" className="bg-[#111C2E]">
                   Tất cả rank
                 </option>
                 {currentRankData.ranks.map(r => (
-                  <option key={r} value={r} className="bg-[#0B0F17]">
+                  <option key={r} value={r} className="bg-[#111C2E]">
                     {r}
                   </option>
                 ))}
@@ -292,10 +292,10 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
               <select
                 value={playstyle}
                 onChange={e => setPlaystyle(e.target.value)}
-                className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg px-3 py-2.5 text-xs text-white font-mono outline-none"
+                className="w-full bg-[#18263B] border border-gray-800 focus:border-gt-cyan rounded-lg px-3 py-2.5 text-xs text-white font-mono outline-none"
               >
                 {currentRankData.playstyles.map(p => (
-                  <option key={p} value={p} className="bg-[#0B0F17]">
+                  <option key={p} value={p} className="bg-[#111C2E]">
                     {p}
                   </option>
                 ))}
@@ -344,7 +344,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                     className={`px-3 py-2 rounded-lg text-xs font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
                       visibility === v
                         ? 'bg-gt-cyan/15 border-gt-cyan text-gt-cyan font-bold'
-                        : 'bg-[#121824] border-gray-800 text-gray-400 hover:text-white'
+                        : 'bg-[#18263B] border-gray-800 text-gray-400 hover:text-white'
                     }`}
                   >
                     {label}
@@ -374,7 +374,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
                 placeholder="Để trống nếu muốn mở phòng công khai"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg pl-4 pr-10 py-2.5 text-sm text-white placeholder-gray-500 font-rajdhani font-medium outline-none transition-colors"
+                className="w-full bg-[#18263B] border border-gray-800 focus:border-gt-cyan rounded-lg pl-4 pr-10 py-2.5 text-sm text-white placeholder-gray-500 font-rajdhani font-medium outline-none transition-colors"
               />
               <button
                 type="button"
@@ -405,7 +405,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-gt-cyan text-gt-bg hover:bg-[#33f3ff] px-6 py-2.5 rounded-lg font-orbitron font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-[0_0_20px_rgba(0,240,255,0.3)] hover:shadow-[0_0_30px_rgba(0,240,255,0.5)] disabled:opacity-50 cursor-pointer"
+              className="bg-gt-cyan text-gt-bg hover:bg-[#22D3EE] px-6 py-2.5 rounded-lg font-orbitron font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-[0_0_20px_rgba(34,211,238,0.3)] hover:shadow-[0_0_30px_rgba(34,211,238,0.5)] disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? 'Đang tạo...' : 'Tạo phòng'}
             </button>

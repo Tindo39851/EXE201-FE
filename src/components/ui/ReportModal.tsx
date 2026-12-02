@@ -62,7 +62,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, onSuc
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="absolute inset-0" onClick={onClose}></div>
 
-      <div className="relative z-10 w-full max-w-md bg-[#0B0F17] border-2 border-gt-red p-6 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,42,77,0.3)] max-h-[90vh] overflow-y-auto">
+      <div className="relative z-10 w-full max-w-md bg-[#111C2E] border-2 border-gt-red p-6 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,42,77,0.3)] max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
           aria-label="Đóng cửa sổ báo cáo"
@@ -97,7 +97,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, onSuc
             <select
               value={targetType}
               onChange={(e) => setTargetType(e.target.value as ReportTargetType)}
-              className="w-full bg-[#080B12] border border-gt-border hover:border-gt-red focus:border-gt-red focus:outline-none px-3 py-2 text-white rounded-sm"
+              className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-red focus:border-gt-red focus:outline-none px-3 py-2 text-white rounded-sm"
             >
               {TARGET_TYPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -117,7 +117,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, onSuc
               value={targetUser}
               onChange={(e) => setTargetUser(e.target.value)}
               placeholder={activeTargetOption.placeholder}
-              className="w-full bg-[#080B12] border border-gt-border hover:border-gt-red focus:border-gt-red focus:outline-none px-3 py-2 text-white rounded-sm"
+              className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-red focus:border-gt-red focus:outline-none px-3 py-2 text-white rounded-sm"
             />
           </div>
 
@@ -128,7 +128,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, onSuc
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="w-full bg-[#080B12] border border-gt-border hover:border-gt-red focus:border-gt-red focus:outline-none px-3 py-2 text-white rounded-sm"
+              className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-red focus:border-gt-red focus:outline-none px-3 py-2 text-white rounded-sm"
             >
               <option value="TOXICITY">Lăng mạ / Ngôn từ thù ghét (Toxic)</option>
               <option value="TOS_VIOLATION">Vi phạm Điều khoản dịch vụ / Lừa đảo / Spam</option>
@@ -148,7 +148,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({ isOpen, onClose, onSuc
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Ghi rõ thời gian trận đấu, tên phòng Voice, hành vi vi phạm hoặc trích dẫn nội dung..."
-              className="w-full bg-[#080B12] border border-gt-border hover:border-gt-red focus:border-gt-red focus:outline-none p-3 text-white rounded-sm"
+              className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-red focus:border-gt-red focus:outline-none p-3 text-white rounded-sm"
             />
           </div>
 

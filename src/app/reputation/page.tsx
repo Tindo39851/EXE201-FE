@@ -137,7 +137,7 @@ export default function ReputationPage() {
                 onClick={() => setActiveTab(tab)}
                 className={`px-6 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm cursor-pointer whitespace-nowrap ${
                   activeTab === tab
-                    ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                    ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]'
                     : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
                 }`}
               >
@@ -148,7 +148,7 @@ export default function ReputationPage() {
         </div>
 
         {/* Stats Bar */}
-        <div className="bg-[#0D121B] border border-gt-border p-6 mb-8 rounded-sm shadow-[0_0_20px_rgba(0,0,0,0.4)]">
+        <div className="bg-[#111C2E] border border-gt-border p-6 mb-8 rounded-sm shadow-[0_0_20px_rgba(0,0,0,0.4)]">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 divide-y lg:divide-y-0 lg:divide-x divide-gt-border/60">
             <div className="pt-2 lg:pt-0">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-cyan mb-1">
@@ -190,7 +190,7 @@ export default function ReputationPage() {
         </div>
 
         {/* User-Based Personal Reputation Panel */}
-        <div className="bg-[#0D121B] border border-gt-border border-l-4 border-l-gt-yellow p-6 mb-8 rounded-sm">
+        <div className="bg-[#111C2E] border border-gt-border border-l-4 border-l-gt-yellow p-6 mb-8 rounded-sm">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-wider text-gt-yellow mb-1 flex items-center gap-1.5">
@@ -227,18 +227,18 @@ export default function ReputationPage() {
 
           {user && myRep && (
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mt-5 pt-5 border-t border-gt-border/60">
-              <div className="bg-[#080B12] border border-gt-border/70 p-3 rounded-sm">
+              <div className="bg-[#0B1220] border border-gt-border/70 p-3 rounded-sm">
                 <div className="font-mono text-[10px] text-gt-text-dim uppercase">Điểm uy tín</div>
                 <div className="font-orbitron text-2xl font-black text-gt-cyan mt-0.5">
                   {myRep.reputationScore}
                   <span className="text-xs text-gt-text-dim font-normal">/100</span>
                 </div>
               </div>
-              <div className="bg-[#080B12] border border-gt-border/70 p-3 rounded-sm">
+              <div className="bg-[#0B1220] border border-gt-border/70 p-3 rounded-sm">
                 <div className="font-mono text-[10px] text-gt-text-dim uppercase">Xếp loại</div>
                 <div className="font-orbitron text-base font-bold text-gt-green mt-1.5">{myRep.tier}</div>
               </div>
-              <div className="bg-[#080B12] border border-gt-border/70 p-3 rounded-sm">
+              <div className="bg-[#0B1220] border border-gt-border/70 p-3 rounded-sm">
                 <div className="font-mono text-[10px] text-gt-text-dim uppercase">Đánh giá nhận được</div>
                 <div className="font-orbitron text-lg font-bold text-gt-yellow mt-1">
                   {myRep.reviewsReceivedCount}{' '}
@@ -247,13 +247,13 @@ export default function ReputationPage() {
                   </span>
                 </div>
               </div>
-              <div className="bg-[#080B12] border border-gt-border/70 p-3 rounded-sm">
+              <div className="bg-[#0B1220] border border-gt-border/70 p-3 rounded-sm">
                 <div className="font-mono text-[10px] text-gt-text-dim uppercase">Báo cáo đã gửi</div>
                 <div className="font-orbitron text-lg font-bold text-white mt-1">
                   {myRep.reportsSubmittedCount}
                 </div>
               </div>
-              <div className="bg-[#080B12] border border-gt-border/70 p-3 rounded-sm">
+              <div className="bg-[#0B1220] border border-gt-border/70 p-3 rounded-sm">
                 <div className="font-mono text-[10px] text-gt-text-dim uppercase">Phiếu vi phạm chờ xử lý</div>
                 <div
                   className={`font-orbitron text-lg font-bold mt-1 ${
@@ -271,7 +271,7 @@ export default function ReputationPage() {
         {(activeTab === 'Overview' || activeTab === 'Leaderboard') && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
             {/* Health Metrics */}
-            <div className="bg-[#0D121B] border border-gt-border border-l-4 border-l-gt-cyan p-6 rounded-sm">
+            <div className="bg-[#111C2E] border border-gt-border border-l-4 border-l-gt-cyan p-6 rounded-sm">
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <div className="section-label text-gt-cyan mb-1 font-mono text-[10px] uppercase tracking-wide">
@@ -284,15 +284,15 @@ export default function ReputationPage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <RingProgress percentage={91} color="#00F0FF" label="UY TÍN TRUNG BÌNH" />
-                <RingProgress percentage={98} color="#FF007F" label="HOÀN THÀNH TRẬN" />
-                <RingProgress percentage={97} color="#00FF66" label="KHÔNG BỊ BÁO CÁO" />
+                <RingProgress percentage={91} color="#22D3EE" label="UY TÍN TRUNG BÌNH" />
+                <RingProgress percentage={98} color="#EC4899" label="HOÀN THÀNH TRẬN" />
+                <RingProgress percentage={97} color="#22C55E" label="KHÔNG BỊ BÁO CÁO" />
                 <RingProgress percentage={99} color="#FFD700" label="TÀI KHOẢN XÁC THỰC" />
               </div>
             </div>
 
             {/* Score Distribution */}
-            <div className="bg-[#0D121B] border border-gt-border border-l-4 border-l-gt-green p-6 rounded-sm">
+            <div className="bg-[#111C2E] border border-gt-border border-l-4 border-l-gt-green p-6 rounded-sm">
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <div className="section-label text-gt-green mb-1 font-mono text-[10px] uppercase tracking-wide">
@@ -316,7 +316,7 @@ export default function ReputationPage() {
         )}
 
         {activeTab === 'Leaderboard' && (
-          <div className="bg-[#0D121B] border border-gt-border border-l-4 border-l-gt-cyan p-6 rounded-sm mb-8">
+          <div className="bg-[#111C2E] border border-gt-border border-l-4 border-l-gt-cyan p-6 rounded-sm mb-8">
             <div className="flex items-center gap-2 mb-5">
               <Trophy size={18} className="text-gt-yellow" />
               <h2 className="font-orbitron text-base font-bold text-white uppercase">
@@ -327,7 +327,7 @@ export default function ReputationPage() {
               {topPlayers.map((player) => (
                 <div
                   key={`${player.rank}-${player.name}`}
-                  className="p-4 bg-[#080B12] border border-gt-border rounded-sm flex items-center justify-between"
+                  className="p-4 bg-[#0B1220] border border-gt-border rounded-sm flex items-center justify-between"
                 >
                   <div>
                     <div className="font-mono text-[10px] text-gt-text-dim uppercase">
@@ -349,7 +349,7 @@ export default function ReputationPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
 
             {/* Recent Reports */}
-            <div className="bg-[#0D121B] border border-gt-border border-l-4 border-l-gt-red p-6 rounded-sm">
+            <div className="bg-[#111C2E] border border-gt-border border-l-4 border-l-gt-red p-6 rounded-sm">
               <div className="flex justify-between items-start mb-6 pb-2 border-b border-gt-border/60">
                 <div>
                   <div className="section-label text-gt-red mb-1 font-mono text-[10px] uppercase tracking-wide">
@@ -391,7 +391,7 @@ export default function ReputationPage() {
             </div>
 
             {/* Recent Reviews */}
-            <div className="bg-[#0D121B] border border-gt-border border-l-4 border-l-gt-magenta p-6 rounded-sm">
+            <div className="bg-[#111C2E] border border-gt-border border-l-4 border-l-gt-magenta p-6 rounded-sm">
               <div className="flex justify-between items-start mb-6 pb-2 border-b border-gt-border/60">
                 <div>
                   <div className="section-label text-gt-magenta mb-1 font-mono text-[10px] uppercase tracking-wide">
@@ -430,7 +430,7 @@ export default function ReputationPage() {
         )}
 
         {/* Q&A Section Explaining How Reputation & Moderation Work */}
-        <section className="bg-[#0D121B] border border-gt-border p-6 rounded-sm mt-8">
+        <section className="bg-[#111C2E] border border-gt-border p-6 rounded-sm mt-8">
           <div className="flex items-center justify-between gap-4 mb-5 pb-3 border-b border-gt-border/60">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-wider text-gt-cyan mb-1">
@@ -453,7 +453,7 @@ export default function ReputationPage() {
             {REPUTATION_QA_ITEMS.map((item, idx) => {
               const expanded = openQaIndex === idx;
               return (
-                <div key={item.q} className="border border-gt-border/70 bg-[#080B12] rounded-sm">
+                <div key={item.q} className="border border-gt-border/70 bg-[#0B1220] rounded-sm">
                   <button
                     type="button"
                     onClick={() => setOpenQaIndex(expanded ? null : idx)}
@@ -506,7 +506,7 @@ function RingProgress({ percentage, color, label }: { percentage: number; color:
             cx="40"
             cy="40"
             r={radius}
-            stroke="#131B27"
+            stroke="#18263B"
             strokeWidth="5"
             fill="transparent"
           />
@@ -546,7 +546,7 @@ function BarRow({ label, count, percentage, colorClass }: { label: string; count
       <div className="w-10 font-mono text-xs text-gt-text-dim text-right">
         {label}
       </div>
-      <div className="flex-1 h-2 bg-[#101724] rounded-full overflow-hidden">
+      <div className="flex-1 h-2 bg-[#111C2E] rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full ${colorClass} transition-all duration-700`}
           style={{ width: `${percentage}%` }}
@@ -579,7 +579,7 @@ function ReportRow({
   const badgeColors = {
     red: 'bg-gt-red/20 text-gt-red border-gt-red/50 shadow-[0_0_8px_rgba(255,42,77,0.3)]',
     yellow: 'bg-gt-yellow/20 text-gt-yellow border-gt-yellow/50 shadow-[0_0_8px_rgba(255,215,0,0.3)]',
-    cyan: 'bg-gt-cyan/20 text-gt-cyan border-gt-cyan/50 shadow-[0_0_8px_rgba(0,240,255,0.3)]',
+    cyan: 'bg-gt-cyan/20 text-gt-cyan border-gt-cyan/50 shadow-[0_0_8px_rgba(34,211,238,0.3)]',
   };
 
   return (

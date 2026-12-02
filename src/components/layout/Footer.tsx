@@ -3,17 +3,17 @@ import Link from 'next/link';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-gt-border px-4 md:px-8 lg:px-16 py-12 bg-[#06080D]">
+    <footer className="border-t border-[#29384D] px-4 md:px-8 lg:px-16 py-12 bg-[#111C2E]">
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           
           {/* Brand */}
           <div className="col-span-1">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-gradient-to-br from-gt-cyan to-gt-magenta rotate-45 rounded-sm flex items-center justify-center">
-                <span className="text-white font-orbitron text-xs font-bold -rotate-45">GT</span>
+              <div className="w-8 h-8 bg-gradient-to-br from-gt-primary to-gt-cyan rounded-lg flex items-center justify-center shadow-[0_0_14px_rgba(59,130,246,0.35)]">
+                <span className="text-white font-heading text-xs font-bold">GT</span>
               </div>
-              <span className="font-orbitron text-lg font-bold text-white tracking-wider">GAMETRUST</span>
+              <span className="font-heading text-lg font-bold text-white tracking-wider">GAMETRUST</span>
             </div>
             <p className="text-gt-text-dim text-xs leading-relaxed">
               Nền tảng kết nối game thủ uy tín, phòng Voice &amp; giải đấu cộng đồng.

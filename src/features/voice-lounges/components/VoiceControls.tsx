@@ -173,7 +173,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
   const activeSegments = Math.round((micLevel / 100) * METER_SEGMENTS);
 
   return (
-    <div className="bg-[#0B0F17] border-t border-gray-800/80 px-6 py-3 flex items-center justify-between gap-4">
+    <div className="bg-[#111C2E] border-t border-gray-800/80 px-6 py-3 flex items-center justify-between gap-4">
       {/* Left: Connection State & Room Info */}
       <div className="min-w-0">
         <div className="text-[10px] font-mono uppercase tracking-wider text-gray-500">
@@ -201,7 +201,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
           className={`p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
             isMuted
               ? 'bg-rose-950/60 border-rose-500/60 text-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.3)]'
-              : 'bg-[#121824] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
+              : 'bg-[#18263B] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
           }`}
         >
           {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -217,7 +217,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
           className={`p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
             isDeafened
               ? 'bg-rose-950/60 border-rose-500/60 text-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.3)]'
-              : 'bg-[#121824] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
+              : 'bg-[#18263B] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
           }`}
         >
           {isDeafened ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -239,7 +239,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
             className={`p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
               isDeviceMenuOpen
                 ? 'bg-cyan-950/50 border-gt-cyan/60 text-gt-cyan'
-                : 'bg-[#121824] border-gray-800 hover:border-gt-cyan/50 text-gray-200 hover:text-white'
+                : 'bg-[#18263B] border-gray-800 hover:border-gt-cyan/50 text-gray-200 hover:text-white'
             }`}
           >
             <ChevronDown
@@ -251,7 +251,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
             <div
               role="dialog"
               aria-label="Cài đặt âm thanh nhanh"
-              className="absolute bottom-full right-0 mb-2 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-gt-cyan/40 bg-[#0B0F17] shadow-[0_14px_44px_rgba(0,0,0,0.92)] overflow-hidden"
+              className="absolute bottom-full right-0 mb-2 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-gt-cyan/40 bg-[#111C2E] shadow-[0_14px_44px_rgba(0,0,0,0.92)] overflow-hidden"
             >
               {/* Popover Header */}
               <div className="px-4 py-2.5 border-b border-gray-800 bg-[#0F1522] flex items-center justify-between">
@@ -275,7 +275,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
                       stopMicTest();
                       void setActiveInputDevice(e.target.value);
                     }}
-                    className="w-full rounded-lg border border-gray-700 bg-[#080D15] px-2.5 py-2 text-xs text-white outline-none focus:border-gt-cyan"
+                    className="w-full rounded-lg border border-gray-700 bg-[#0B1220] px-2.5 py-2 text-xs text-white outline-none focus:border-gt-cyan"
                   >
                     {inputDevices.length === 0 ? (
                       <option value="">Mặc định hệ thống</option>
@@ -290,7 +290,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
                 </div>
 
                 {/* Mic Input Level Meter */}
-                <div className="space-y-2 rounded-lg border border-gray-800 bg-[#080D15] p-3">
+                <div className="space-y-2 rounded-lg border border-gray-800 bg-[#0B1220] p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] uppercase tracking-wider text-gray-300">
                       Kiểm tra mức Micro
@@ -348,7 +348,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
                     <select
                       value={activeOutputId || ''}
                       onChange={(e) => void setActiveOutputDevice(e.target.value)}
-                      className="w-full rounded-lg border border-gray-700 bg-[#080D15] px-2.5 py-2 text-xs text-white outline-none focus:border-gt-cyan"
+                      className="w-full rounded-lg border border-gray-700 bg-[#0B1220] px-2.5 py-2 text-xs text-white outline-none focus:border-gt-cyan"
                     >
                       {outputDevices.map((d, idx) => (
                         <option key={d.deviceId || `out_${idx}`} value={d.deviceId}>
@@ -357,7 +357,7 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
                       ))}
                     </select>
                   ) : (
-                    <div className="px-2.5 py-2 rounded-lg border border-gray-800 bg-[#080D15] text-[11px] text-gray-400">
+                    <div className="px-2.5 py-2 rounded-lg border border-gray-800 bg-[#0B1220] text-[11px] text-gray-400">
                       Dùng thiết bị đầu ra mặc định của trình duyệt
                     </div>
                   )}

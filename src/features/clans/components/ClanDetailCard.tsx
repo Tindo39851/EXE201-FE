@@ -35,7 +35,7 @@ export const ClanDetailCard: React.FC<ClanDetailCardProps> = ({ clan }) => {
         onClose={() => setRosterOpen(false)}
       />
 
-      <div className="bg-[#0D121B] border border-gt-border rounded-sm overflow-hidden relative shadow-[0_0_25px_rgba(0,0,0,0.5)]">
+      <div className="bg-[#111C2E] border border-gt-border rounded-sm overflow-hidden relative shadow-[0_0_25px_rgba(0,0,0,0.5)]">
         {/* Header Banner */}
         <div className="h-32 bg-gradient-to-r from-[#0E1522] to-[#121B2A] relative flex items-center justify-center border-b border-gt-border/80">
           <div className="absolute inset-0 bg-grid opacity-30"></div>
@@ -108,7 +108,7 @@ export const ClanDetailCard: React.FC<ClanDetailCardProps> = ({ clan }) => {
                 <div className="font-mono text-[11px] text-gt-text-dim uppercase mb-1.5">PRIMARY GAMES</div>
                 <div className="flex flex-wrap gap-2">
                   {clan.games.map(game => (
-                    <span key={game} className="font-mono text-xs px-2.5 py-1 bg-[#101724] border border-gt-border text-gt-text rounded-sm">
+                    <span key={game} className="font-mono text-xs px-2.5 py-1 bg-[#111C2E] border border-gt-border text-gt-text rounded-sm">
                       {game}
                     </span>
                   ))}

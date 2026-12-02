@@ -331,7 +331,7 @@ export default function AiChatPage() {
   ];
 
   return (
-    <div className="h-screen bg-[#06090F] text-gt-text flex flex-col font-sans overflow-hidden selection:bg-gt-cyan selection:text-black">
+    <div className="h-screen bg-[#0B1220] text-gt-text flex flex-col font-sans overflow-hidden selection:bg-gt-cyan selection:text-black">
       <Navbar />
       <PremiumModal isOpen={premiumOpen} onClose={() => setPremiumOpen(false)} />
 
@@ -339,12 +339,12 @@ export default function AiChatPage() {
       <div className="flex-1 pt-16 flex min-h-0 overflow-hidden">
         {/* LEFT SIDEBAR: Chat History Sessions */}
         {showLeftSidebar && (
-          <aside className="w-64 lg:w-72 shrink-0 border-r border-gray-800 bg-[#080C14] flex flex-col min-h-0">
+          <aside className="w-64 lg:w-72 shrink-0 border-r border-gray-800 bg-[#0B1220] flex flex-col min-h-0">
             <div className="p-3 border-b border-gray-800 space-y-2.5">
               <button
                 type="button"
                 onClick={handleCreateNewSession}
-                className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-gt-cyan text-black hover:bg-cyan-300 text-xs font-bold transition-colors cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-gt-primary text-white hover:bg-blue-500 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <MessageSquarePlus className="w-4 h-4" />
                 <span>Cuộc trò chuyện mới</span>
@@ -358,7 +358,7 @@ export default function AiChatPage() {
                   onChange={e => setSessionSearch(e.target.value)}
                   placeholder="Tìm lịch sử chat..."
                   aria-label="Tìm lịch sử chat"
-                  className="w-full bg-[#0D121B] border border-gray-800 focus:border-gt-cyan rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-gray-500 outline-none"
+                  className="w-full bg-[#111C2E] border border-gray-800 focus:border-gt-cyan rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-gray-500 outline-none"
                 />
               </div>
             </div>
@@ -408,9 +408,9 @@ export default function AiChatPage() {
         )}
 
         {/* CENTER COLUMN: Main Chat Area + Composer Suggestions */}
-        <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#06090F]">
+        <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#0B1220]">
           {/* Compact Top Toolbar */}
-          <header className="h-12 shrink-0 px-4 border-b border-gray-800 bg-[#080C14] flex items-center justify-between gap-3">
+          <header className="h-12 shrink-0 px-4 border-b border-gray-800 bg-[#0B1220] flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
@@ -438,7 +438,7 @@ export default function AiChatPage() {
                     className={`hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] tabular-nums ${
                       visibleStatus.remainingToday <= 10
                         ? 'border-amber-500/50 bg-amber-500/10 text-amber-300'
-                        : 'border-gray-800 bg-[#0D121B] text-gray-300'
+                        : 'border-gray-800 bg-[#111C2E] text-gray-300'
                     }`}
                     title="Số lượt hỏi AI Coach còn lại hôm nay"
                   >
@@ -448,7 +448,7 @@ export default function AiChatPage() {
                   </div>
                 )}
 
-              <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-gray-800 bg-[#0D121B] text-[11px] text-gray-300">
+              <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-gray-800 bg-[#111C2E] text-[11px] text-gray-300">
                 <span
                   className={`w-2 h-2 rounded-full ${
                     visibleStatus?.configured ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
@@ -538,7 +538,7 @@ export default function AiChatPage() {
                         className={`max-w-[82%] px-4 py-3 rounded-2xl leading-relaxed text-sm ${
                           message.role === 'user'
                             ? 'bg-gt-cyan text-black font-semibold whitespace-pre-wrap'
-                            : 'bg-[#0D121B] border border-gray-800 text-gray-100'
+                            : 'bg-[#111C2E] border border-gray-800 text-gray-100'
                         }`}
                       >
                         {message.role === 'assistant' ? (
@@ -589,7 +589,7 @@ export default function AiChatPage() {
               </div>
 
               {/* Bottom Composer + Integrated Suggestions */}
-              <div className="shrink-0 border-t border-gray-800 bg-[#080C14] px-4 py-3 space-y-2.5">
+              <div className="shrink-0 border-t border-gray-800 bg-[#0B1220] px-4 py-3 space-y-2.5">
                 {chatError && (
                   <div role="alert" className="px-3.5 py-2 border border-rose-500/40 bg-rose-950/30 text-rose-300 text-xs rounded-xl">
                     {chatError}
@@ -605,7 +605,7 @@ export default function AiChatPage() {
                       type="button"
                       onClick={() => setInput(suggestion)}
                       disabled={!hasAiAccess || sending}
-                      className="shrink-0 px-3 py-1 rounded-full border border-gray-800 hover:border-gt-cyan/60 bg-[#0D121B] hover:bg-gt-cyan/10 text-[11px] text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
+                      className="shrink-0 px-3 py-1 rounded-full border border-gray-800 hover:border-gt-cyan/60 bg-[#111C2E] hover:bg-gt-cyan/10 text-[11px] text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
                     >
                       {suggestion}
                     </button>
@@ -625,12 +625,12 @@ export default function AiChatPage() {
                     placeholder="Hỏi AI Coach về chiến thuật, vai trò, combo hoặc tìm phòng Voice..."
                     rows={2}
                     disabled={!hasAiAccess || sending}
-                    className="flex-1 resize-none bg-[#0D121B] border border-gray-800 focus:border-gt-cyan outline-none rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-gray-500 disabled:opacity-50"
+                    className="flex-1 resize-none bg-[#111C2E] border border-gray-800 focus:border-gt-cyan outline-none rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-gray-500 disabled:opacity-50"
                   />
                   <button
                     type="submit"
                     disabled={!hasAiAccess || sending || !input.trim()}
-                    className="h-11 px-4 bg-gt-cyan text-black flex items-center justify-center gap-1.5 rounded-xl hover:bg-cyan-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-bold text-xs cursor-pointer"
+                    className="h-11 px-4 bg-gt-primary text-white flex items-center justify-center gap-1.5 rounded-xl hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors font-semibold text-xs cursor-pointer"
                     title="Gửi tin nhắn"
                   >
                     {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
@@ -644,7 +644,7 @@ export default function AiChatPage() {
 
         {/* RIGHT SIDEBAR: Dedicated Helpful Coaching Context & Data Panel */}
         {showRightPanel && (
-          <aside className="hidden md:flex w-72 xl:w-80 shrink-0 border-l border-gray-800 bg-[#080C14] flex-col min-h-0 overflow-y-auto p-4 space-y-5">
+          <aside className="hidden md:flex w-72 xl:w-80 shrink-0 border-l border-gray-800 bg-[#0B1220] flex-col min-h-0 overflow-y-auto p-4 space-y-5">
             {/* Training Context */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gt-cyan">
@@ -652,16 +652,16 @@ export default function AiChatPage() {
                 <span>Ngữ cảnh huấn luyện</span>
               </div>
 
-              <div className="space-y-2.5 bg-[#0D121B] border border-gray-800 rounded-xl p-3.5 text-xs">
+              <div className="space-y-2.5 bg-[#111C2E] border border-gray-800 rounded-xl p-3.5 text-xs">
                 <div>
                   <label className="block text-[11px] text-gray-400 mb-1">Tựa game</label>
                   <select
                     value={coachGame}
                     onChange={e => setCoachGame(e.target.value)}
-                    className="w-full bg-[#07090E] border border-gray-800 rounded-lg px-2.5 py-1.5 text-white outline-none focus:border-gt-cyan"
+                    className="w-full bg-[#0B1220] border border-gray-800 rounded-lg px-2.5 py-1.5 text-white outline-none focus:border-gt-cyan"
                   >
                     {COACH_GAMES.map(g => (
-                      <option key={g} value={g} className="bg-[#0B0F17]">
+                      <option key={g} value={g} className="bg-[#111C2E]">
                         {g}
                       </option>
                     ))}
@@ -673,10 +673,10 @@ export default function AiChatPage() {
                   <select
                     value={coachRank}
                     onChange={e => setCoachRank(e.target.value)}
-                    className="w-full bg-[#07090E] border border-gray-800 rounded-lg px-2.5 py-1.5 text-white outline-none focus:border-gt-cyan"
+                    className="w-full bg-[#0B1220] border border-gray-800 rounded-lg px-2.5 py-1.5 text-white outline-none focus:border-gt-cyan"
                   >
                     {COACH_RANKS.map(r => (
-                      <option key={r} value={r} className="bg-[#0B0F17]">
+                      <option key={r} value={r} className="bg-[#111C2E]">
                         {r}
                       </option>
                     ))}
@@ -691,7 +691,7 @@ export default function AiChatPage() {
                     onChange={e => setCoachRole(e.target.value)}
                     maxLength={40}
                     placeholder="VD: Rừng, Mid, Duelist..."
-                    className="w-full bg-[#07090E] border border-gray-800 rounded-lg px-2.5 py-1.5 text-white outline-none focus:border-gt-cyan"
+                    className="w-full bg-[#0B1220] border border-gray-800 rounded-lg px-2.5 py-1.5 text-white outline-none focus:border-gt-cyan"
                   />
                 </div>
 
@@ -719,7 +719,7 @@ export default function AiChatPage() {
                     type="button"
                     disabled={!hasAiAccess || sending}
                     onClick={() => setInput(prompt)}
-                    className="w-full text-left p-2.5 rounded-xl border border-gray-800 hover:border-gt-cyan/60 bg-[#0D121B] hover:bg-gt-cyan/5 text-xs text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
+                    className="w-full text-left p-2.5 rounded-xl border border-gray-800 hover:border-gt-cyan/60 bg-[#111C2E] hover:bg-gt-cyan/5 text-xs text-gray-300 hover:text-white transition-colors disabled:opacity-40 cursor-pointer"
                   >
                     {prompt}
                   </button>
@@ -735,7 +735,7 @@ export default function AiChatPage() {
               </div>
 
               {latestRecommendations.length === 0 ? (
-                <div className="p-3.5 rounded-xl border border-dashed border-gray-800 bg-[#0D121B]/50 text-xs text-gray-500">
+                <div className="p-3.5 rounded-xl border border-dashed border-gray-800 bg-[#111C2E]/50 text-xs text-gray-500">
                   Thử hỏi AI Coach: &ldquo;Tìm giúp tôi phòng {coachGame} {coachRank}&rdquo; để xem phòng đang mở phù hợp.
                 </div>
               ) : (
@@ -744,7 +744,7 @@ export default function AiChatPage() {
                     <Link
                       key={room.id}
                       href={room.joinUrl}
-                      className="block p-3 rounded-xl border border-gt-cyan/30 bg-[#0D121B] hover:border-gt-cyan transition-colors"
+                      className="block p-3 rounded-xl border border-gt-cyan/30 bg-[#111C2E] hover:border-gt-cyan transition-colors"
                     >
                       <div className="text-xs font-bold text-white truncate">{room.roomName}</div>
                       <div className="text-[11px] text-gray-400 mt-0.5">

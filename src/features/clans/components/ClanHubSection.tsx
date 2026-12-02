@@ -34,7 +34,7 @@ export const ClanHubSection: React.FC = () => {
       </div>
 
       {/* Table Box */}
-      <div className="bg-[#0B0F17] border border-gt-border rounded-sm overflow-hidden p-4 sm:p-5 shadow-[0_0_20px_rgba(0,0,0,0.4)]">
+      <div className="bg-[#111C2E] border border-gt-border rounded-sm overflow-hidden p-4 sm:p-5 shadow-[0_0_20px_rgba(0,0,0,0.4)]">
         
         {/* Table Header */}
         <div className="grid grid-cols-12 gap-3 pb-3 border-b border-gt-border/80 font-mono text-[11px] text-gt-text-dim uppercase tracking-wider">
@@ -55,7 +55,7 @@ export const ClanHubSection: React.FC = () => {
             topClans.map((clan, index) => (
               <div
                 key={clan.tag}
-                className="grid grid-cols-12 gap-3 py-3.5 items-center font-mono hover:bg-[#121A28] px-2 rounded-sm transition-all duration-200 group"
+                className="grid grid-cols-12 gap-3 py-3.5 items-center font-mono hover:bg-[#18263B] px-2 rounded-sm transition-all duration-200 group"
               >
                 <div className="col-span-2 flex items-center gap-1 font-orbitron font-extrabold text-sm sm:text-base">
                   {index === 0 ? (
@@ -101,7 +101,7 @@ export const ClanHubSection: React.FC = () => {
       <div className="flex justify-center mt-1">
         <Link
           href="/clan"
-          className="w-full sm:w-auto px-8 py-3 border border-gt-cyan/70 text-gt-cyan hover:bg-gt-cyan hover:text-black font-orbitron text-xs font-bold uppercase tracking-widest transition-all duration-300 cyber-cut-sm text-center shadow-[0_0_15px_rgba(0,240,255,0.15)] hover:shadow-[0_0_25px_rgba(0,240,255,0.5)] active:scale-95 flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-8 py-3 border border-gt-cyan/70 text-gt-cyan hover:bg-gt-cyan hover:text-black font-orbitron text-xs font-bold uppercase tracking-widest transition-all duration-300 cyber-cut-sm text-center shadow-[0_0_15px_rgba(34,211,238,0.15)] hover:shadow-[0_0_25px_rgba(34,211,238,0.5)] active:scale-95 flex items-center justify-center gap-2"
         >
           <span>SEE ALL 8 CLANS</span>
           <ArrowRight size={14} />

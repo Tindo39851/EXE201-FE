@@ -200,7 +200,7 @@ export const DiscordLobby: React.FC = () => {
       
       {/* Radar Search Overlay Modal when isSearching */}
       {isSearching && (
-        <div className="absolute inset-0 z-50 bg-[#07090E]/90 backdrop-blur-md flex flex-col items-center justify-center p-6 animate-fadeIn">
+        <div className="absolute inset-0 z-50 bg-[#0B1220]/90 backdrop-blur-md flex flex-col items-center justify-center p-6 animate-fadeIn">
           {/* Circular Sonar Radar */}
           <div className="relative w-64 h-64 sm:w-80 sm:h-80 flex items-center justify-center mb-8">
             {/* Concentric expanding ripples */}
@@ -227,13 +227,13 @@ export const DiscordLobby: React.FC = () => {
             </div>
 
             {/* Ping blips detected */}
-            <div className="absolute top-1/4 right-1/4 w-3 h-3 bg-gt-green rounded-full shadow-[0_0_10px_#00FF66] animate-ping"></div>
-            <div className="absolute top-1/4 right-1/4 w-3 h-3 bg-gt-green rounded-full shadow-[0_0_10px_#00FF66]"></div>
+            <div className="absolute top-1/4 right-1/4 w-3 h-3 bg-gt-green rounded-full shadow-[0_0_10px_#22C55E] animate-ping"></div>
+            <div className="absolute top-1/4 right-1/4 w-3 h-3 bg-gt-green rounded-full shadow-[0_0_10px_#22C55E]"></div>
 
-            <div className="absolute bottom-1/3 left-1/4 w-2.5 h-2.5 bg-gt-cyan rounded-full shadow-[0_0_8px_#00F0FF] animate-pulse"></div>
+            <div className="absolute bottom-1/3 left-1/4 w-2.5 h-2.5 bg-gt-cyan rounded-full shadow-[0_0_8px_#22D3EE] animate-pulse"></div>
 
             {/* Center target core */}
-            <div className="relative z-10 w-12 h-12 rounded-full bg-gt-bg border-2 border-gt-cyan flex items-center justify-center shadow-[0_0_20px_#00F0FF]">
+            <div className="relative z-10 w-12 h-12 rounded-full bg-gt-bg border-2 border-gt-cyan flex items-center justify-center shadow-[0_0_20px_#22D3EE]">
               <Radio size={20} className="text-gt-cyan animate-pulse" />
             </div>
           </div>
@@ -260,12 +260,12 @@ export const DiscordLobby: React.FC = () => {
       )}
 
       {/* Left Discord Sidebar */}
-      <aside className="w-[240px] bg-[#0A0E17] border-r border-gt-border flex flex-col flex-shrink-0 z-20">
+      <aside className="w-[240px] bg-[#111C2E] border-r border-gt-border flex flex-col flex-shrink-0 z-20">
         
         {/* Game Badge */}
         <div className="p-4 border-b border-gt-border bg-[#0D131F]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-sm border-2 border-gt-cyan flex items-center justify-center font-orbitron font-black text-gt-cyan text-xs cyber-cut-sm shadow-[0_0_12px_rgba(0,240,255,0.3)]">
+            <div className="w-10 h-10 rounded-sm border-2 border-gt-cyan flex items-center justify-center font-orbitron font-black text-gt-cyan text-xs cyber-cut-sm shadow-[0_0_12px_rgba(34,211,238,0.3)]">
               {selectedGame}
             </div>
             <div className="flex-1 min-w-0">
@@ -273,7 +273,7 @@ export const DiscordLobby: React.FC = () => {
                 {GAMES.find((g) => g.id === selectedGame)?.name}
               </h2>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-gt-green animate-pulse shadow-[0_0_6px_#00FF66]"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-gt-green animate-pulse shadow-[0_0_6px_#22C55E]"></span>
                 <span className="font-mono text-[10px] text-gt-text-dim uppercase tracking-wider">
                   {GAMES.find((g) => g.id === selectedGame)?.count}
                 </span>
@@ -299,7 +299,7 @@ export const DiscordLobby: React.FC = () => {
                     onClick={() => setSelectedChannel(ch.name)}
                     className={`w-full text-left px-3 py-2 font-mono text-xs flex justify-between items-center transition-all cyber-cut-sm cursor-pointer ${
                       selectedChannel === ch.name
-                        ? `${ch.activeStyle} font-bold shadow-[0_0_12px_rgba(0,240,255,0.2)]`
+                        ? `${ch.activeStyle} font-bold shadow-[0_0_12px_rgba(34,211,238,0.2)]`
                         : 'text-gt-text-dim hover:bg-white/5 hover:text-white'
                     }`}
                   >
@@ -316,14 +316,14 @@ export const DiscordLobby: React.FC = () => {
         </div>
         
         {/* Game Switcher Tabs */}
-        <div className="p-3 border-t border-gt-border bg-[#080B12] flex gap-2 overflow-x-auto">
+        <div className="p-3 border-t border-gt-border bg-[#0B1220] flex gap-2 overflow-x-auto">
           {GAMES.map((g) => (
             <button
               key={g.id}
               onClick={() => handleSelectGame(g.id)}
               className={`w-9 h-9 rounded-sm border flex items-center justify-center font-orbitron font-extrabold text-[10px] transition-all cyber-cut-sm cursor-pointer ${
                 selectedGame === g.id
-                  ? `${g.color} bg-white/10 scale-105 shadow-[0_0_10px_rgba(0,240,255,0.4)]`
+                  ? `${g.color} bg-white/10 scale-105 shadow-[0_0_10px_rgba(34,211,238,0.4)]`
                   : 'border-gt-border text-gt-text-dim hover:border-gt-text hover:text-white'
               }`}
             >
@@ -335,7 +335,7 @@ export const DiscordLobby: React.FC = () => {
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col h-full bg-gt-bg overflow-y-auto">
-        <header className="h-16 border-b border-gt-border/80 flex items-center justify-between px-6 sm:px-8 flex-shrink-0 bg-[#080D15]/90 backdrop-blur sticky top-0 z-10">
+        <header className="h-16 border-b border-gt-border/80 flex items-center justify-between px-6 sm:px-8 flex-shrink-0 bg-[#0B1220]/90 backdrop-blur sticky top-0 z-10">
           <div className="flex items-center gap-3">
             <span className="text-gt-cyan text-xl font-mono">#</span>
             <h1 className="font-orbitron text-base sm:text-lg uppercase text-white font-extrabold tracking-wider">
@@ -349,7 +349,7 @@ export const DiscordLobby: React.FC = () => {
 
           <div className="flex items-center gap-3">
             {/* Audio waveform */}
-            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 bg-[#101724] border border-gt-border rounded-sm">
+            <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 bg-[#111C2E] border border-gt-border rounded-sm">
               <Volume2 size={13} className="text-gt-cyan mr-1" />
               <span className="w-1 bg-gt-cyan animate-eq-1 rounded-full"></span>
               <span className="w-1 bg-gt-cyan animate-eq-2 rounded-full"></span>
@@ -357,7 +357,7 @@ export const DiscordLobby: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2 px-3 py-1 bg-gt-green/10 border border-gt-green/30 rounded-sm">
-              <span className="w-2 h-2 rounded-full bg-gt-green animate-ping shadow-[0_0_6px_#00FF66]"></span>
+              <span className="w-2 h-2 rounded-full bg-gt-green animate-ping shadow-[0_0_6px_#22C55E]"></span>
               <span className="font-mono text-xs text-gt-green font-bold tracking-wider uppercase">147 QUEUED</span>
             </div>
           </div>
@@ -368,7 +368,7 @@ export const DiscordLobby: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
             
             {/* Left: MY PROFILE */}
-            <div className="space-y-7 bg-[#0D121B] border border-gt-border p-6 rounded-sm shadow-[0_0_20px_rgba(0,0,0,0.3)]">
+            <div className="space-y-7 bg-[#111C2E] border border-gt-border p-6 rounded-sm shadow-[0_0_20px_rgba(0,0,0,0.3)]">
               <div className="border-b border-gt-border pb-3 flex items-center justify-between">
                 <h2 className="font-orbitron text-sm text-gt-cyan font-bold uppercase tracking-wider flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-gt-cyan"></span>
@@ -389,8 +389,8 @@ export const DiscordLobby: React.FC = () => {
                       onClick={() => setSelectedRole(role)}
                       className={`py-2 px-1 font-mono text-xs uppercase transition-all border cyber-cut-sm text-center cursor-pointer ${
                         selectedRole === role
-                          ? 'bg-gt-cyan text-black border-gt-cyan font-bold shadow-[0_0_12px_rgba(0,240,255,0.4)] scale-105'
-                          : 'bg-[#080B12] text-gt-text-dim border-gt-border hover:border-gt-cyan/50 hover:text-white'
+                          ? 'bg-gt-cyan text-black border-gt-cyan font-bold shadow-[0_0_12px_rgba(34,211,238,0.4)] scale-105'
+                          : 'bg-[#0B1220] text-gt-text-dim border-gt-border hover:border-gt-cyan/50 hover:text-white'
                       }`}
                     >
                       {role}
@@ -408,10 +408,10 @@ export const DiscordLobby: React.FC = () => {
                   <select
                     value={selectedRank}
                     onChange={(e) => setSelectedRank(e.target.value)}
-                    className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan text-white font-orbitron text-xs tracking-wider px-4 py-3 appearance-none focus:outline-none focus:border-gt-cyan transition-colors cyber-cut-sm cursor-pointer"
+                    className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan text-white font-orbitron text-xs tracking-wider px-4 py-3 appearance-none focus:outline-none focus:border-gt-cyan transition-colors cyber-cut-sm cursor-pointer"
                   >
                     {(GAME_RANKS_MAP[selectedGame] || GAME_RANKS_MAP.LoL).map((rank) => (
-                      <option key={rank} value={rank} className="bg-[#0B0F17]">
+                      <option key={rank} value={rank} className="bg-[#111C2E]">
                         {rank}
                       </option>
                     ))}
@@ -432,8 +432,8 @@ export const DiscordLobby: React.FC = () => {
                       onClick={() => setSelectedRegion(region)}
                       className={`py-2 px-1 font-mono text-xs uppercase transition-all border cyber-cut-sm text-center cursor-pointer ${
                         selectedRegion === region
-                          ? 'bg-gt-cyan text-black border-gt-cyan font-bold shadow-[0_0_12px_rgba(0,240,255,0.4)] scale-105'
-                          : 'bg-[#080B12] text-gt-text-dim border-gt-border hover:border-gt-cyan/50 hover:text-white'
+                          ? 'bg-gt-cyan text-black border-gt-cyan font-bold shadow-[0_0_12px_rgba(34,211,238,0.4)] scale-105'
+                          : 'bg-[#0B1220] text-gt-text-dim border-gt-border hover:border-gt-cyan/50 hover:text-white'
                       }`}
                     >
                       {region}
@@ -444,7 +444,7 @@ export const DiscordLobby: React.FC = () => {
             </div>
 
             {/* Right: SQUAD REQUIREMENTS */}
-            <div className="space-y-7 bg-[#0D121B] border border-gt-border p-6 rounded-sm shadow-[0_0_20px_rgba(0,0,0,0.3)]">
+            <div className="space-y-7 bg-[#111C2E] border border-gt-border p-6 rounded-sm shadow-[0_0_20px_rgba(0,0,0,0.3)]">
               <div className="border-b border-gt-border pb-3 flex items-center justify-between">
                 <h2 className="font-orbitron text-sm text-gt-yellow font-bold uppercase tracking-wider flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-gt-yellow"></span>
@@ -468,7 +468,7 @@ export const DiscordLobby: React.FC = () => {
                         className={`py-2 px-1 font-mono text-xs uppercase transition-all border cyber-cut-sm text-center cursor-pointer ${
                           isActive
                             ? 'bg-gt-yellow text-black border-gt-yellow font-bold shadow-[0_0_12px_rgba(255,215,0,0.4)] scale-105'
-                            : 'bg-[#080B12] text-gt-text-dim border-gt-border hover:border-gt-yellow/50 hover:text-white'
+                            : 'bg-[#0B1220] text-gt-text-dim border-gt-border hover:border-gt-yellow/50 hover:text-white'
                         }`}
                       >
                         {role}
@@ -488,8 +488,8 @@ export const DiscordLobby: React.FC = () => {
                     onClick={() => setMicRequired(!micRequired)}
                     className={`inline-flex items-center gap-2 px-4 py-2 font-mono text-xs uppercase border cyber-cut-sm transition-all cursor-pointer ${
                       micRequired
-                        ? 'bg-gt-cyan/20 border-gt-cyan text-gt-cyan font-bold shadow-[0_0_10px_rgba(0,240,255,0.3)]'
-                        : 'bg-[#080B12] border-gt-border text-gt-text-dim'
+                        ? 'bg-gt-cyan/20 border-gt-cyan text-gt-cyan font-bold shadow-[0_0_10px_rgba(34,211,238,0.3)]'
+                        : 'bg-[#0B1220] border-gt-border text-gt-text-dim'
                     }`}
                   >
                     <Mic size={14} />
@@ -504,19 +504,19 @@ export const DiscordLobby: React.FC = () => {
                 <label className="block font-mono text-xs text-gt-text-dim uppercase tracking-wider font-semibold">
                   Live Queue Criteria Preview
                 </label>
-                <div className="bg-[#080C14] border border-gt-border/80 p-4 rounded-sm cyber-cut-sm">
+                <div className="bg-[#0B1220] border border-gt-border/80 p-4 rounded-sm cyber-cut-sm">
                   <div className="font-orbitron text-xs sm:text-sm text-gt-green font-bold uppercase mb-2 flex items-center gap-2">
                     <Zap size={14} />
                     <span>{selectedRole} → {neededRoles.join(', ')}</span>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs font-mono text-gt-text-dim">
-                    <span className="px-2 py-0.5 bg-[#121A28] border border-gt-border rounded-sm text-white">
+                    <span className="px-2 py-0.5 bg-[#18263B] border border-gt-border rounded-sm text-white">
                       {selectedRank}
                     </span>
-                    <span className="px-2 py-0.5 bg-[#121A28] border border-gt-border rounded-sm text-gt-yellow">
+                    <span className="px-2 py-0.5 bg-[#18263B] border border-gt-border rounded-sm text-gt-yellow">
                       {selectedRegion}
                     </span>
-                    <span className="px-2 py-0.5 bg-[#121A28] border border-gt-border rounded-sm text-gt-cyan flex items-center gap-1">
+                    <span className="px-2 py-0.5 bg-[#18263B] border border-gt-border rounded-sm text-gt-cyan flex items-center gap-1">
                       MIC {micRequired ? '✓' : 'Optional'}
                     </span>
                   </div>
@@ -531,7 +531,7 @@ export const DiscordLobby: React.FC = () => {
             <button
               onClick={handleMatchmake}
               disabled={isSearching}
-              className="w-full bg-gradient-to-r from-gt-cyan to-blue-400 hover:from-white hover:to-gt-cyan text-black font-orbitron text-sm sm:text-base uppercase py-4 px-10 rounded-sm shadow-[0_0_20px_rgba(0,240,255,0.5)] hover:shadow-[0_0_35px_rgba(0,240,255,0.9)] transition-all duration-300 font-black tracking-widest cyber-cut shimmer-effect flex items-center justify-center gap-3 active:scale-95 disabled:opacity-75 cursor-pointer"
+              className="w-full bg-gradient-to-r from-gt-cyan to-blue-400 hover:from-white hover:to-gt-cyan text-black font-orbitron text-sm sm:text-base uppercase py-4 px-10 rounded-sm shadow-[0_0_20px_rgba(34,211,238,0.5)] hover:shadow-[0_0_35px_rgba(34,211,238,0.9)] transition-all duration-300 font-black tracking-widest cyber-cut shimmer-effect flex items-center justify-center gap-3 active:scale-95 disabled:opacity-75 cursor-pointer"
             >
               <Zap size={18} className="text-black" />
               <span>FIND SQUAD NOW</span>

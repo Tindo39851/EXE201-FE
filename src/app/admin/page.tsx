@@ -429,7 +429,7 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#06090F] text-gt-text flex flex-col font-rajdhani">
+      <div className="min-h-screen bg-[#0B1220] text-gt-text flex flex-col font-rajdhani">
         <div className="flex-1 flex items-center justify-center font-mono text-xs text-gt-yellow">
           <Terminal size={18} className="mr-2 animate-spin" />
           VERIFYING ROOT CLEARANCE...
@@ -440,7 +440,7 @@ export default function AdminPage() {
 
   if (!user || user.role !== 'ADMIN') {
     return (
-      <div className="min-h-screen bg-[#06090F] text-gt-text flex flex-col font-rajdhani">
+      <div className="min-h-screen bg-[#0B1220] text-gt-text flex flex-col font-rajdhani">
         <main className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <div className="w-16 h-16 rounded-sm bg-gt-red/20 border-2 border-gt-red flex items-center justify-center text-gt-red mb-4 cyber-cut shadow-[0_0_30px_rgba(255,42,77,0.4)]">
             <ShieldAlert size={34} />
@@ -495,9 +495,9 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#06090F] text-gt-text font-rajdhani selection:bg-gt-yellow selection:text-black flex flex-col">
+    <div className="min-h-screen bg-[#0B1220] text-gt-text font-rajdhani selection:bg-gt-yellow selection:text-black flex flex-col">
       {/* TOP HEADER */}
-      <header className="fixed top-0 left-0 w-full z-50 bg-[#0A0E17]/95 backdrop-blur-xl border-b border-gt-yellow/30">
+      <header className="fixed top-0 left-0 w-full z-50 bg-[#111C2E]/95 backdrop-blur-xl border-b border-gt-yellow/30">
         <div className="h-[2px] w-full bg-gradient-to-r from-gt-yellow via-amber-500 to-gt-yellow shadow-[0_0_12px_rgba(255,215,0,0.5)]"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           
@@ -573,7 +573,7 @@ export default function AdminPage() {
       {/* BODY WITH SIDEBAR + MAIN CONTENT */}
       <div className="pt-16 flex-1 flex flex-col md:flex-row max-w-7xl mx-auto w-full">
         {/* SIDEBAR NAVIGATION */}
-        <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-gt-border/60 bg-[#080B12] p-4 flex flex-row md:flex-col gap-1.5 shrink-0 overflow-x-auto md:overflow-visible">
+        <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-gt-border/60 bg-[#0B1220] p-4 flex flex-row md:flex-col gap-1.5 shrink-0 overflow-x-auto md:overflow-visible">
           <div className="hidden md:block px-3 py-2 text-[10px] font-mono uppercase tracking-widest text-gt-text-dim border-b border-gt-border/40 mb-2">
             {'// CONTROL SUBSYSTEMS'}
           </div>
@@ -612,7 +612,7 @@ export default function AdminPage() {
           })}
 
           <div className="hidden md:block mt-auto pt-6 border-t border-gt-border/40 space-y-2">
-            <div className="p-3 bg-[#0D121B] border border-gt-border rounded-sm">
+            <div className="p-3 bg-[#111C2E] border border-gt-border rounded-sm">
               <div className="flex items-center gap-2 text-gt-green font-mono text-[11px] mb-1">
                 <Radio size={12} className="animate-pulse" />
                 <span>DAEMON ACTIVE</span>
@@ -643,7 +643,7 @@ export default function AdminPage() {
 
               {/* KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm cyber-cut-sm">
+                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm cyber-cut-sm">
                   <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
                     <span>Tổng thành viên</span>
                     <Users size={16} className="text-gt-cyan" />
@@ -657,7 +657,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm cyber-cut-sm">
+                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm cyber-cut-sm">
                   <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
                     <span>Live Tournaments</span>
                     <Trophy size={16} className="text-gt-yellow" />
@@ -670,7 +670,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm cyber-cut-sm">
+                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm cyber-cut-sm">
                   <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
                     <span>Platform Toxicity</span>
                     <AlertTriangle size={16} className="text-gt-green" />
@@ -683,7 +683,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm cyber-cut-sm">
+                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm cyber-cut-sm">
                   <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
                     <span>Sanctioned / Ban</span>
                     <Ban size={16} className="text-gt-red" />
@@ -700,7 +700,7 @@ export default function AdminPage() {
               {/* 2 Diagnostic panels */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Recent Events Feed */}
-                <div className="bg-[#0D121B] border border-gt-border p-5 rounded-sm space-y-4">
+                <div className="bg-[#111C2E] border border-gt-border p-5 rounded-sm space-y-4">
                   <div className="flex items-center justify-between border-b border-gt-border/60 pb-3">
                     <h3 className="font-orbitron text-sm font-bold uppercase text-white flex items-center gap-2">
                       <Clock size={15} className="text-gt-cyan" />
@@ -737,7 +737,7 @@ export default function AdminPage() {
                 </div>
 
                 {/* Server Telemetry Diagnostics */}
-                <div className="bg-[#0D121B] border border-gt-border p-5 rounded-sm space-y-4">
+                <div className="bg-[#111C2E] border border-gt-border p-5 rounded-sm space-y-4">
                   <div className="flex items-center justify-between border-b border-gt-border/60 pb-3">
                     <h3 className="font-orbitron text-sm font-bold uppercase text-white flex items-center gap-2">
                       <Server size={15} className="text-gt-yellow" />
@@ -790,7 +790,7 @@ export default function AdminPage() {
               </div>
 
               {/* Members Oversight Table */}
-              <div className="bg-[#0D121B] border border-gt-border p-6 rounded-sm space-y-4">
+              <div className="bg-[#111C2E] border border-gt-border p-6 rounded-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
                   <div className="font-mono text-xs text-gt-text-dim">
                     Đang hiển thị <span className="text-white font-bold">{filteredUsers.length}</span> tài khoản đã đăng ký
@@ -809,7 +809,7 @@ export default function AdminPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Tìm thành viên theo tên tài khoản hoặc email..."
-                    className="w-full bg-[#080B12] border border-gt-border hover:border-gt-yellow/50 focus:border-gt-yellow focus:outline-none pl-9 pr-3 py-2 text-white font-mono text-xs rounded-sm transition-colors"
+                    className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-yellow/50 focus:border-gt-yellow focus:outline-none pl-9 pr-3 py-2 text-white font-mono text-xs rounded-sm transition-colors"
                   />
                 </div>
 
@@ -875,7 +875,7 @@ export default function AdminPage() {
                                   <button
                                     onClick={() => handleOpenEditUser(u)}
                                     title="Edit Clearance & Reputation"
-                                    className="flex items-center gap-1 px-2.5 py-1 bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/50 font-mono text-[10px] font-bold uppercase rounded-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(0,240,255,0.2)]"
+                                    className="flex items-center gap-1 px-2.5 py-1 bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/50 font-mono text-[10px] font-bold uppercase rounded-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(34,211,238,0.2)]"
                                   >
                                     <Sliders size={11} />
                                     <span>EDIT</span>
@@ -931,7 +931,7 @@ export default function AdminPage() {
               </div>
 
               {/* Tournament Oversight Table */}
-              <div className="bg-[#0D121B] border border-gt-border p-6 rounded-sm space-y-4">
+              <div className="bg-[#111C2E] border border-gt-border p-6 rounded-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
                   <div className="font-mono text-xs text-gt-text-dim">
                     Managing <span className="text-white font-bold">{tournaments.length}</span> active tournaments
@@ -1015,7 +1015,7 @@ export default function AdminPage() {
                                     value={t.status}
                                     disabled={actingTournId === t.id}
                                     onChange={(e) => handleUpdateTournStatus(t.id, e.target.value as AdminTournament['status'])}
-                                    className="bg-[#080B12] border border-gt-border hover:border-gt-yellow text-white text-[11px] font-mono px-2 py-1 rounded-sm focus:outline-none cursor-pointer"
+                                    className="bg-[#0B1220] border border-gt-border hover:border-gt-yellow text-white text-[11px] font-mono px-2 py-1 rounded-sm focus:outline-none cursor-pointer"
                                   >
                                     <option value="UPCOMING">UPCOMING</option>
                                     <option value="ONGOING">ONGOING</option>
@@ -1045,7 +1045,7 @@ export default function AdminPage() {
               {/* CREATE TOURNAMENT MODAL */}
               {isCreateTournOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-                  <div className="relative z-10 w-full max-w-lg bg-[#0A0E17] border-2 border-gt-yellow p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,215,0,0.3)]">
+                  <div className="relative z-10 w-full max-w-lg bg-[#111C2E] border-2 border-gt-yellow p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,215,0,0.3)]">
                     <button
                       onClick={() => setIsCreateTournOpen(false)}
                       className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-yellow p-1 transition-colors cursor-pointer"
@@ -1074,7 +1074,7 @@ export default function AdminPage() {
                           value={newTitle}
                           onChange={(e) => setNewTitle(e.target.value)}
                           placeholder="e.g. Cyberpunk Champions Cup 2026"
-                          className="w-full bg-[#080B12] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors"
+                          className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors"
                         />
                       </div>
 
@@ -1086,7 +1086,7 @@ export default function AdminPage() {
                           <select
                             value={newGame}
                             onChange={(e) => setNewGame(e.target.value)}
-                            className="w-full bg-[#080B12] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors cursor-pointer"
+                            className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors cursor-pointer"
                           >
                             <option value="VALORANT">VALORANT</option>
                             <option value="CS2">CS2</option>
@@ -1103,7 +1103,7 @@ export default function AdminPage() {
                           <select
                             value={newFormat}
                             onChange={(e) => setNewFormat(e.target.value)}
-                            className="w-full bg-[#080B12] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors cursor-pointer"
+                            className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors cursor-pointer"
                           >
                             <option value="5v5 Single Elimination">5v5 Single Elimination</option>
                             <option value="5v5 Double Elimination">5v5 Double Elimination</option>
@@ -1124,7 +1124,7 @@ export default function AdminPage() {
                             value={newPrizePool}
                             onChange={(e) => setNewPrizePool(e.target.value)}
                             placeholder="e.g. $10,000 USD"
-                            className="w-full bg-[#080B12] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors"
+                            className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors"
                           />
                         </div>
 
@@ -1135,7 +1135,7 @@ export default function AdminPage() {
                           <select
                             value={newMaxTeams}
                             onChange={(e) => setNewMaxTeams(Number(e.target.value))}
-                            className="w-full bg-[#080B12] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors cursor-pointer"
+                            className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors cursor-pointer"
                           >
                             <option value={8}>8 Teams</option>
                             <option value={16}>16 Teams</option>
@@ -1153,7 +1153,7 @@ export default function AdminPage() {
                             required
                             value={newStartDate}
                             onChange={(e) => setNewStartDate(e.target.value)}
-                            className="w-full bg-[#080B12] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors"
+                            className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-yellow focus:border-gt-yellow focus:outline-none px-3 py-2 text-white rounded-sm transition-colors"
                           />
                         </div>
                       </div>
@@ -1206,7 +1206,7 @@ export default function AdminPage() {
               </div>
 
               {/* Reports Table */}
-              <div className="bg-[#0D121B] border border-gt-border p-6 rounded-sm space-y-4">
+              <div className="bg-[#111C2E] border border-gt-border p-6 rounded-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
                   <div className="font-mono text-xs text-gt-text-dim">
                     Tracking <span className="text-white font-bold">{reports.length}</span> disciplinary incident tickets
@@ -1330,7 +1330,7 @@ export default function AdminPage() {
                                     <button
                                       onClick={() => handleAuditReportWithAi(r)}
                                       title="Thẩm định ticket này bằng AI Sentinel"
-                                      className="flex items-center gap-1 px-2.5 py-1 bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/60 font-mono text-[10px] font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(0,240,255,0.2)] active:scale-95"
+                                      className="flex items-center gap-1 px-2.5 py-1 bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/60 font-mono text-[10px] font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(34,211,238,0.2)] active:scale-95"
                                     >
                                       <Sparkles size={11} />
                                       <span>AI AUDIT</span>
@@ -1395,7 +1395,7 @@ export default function AdminPage() {
                 </h1>
               </div>
 
-              <div className="bg-[#0D121B] border border-gt-border p-6 rounded-sm space-y-4">
+              <div className="bg-[#111C2E] border border-gt-border p-6 rounded-sm space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
                   <div className="font-mono text-xs text-gt-text-dim">
                     Overseeing <span className="text-white font-bold">{clans.length}</span> registered esports factions
@@ -1515,7 +1515,7 @@ export default function AdminPage() {
                     {feedbackList.map((item) => (
                       <div
                         key={item.id}
-                        className="p-4 bg-[#080D15] border border-gt-border rounded-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-xs"
+                        className="p-4 bg-[#0B1220] border border-gt-border rounded-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-xs"
                       >
                         <div className="space-y-1.5 min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -1581,7 +1581,7 @@ export default function AdminPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-[#0D121B] border border-gt-cyan/40 rounded-sm font-mono text-xs">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-[#111C2E] border border-gt-cyan/40 rounded-sm font-mono text-xs">
                   <span className={`w-2 h-2 rounded-full ${aiStatus?.configured ? 'bg-gt-green animate-pulse' : 'bg-yellow-400'}`} />
                   <span className="text-white font-bold">
                     {aiStatus ? `${aiStatus.configured ? 'OPENAI ONLINE' : 'SIMULATION MODE'} · ${aiStatus.model}` : 'AI ENGINE ACTIVE'}
@@ -1594,7 +1594,7 @@ export default function AdminPage() {
                 {/* Column 1: AI Toxicity Moderation */}
                 <div className="space-y-4">
                   {/* Presets */}
-                  <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm">
+                  <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm">
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-orbitron text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <ScanSearch size={14} className="text-gt-orange" />
@@ -1642,7 +1642,7 @@ export default function AdminPage() {
                   </div>
 
                   {/* JSON Input & Actions */}
-                  <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm">
+                  <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm">
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-mono text-xs text-gt-cyan uppercase font-bold flex items-center gap-1.5">
                         <FileCode2 size={14} /> Dữ Liệu Hồ Sơ Người Chơi (JSON)
@@ -1688,7 +1688,7 @@ export default function AdminPage() {
 
                   {/* Assessment Result Card */}
                   {auditAnalysis && (
-                    <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm space-y-3 animate-fadeIn">
+                    <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm space-y-3 animate-fadeIn">
                       <div className="flex items-end justify-between pb-2 border-b border-gt-border/60">
                         <div>
                           <div className="font-mono text-[10px] text-gt-text-dim uppercase">Độ Độc Hại (Toxicity Score)</div>
@@ -1805,7 +1805,7 @@ export default function AdminPage() {
                 </div>
 
                 {/* Column 2: Admin AI Copilot & Chatbox */}
-                <div className="bg-[#0D121B] border border-gt-border p-4 rounded-sm flex flex-col h-[700px]">
+                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm flex flex-col h-[700px]">
                   <header className="pb-3 border-b border-gt-border flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 bg-gt-cyan/20 border border-gt-cyan flex items-center justify-center text-gt-cyan rounded-xs">
@@ -1878,7 +1878,7 @@ export default function AdminPage() {
                       <button
                         type="submit"
                         disabled={adminAiSending || !adminAiInput.trim()}
-                        className="px-4 bg-gt-cyan text-black font-bold uppercase text-xs rounded-sm hover:shadow-[0_0_12px_rgba(0,240,255,0.4)] disabled:opacity-40 cursor-pointer flex items-center justify-center"
+                        className="px-4 bg-gt-cyan text-black font-bold uppercase text-xs rounded-sm hover:shadow-[0_0_12px_rgba(34,211,238,0.4)] disabled:opacity-40 cursor-pointer flex items-center justify-center"
                       >
                         {adminAiSending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                       </button>
@@ -1894,7 +1894,7 @@ export default function AdminPage() {
       {/* USER OVERSIGHT MODAL (Task 4) */}
       {editingUser && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-          <div className="relative z-10 w-full max-w-md bg-[#0A0E17] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(0,240,255,0.3)]">
+          <div className="relative z-10 w-full max-w-md bg-[#111C2E] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(34,211,238,0.3)]">
             <button
               onClick={() => setEditingUser(null)}
               className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-cyan p-1 transition-colors cursor-pointer"
@@ -1942,7 +1942,7 @@ export default function AdminPage() {
                   required
                   value={editScore}
                   onChange={(e) => setEditScore(Math.min(100, Math.max(0, Number(e.target.value))))}
-                  className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none px-3 py-2 text-white rounded-sm transition-colors"
+                  className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none px-3 py-2 text-white rounded-sm transition-colors"
                 />
               </div>
 
@@ -1953,7 +1953,7 @@ export default function AdminPage() {
                 <select
                   value={editRole}
                   onChange={(e) => setEditRole(e.target.value as AdminUser['role'])}
-                  className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none px-3 py-2 text-white rounded-sm transition-colors cursor-pointer"
+                  className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none px-3 py-2 text-white rounded-sm transition-colors cursor-pointer"
                 >
                   <option value="MEMBER">MEMBER (Standard Competitor)</option>
                   <option value="MODERATOR">MODERATOR (Enforcer)</option>
@@ -1972,7 +1972,7 @@ export default function AdminPage() {
                 <button
                   type="submit"
                   disabled={savingUserEdit}
-                  className="px-5 py-2 bg-gradient-to-r from-gt-cyan to-blue-500 text-black font-orbitron text-xs font-black uppercase rounded-sm cyber-cut-sm shadow-[0_0_15px_rgba(0,240,255,0.3)] hover:shadow-[0_0_25px_rgba(0,240,255,0.5)] transition-all cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-gradient-to-r from-gt-cyan to-blue-500 text-black font-orbitron text-xs font-black uppercase rounded-sm cyber-cut-sm shadow-[0_0_15px_rgba(34,211,238,0.3)] hover:shadow-[0_0_25px_rgba(34,211,238,0.5)] transition-all cursor-pointer disabled:opacity-50"
                 >
                   {savingUserEdit ? 'COMMITTING...' : 'SAVE CLEARANCE'}
                 </button>

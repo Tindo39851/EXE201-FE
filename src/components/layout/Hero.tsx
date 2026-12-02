@@ -15,13 +15,13 @@ export default function Hero() {
 
       {/* Cyber Laser Scanline Beam */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-25">
-        <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-gt-cyan to-transparent animate-scanline shadow-[0_0_15px_#00F0FF]"></div>
+        <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-gt-cyan to-transparent animate-scanline shadow-[0_0_15px_#22D3EE]"></div>
       </div>
 
       <div className="relative z-10 flex flex-col items-center text-center px-4 max-w-5xl mx-auto">
         
         {/* Top Tech Pill with Sonar Ping */}
-        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-gt-bg-card/90 border border-gt-cyan/40 shadow-[0_0_20px_rgba(0,240,255,0.25)] mb-8 animate-float">
+        <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-gt-bg-card/90 border border-gt-cyan/40 shadow-[0_0_20px_rgba(34,211,238,0.25)] mb-8 animate-float">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-gt-green opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-gt-green"></span>
@@ -42,10 +42,10 @@ export default function Hero() {
         {/* Cyber Framed Heading with Glowing HUD Accents */}
         <div className="relative p-6 sm:p-10 mb-2 group">
           {/* Corner Brackets */}
-          <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gt-cyan shadow-[-4px_-4px_10px_rgba(0,240,255,0.4)] transition-all duration-300 group-hover:scale-110"></div>
-          <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gt-cyan shadow-[4px_-4px_10px_rgba(0,240,255,0.4)] transition-all duration-300 group-hover:scale-110"></div>
-          <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-gt-cyan shadow-[-4px_4px_10px_rgba(0,240,255,0.4)] transition-all duration-300 group-hover:scale-110"></div>
-          <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-gt-cyan shadow-[4px_4px_10px_rgba(0,240,255,0.4)] transition-all duration-300 group-hover:scale-110"></div>
+          <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-gt-cyan shadow-[-4px_-4px_10px_rgba(34,211,238,0.4)] transition-all duration-300 group-hover:scale-110"></div>
+          <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gt-cyan shadow-[4px_-4px_10px_rgba(34,211,238,0.4)] transition-all duration-300 group-hover:scale-110"></div>
+          <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-gt-cyan shadow-[-4px_4px_10px_rgba(34,211,238,0.4)] transition-all duration-300 group-hover:scale-110"></div>
+          <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-gt-cyan shadow-[4px_4px_10px_rgba(34,211,238,0.4)] transition-all duration-300 group-hover:scale-110"></div>
 
           <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 bg-gt-bg font-mono text-[10px] text-gt-cyan/80 tracking-[0.2em] uppercase flex items-center gap-1">
             <Crosshair size={11} className="text-gt-cyan" />
@@ -54,7 +54,7 @@ export default function Hero() {
 
           <h1 className="font-orbitron text-4xl sm:text-6xl lg:text-7xl text-white font-black uppercase tracking-tight leading-tight text-glow-cyan">
             TÌM ĐỒNG ĐỘI <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-gt-cyan via-white to-gt-magenta drop-shadow-[0_0_35px_rgba(0,240,255,0.7)]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-gt-cyan via-white to-gt-magenta drop-shadow-[0_0_35px_rgba(34,211,238,0.7)]">
               CHƠI GAME UY TÍN
             </span>
           </h1>
@@ -69,7 +69,7 @@ export default function Hero() {
         <div className="flex flex-col sm:flex-row items-center gap-5 w-full sm:w-auto">
           <Link
             href="/squad-finder"
-            className="w-full sm:w-auto px-8 sm:px-10 py-4 bg-gt-cyan text-gt-bg font-orbitron font-extrabold uppercase tracking-widest text-sm transition-all duration-300 hover:bg-white hover:text-black glow-cyan cyber-cut shimmer-effect flex items-center justify-center gap-2 group active:scale-95 cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.4)] hover:shadow-[0_0_35px_rgba(0,240,255,0.8)]"
+            className="w-full sm:w-auto px-8 sm:px-10 py-4 bg-gt-cyan text-gt-bg font-orbitron font-extrabold uppercase tracking-widest text-sm transition-all duration-300 hover:bg-white hover:text-black glow-cyan cyber-cut shimmer-effect flex items-center justify-center gap-2 group active:scale-95 cursor-pointer shadow-[0_0_20px_rgba(34,211,238,0.4)] hover:shadow-[0_0_35px_rgba(34,211,238,0.8)]"
           >
             <span>Tìm đồng đội ngay</span>
             <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -77,7 +77,7 @@ export default function Hero() {
 
           <Link
             href="/tournament"
-            className="w-full sm:w-auto px-8 sm:px-10 py-4 bg-gt-bg-card/80 border-2 border-gt-cyan/80 text-gt-cyan font-orbitron font-bold uppercase tracking-widest text-sm transition-all duration-300 hover:bg-gt-cyan/15 hover:border-gt-cyan cyber-cut flex items-center justify-center gap-2 group active:scale-95 shadow-[0_0_15px_rgba(0,240,255,0.15)] cursor-pointer"
+            className="w-full sm:w-auto px-8 sm:px-10 py-4 bg-gt-bg-card/80 border-2 border-gt-cyan/80 text-gt-cyan font-orbitron font-bold uppercase tracking-widest text-sm transition-all duration-300 hover:bg-gt-cyan/15 hover:border-gt-cyan cyber-cut flex items-center justify-center gap-2 group active:scale-95 shadow-[0_0_15px_rgba(34,211,238,0.15)] cursor-pointer"
           >
             <Zap size={16} className="text-gt-yellow group-hover:scale-125 transition-transform" />
             <span>Tham gia giải đấu</span>

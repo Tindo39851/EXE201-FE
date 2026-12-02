@@ -14,7 +14,7 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
   const fMatches = matches.filter(m => m.round === 'Finals');
 
   return (
-    <div className="bg-[#0D121B] border border-gt-border p-6 rounded-sm">
+    <div className="bg-[#111C2E] border border-gt-border p-6 rounded-sm">
       <div className="flex items-center justify-between mb-6 pb-3 border-b border-gt-border/80">
         <div>
           <div className="text-gt-text-dim font-mono text-[10px] uppercase tracking-widest mb-1">
@@ -38,7 +38,7 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
             Quarterfinals
           </div>
           {qfMatches.map((m) => (
-            <div key={m.id} className="bg-[#090C12] border border-gt-border rounded-sm overflow-hidden shadow-sm">
+            <div key={m.id} className="bg-[#0B1220] border border-gt-border rounded-sm overflow-hidden shadow-sm">
               <div className="flex justify-between items-center p-2.5 border-b border-gt-border bg-gt-cyan/10 border-l-2 border-l-gt-cyan">
                 <span className="text-white font-bold truncate pr-2">{m.team1.name}</span>
                 <span className="text-gt-cyan font-orbitron font-bold">{m.team1.score}</span>
@@ -57,7 +57,7 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
             Semifinals
           </div>
           {sfMatches.map((m) => (
-            <div key={m.id} className="bg-[#090C12] border border-gt-cyan/40 rounded-sm overflow-hidden shadow-[0_0_15px_rgba(0,240,255,0.1)]">
+            <div key={m.id} className="bg-[#0B1220] border border-gt-cyan/40 rounded-sm overflow-hidden shadow-[0_0_15px_rgba(34,211,238,0.1)]">
               <div className="flex justify-between items-center p-2.5 border-b border-gt-border border-l-2 border-l-gt-cyan">
                 <span className="text-white font-bold truncate pr-2">{m.team1.name}</span>
                 <span className="text-gt-text-dim font-orbitron">{m.team1.score}</span>
@@ -76,7 +76,7 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
             <Sparkles size={12} /> Grand Finals
           </div>
           {fMatches.map((m) => (
-            <div key={m.id} className="bg-[#090C12] border border-gt-yellow/60 rounded-sm overflow-hidden shadow-[0_0_20px_rgba(255,215,0,0.15)]">
+            <div key={m.id} className="bg-[#0B1220] border border-gt-yellow/60 rounded-sm overflow-hidden shadow-[0_0_20px_rgba(255,215,0,0.15)]">
               <div className="flex justify-between items-center p-2.5 border-b border-gt-border border-l-2 border-l-gt-yellow">
                 <span className="text-gt-yellow font-bold truncate pr-2">{m.team1.name}</span>
                 <span className="text-gt-text-dim font-orbitron">{m.team1.score}</span>

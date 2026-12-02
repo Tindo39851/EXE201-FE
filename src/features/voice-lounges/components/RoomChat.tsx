@@ -53,7 +53,7 @@ async function compressImageToDataUrl(
       throw new Error('Trình duyệt không hỗ trợ xử lý ảnh.');
     }
 
-    ctx.fillStyle = '#0B0F17';
+    ctx.fillStyle = '#111C2E';
     ctx.fillRect(0, 0, targetWidth, targetHeight);
     ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
@@ -241,9 +241,9 @@ export const RoomChat: React.FC<RoomChatProps> = ({
 
   return (
     <>
-      <div className="w-full md:w-80 lg:w-96 bg-[#0B0F17]/95 border-t md:border-t-0 md:border-l border-gray-800/80 flex flex-col h-full">
+      <div className="w-full md:w-80 lg:w-96 bg-[#111C2E]/95 border-t md:border-t-0 md:border-l border-gray-800/80 flex flex-col h-full">
         {/* Chat Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800/80 bg-[#0B0F17]">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800/80 bg-[#111C2E]">
           <div className="flex items-center gap-2 text-gray-200">
             <Hash className="w-4 h-4 text-gray-500" />
             <span className="font-mono text-xs uppercase tracking-wider font-semibold">
@@ -314,7 +314,7 @@ export const RoomChat: React.FC<RoomChatProps> = ({
                     {(canEdit || canDelete) && !isEditing && (
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
                         {confirmDeleteId === msg.id ? (
-                          <div className="flex items-center gap-1 bg-[#121824] border border-rose-500/40 rounded px-1.5 py-0.5 font-mono text-[10px]">
+                          <div className="flex items-center gap-1 bg-[#18263B] border border-rose-500/40 rounded px-1.5 py-0.5 font-mono text-[10px]">
                             <button
                               type="button"
                               disabled={isDeletingId === msg.id}
@@ -383,7 +383,7 @@ export const RoomChat: React.FC<RoomChatProps> = ({
                             setEditDraft('');
                           }
                         }}
-                        className="flex-1 min-w-0 bg-[#121824] border border-gt-cyan/60 rounded-lg px-2.5 py-1 text-xs text-white outline-none"
+                        className="flex-1 min-w-0 bg-[#18263B] border border-gt-cyan/60 rounded-lg px-2.5 py-1 text-xs text-white outline-none"
                       />
                       <button
                         type="submit"
@@ -436,12 +436,12 @@ export const RoomChat: React.FC<RoomChatProps> = ({
         </div>
 
         {/* Input Form */}
-        <div ref={emojiContainerRef} className="relative p-3 border-t border-gray-800/80 bg-[#0B0F17]">
+        <div ref={emojiContainerRef} className="relative p-3 border-t border-gray-800/80 bg-[#111C2E]">
           {showEmojiPicker && (
             <div
               role="dialog"
               aria-label="Chọn biểu tượng cảm xúc"
-              className="absolute bottom-16 right-3 z-40 w-64 rounded-xl border border-gt-cyan/40 bg-[#0B0F17] p-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.85)]"
+              className="absolute bottom-16 right-3 z-40 w-64 rounded-xl border border-gt-cyan/40 bg-[#111C2E] p-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.85)]"
             >
               <div className="text-[11px] font-mono text-gray-400 px-1 pb-2 mb-1.5 border-b border-gray-800">
                 Chọn emoji
@@ -462,7 +462,7 @@ export const RoomChat: React.FC<RoomChatProps> = ({
           )}
 
           {pendingImage && (
-            <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-gt-cyan/30 bg-[#121824] p-2">
+            <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-gt-cyan/30 bg-[#18263B] p-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <Image
                   src={pendingImage.dataUrl}
@@ -505,7 +505,7 @@ export const RoomChat: React.FC<RoomChatProps> = ({
               placeholder={isCompressing ? 'Đang nén ảnh...' : 'Nhập tin nhắn...'}
               value={inputText}
               onChange={e => setInputText(e.target.value)}
-              className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan/60 rounded-xl pl-4 pr-28 py-2.5 text-xs text-white placeholder-gray-500 font-rajdhani outline-none transition-colors"
+              className="w-full bg-[#18263B] border border-gray-800 focus:border-gt-cyan/60 rounded-xl pl-4 pr-28 py-2.5 text-xs text-white placeholder-gray-500 font-rajdhani outline-none transition-colors"
             />
             <div className="absolute right-2 flex items-center gap-1">
               <button
@@ -537,7 +537,7 @@ export const RoomChat: React.FC<RoomChatProps> = ({
                 disabled={!canSend}
                 aria-label="Gửi tin nhắn"
                 title="Gửi tin nhắn"
-                className="text-gt-cyan hover:text-[#33f3ff] p-1.5 rounded-lg hover:bg-cyan-950/40 transition-colors disabled:opacity-30 disabled:hover:text-gt-cyan cursor-pointer"
+                className="text-gt-cyan hover:text-[#22D3EE] p-1.5 rounded-lg hover:bg-cyan-950/40 transition-colors disabled:opacity-30 disabled:hover:text-gt-cyan cursor-pointer"
               >
                 <Send className="w-4 h-4" />
               </button>

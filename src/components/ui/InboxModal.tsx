@@ -101,7 +101,7 @@ export const InboxModal: React.FC<InboxModalProps> = ({
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="absolute inset-0" onClick={onClose}></div>
 
-      <div className="relative z-10 w-full max-w-lg bg-[#0B0F17] border-2 border-gt-cyan p-6 sm:p-7 rounded-sm cyber-cut shadow-[0_0_50px_rgba(0,240,255,0.4)]">
+      <div className="relative z-10 w-full max-w-lg bg-[#111C2E] border-2 border-gt-cyan p-6 sm:p-7 rounded-sm cyber-cut shadow-[0_0_50px_rgba(34,211,238,0.4)]">
         <button
           onClick={onClose}
           aria-label="Đóng hộp thư"
@@ -155,7 +155,7 @@ export const InboxModal: React.FC<InboxModalProps> = ({
               return (
                 <div
                   key={invite.id}
-                  className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm flex items-center justify-between gap-3 font-mono text-xs hover:border-gt-cyan/40 transition-colors"
+                  className="bg-[#0B1220] border border-gt-border p-3.5 rounded-sm flex items-center justify-between gap-3 font-mono text-xs hover:border-gt-cyan/40 transition-colors"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">

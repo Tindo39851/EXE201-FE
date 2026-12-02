@@ -183,7 +183,7 @@ function SettingsContent() {
             onClick={() => setActiveTab(tab.id)}
             className={`px-5 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm cursor-pointer whitespace-nowrap flex items-center gap-2 ${
               activeTab === tab.id
-                ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]'
                 : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
             }`}
           >
@@ -196,7 +196,7 @@ function SettingsContent() {
       {/* Tab 1: Appearance */}
       {activeTab === 'appearance' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-6">
+          <div className="lg:col-span-2 bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-6">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-gt-border/60">
               <div>
                 <h2 className="font-orbitron text-lg font-bold text-white uppercase">Chế độ hiển thị</h2>
@@ -226,7 +226,7 @@ function SettingsContent() {
                     title: 'Chế độ Tối (Esports Dark)',
                     desc: 'Tương phản cao, bảo vệ mắt khi chơi đêm.',
                     icon: <Moon size={18} className="text-cyan-400" />,
-                    previewBg: 'bg-[#07090E] border-cyan-500/40',
+                    previewBg: 'bg-[#0B1220] border-cyan-500/40',
                   },
                   {
                     id: 'light' as ThemeMode,
@@ -245,7 +245,7 @@ function SettingsContent() {
                       className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                         selected
                           ? 'border-gt-cyan bg-gt-cyan/10 ring-1 ring-gt-cyan'
-                          : 'border-gt-border bg-[#080D15] hover:border-gt-cyan/50'
+                          : 'border-gt-border bg-[#0B1220] hover:border-gt-cyan/50'
                       }`}
                     >
                       <div className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${opt.previewBg}`}>
@@ -279,7 +279,7 @@ function SettingsContent() {
                     className={`py-2.5 px-3 rounded-lg border font-mono text-xs transition cursor-pointer ${
                       preferences.fontSize === opt.id
                         ? 'bg-gt-cyan text-black border-gt-cyan font-bold'
-                        : 'bg-[#080D15] border-gt-border text-gt-text-dim hover:text-white'
+                        : 'bg-[#0B1220] border-gt-border text-gt-text-dim hover:text-white'
                     }`}
                   >
                     {opt.label}
@@ -289,7 +289,7 @@ function SettingsContent() {
             </div>
 
             {/* Reduced motion */}
-            <label className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#080D15] border border-gt-border cursor-pointer">
+            <label className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0B1220] border border-gt-border cursor-pointer">
               <div>
                 <div className="font-bold text-sm text-white">Giảm hiệu ứng chuyển động</div>
                 <div className="text-xs text-gt-text-dim mt-0.5">
@@ -305,7 +305,7 @@ function SettingsContent() {
             </label>
 
             {/* Voice SFX toggle */}
-            <label className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#080D15] border border-gt-border cursor-pointer">
+            <label className="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#0B1220] border border-gt-border cursor-pointer">
               <div>
                 <div className="font-bold text-sm text-white">Âm thanh vào / rời phòng Voice (SFX)</div>
                 <div className="text-xs text-gt-text-dim mt-0.5">
@@ -322,27 +322,27 @@ function SettingsContent() {
           </div>
 
           {/* Quick Links Card */}
-          <div className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-3 h-fit">
+          <div className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 h-fit">
             <div className="section-label text-gt-cyan text-[10px]">Điều hướng nhanh</div>
             <h3 className="font-orbitron text-base font-bold text-white uppercase">Khu vực liên quan</h3>
             <div className="space-y-2 pt-2 font-mono text-xs">
               <Link
                 href="/profile"
-                className="flex items-center justify-between p-3 rounded-lg bg-[#080D15] border border-gt-border hover:border-gt-cyan text-gray-200 hover:text-gt-cyan transition"
+                className="flex items-center justify-between p-3 rounded-lg bg-[#0B1220] border border-gt-border hover:border-gt-cyan text-gray-200 hover:text-gt-cyan transition"
               >
                 <span>Hồ sơ cá nhân &amp; Avatar</span>
                 <span>→</span>
               </Link>
               <Link
                 href="/invites"
-                className="flex items-center justify-between p-3 rounded-lg bg-[#080D15] border border-gt-border hover:border-gt-cyan text-gray-200 hover:text-gt-cyan transition"
+                className="flex items-center justify-between p-3 rounded-lg bg-[#0B1220] border border-gt-border hover:border-gt-cyan text-gray-200 hover:text-gt-cyan transition"
               >
                 <span className="flex items-center gap-2"><Users size={14} /> Quản lý lời mời đội</span>
                 <span>→</span>
               </Link>
               <Link
                 href="/terms"
-                className="flex items-center justify-between p-3 rounded-lg bg-[#080D15] border border-gt-border hover:border-gt-cyan text-gray-200 hover:text-gt-cyan transition"
+                className="flex items-center justify-between p-3 rounded-lg bg-[#0B1220] border border-gt-border hover:border-gt-cyan text-gray-200 hover:text-gt-cyan transition"
               >
                 <span className="flex items-center gap-2"><FileText size={14} /> Chính sách &amp; Điều khoản</span>
                 <span>→</span>
@@ -355,7 +355,7 @@ function SettingsContent() {
       {/* Tab 2: Security */}
       {activeTab === 'security' && (
         !user ? (
-          <div className="bg-[#0D121B] border border-gt-border rounded-xl p-8 text-center space-y-3">
+          <div className="bg-[#111C2E] border border-gt-border rounded-xl p-8 text-center space-y-3">
             <Lock size={30} className="mx-auto text-gt-cyan" />
             <h2 className="font-orbitron text-lg font-bold text-white uppercase">Vui lòng đăng nhập</h2>
             <p className="text-xs text-gt-text-dim max-w-md mx-auto">
@@ -365,7 +365,7 @@ function SettingsContent() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Change Password */}
-            <form onSubmit={handleChangePassword} className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-4">
+            <form onSubmit={handleChangePassword} className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-4">
               <div className="pb-3 border-b border-gt-border/60">
                 <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                   <KeyRound size={18} className="text-gt-cyan" />
@@ -396,7 +396,7 @@ function SettingsContent() {
                     required
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full bg-[#080D15] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
+                    className="w-full bg-[#0B1220] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
                   />
                 </div>
                 <div>
@@ -407,7 +407,7 @@ function SettingsContent() {
                     minLength={6}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full bg-[#080D15] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
+                    className="w-full bg-[#0B1220] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
                   />
                 </div>
                 <div>
@@ -418,7 +418,7 @@ function SettingsContent() {
                     minLength={6}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-[#080D15] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
+                    className="w-full bg-[#0B1220] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
                   />
                 </div>
               </div>
@@ -434,7 +434,7 @@ function SettingsContent() {
 
             {/* Account Recovery & 2FA Roadmap */}
             <div className="space-y-6">
-              <div className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-4">
+              <div className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-4">
                 <div className="pb-3 border-b border-gt-border/60">
                   <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                     <Mail size={18} className="text-emerald-400" />
@@ -470,7 +470,7 @@ function SettingsContent() {
                 </button>
               </div>
 
-              <div className="bg-[#0D121B] border border-dashed border-[#2A3652] rounded-xl p-6 space-y-2">
+              <div className="bg-[#111C2E] border border-dashed border-[#29384D] rounded-xl p-6 space-y-2">
                 <div className="flex items-center justify-between">
                   <h3 className="font-orbitron text-sm font-bold text-white uppercase flex items-center gap-2">
                     <Smartphone size={16} className="text-amber-400" />
@@ -492,7 +492,7 @@ function SettingsContent() {
       {/* Tab 3: Feedback & Bug Report */}
       {activeTab === 'feedback' && (
         !user ? (
-          <div className="bg-[#0D121B] border border-gt-border rounded-xl p-8 text-center space-y-3">
+          <div className="bg-[#111C2E] border border-gt-border rounded-xl p-8 text-center space-y-3">
             <Bug size={30} className="mx-auto text-gt-cyan" />
             <h2 className="font-orbitron text-lg font-bold text-white uppercase">Đăng nhập để gửi góp ý</h2>
             <p className="text-xs text-gt-text-dim max-w-md mx-auto">
@@ -500,7 +500,7 @@ function SettingsContent() {
             </p>
           </div>
         ) : (
-          <form onSubmit={handleFeedbackSubmit} className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-5 max-w-3xl">
+          <form onSubmit={handleFeedbackSubmit} className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-5 max-w-3xl">
             <div className="pb-3 border-b border-gt-border/60">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <MessageSquarePlus size={18} className="text-gt-cyan" />
@@ -539,7 +539,7 @@ function SettingsContent() {
                     className={`px-3.5 py-1.5 rounded-lg border font-mono text-xs transition cursor-pointer ${
                       fbCategory === cat.id
                         ? 'bg-gt-cyan text-black border-gt-cyan font-bold'
-                        : 'bg-[#080D15] border-gt-border text-gt-text-dim hover:text-white'
+                        : 'bg-[#0B1220] border-gt-border text-gt-text-dim hover:text-white'
                     }`}
                   >
                     {cat.label}
@@ -559,7 +559,7 @@ function SettingsContent() {
                   value={fbTitle}
                   onChange={(e) => setFbTitle(e.target.value)}
                   placeholder="Ví dụ: Lỗi không bấm được nút..."
-                  className="w-full bg-[#080D15] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
+                  className="w-full bg-[#0B1220] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
                 />
               </div>
               <div>
@@ -570,7 +570,7 @@ function SettingsContent() {
                   value={fbPageUrl}
                   onChange={(e) => setFbPageUrl(e.target.value)}
                   placeholder="/voice-lounges hoặc /squad-finder"
-                  className="w-full bg-[#080D15] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
+                  className="w-full bg-[#0B1220] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg px-3 py-2.5 text-white"
                 />
               </div>
             </div>
@@ -588,7 +588,7 @@ function SettingsContent() {
                 value={fbDescription}
                 onChange={(e) => setFbDescription(e.target.value)}
                 placeholder="Mô tả các bước tái hiện lỗi hoặc ý tưởng cải tiến..."
-                className="w-full bg-[#080D15] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg p-3 text-white"
+                className="w-full bg-[#0B1220] border border-gt-border focus:border-gt-cyan focus:outline-none rounded-lg p-3 text-white"
               />
             </div>
 

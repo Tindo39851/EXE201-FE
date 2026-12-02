@@ -20,7 +20,7 @@ export default function SquadFinderPage() {
             onClick={() => setActiveTab('players')}
             className={`px-6 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm flex items-center gap-2 cursor-pointer whitespace-nowrap ${
               activeTab === 'players'
-                ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]'
                 : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
             }`}
           >
@@ -32,7 +32,7 @@ export default function SquadFinderPage() {
             onClick={() => setActiveTab('matchmaking')}
             className={`px-6 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm flex items-center gap-2 cursor-pointer whitespace-nowrap ${
               activeTab === 'matchmaking'
-                ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]'
                 : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
             }`}
           >
@@ -47,7 +47,7 @@ export default function SquadFinderPage() {
             <SquadFinderSection />
           </div>
         ) : (
-          <div className="bg-[#080B12] border border-gt-border rounded-sm overflow-hidden min-h-[680px]">
+          <div className="bg-[#0B1220] border border-gt-border rounded-sm overflow-hidden min-h-[680px]">
             <DiscordLobby />
           </div>
         )}

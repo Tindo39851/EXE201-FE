@@ -20,9 +20,7 @@ export default function TournamentPage() {
   return (
     <div className="min-h-screen bg-gt-bg text-gt-text font-rajdhani selection:bg-gt-cyan selection:text-black">
       <Navbar />
-      
       <main className="pt-24 px-6 md:px-12 max-w-7xl mx-auto pb-20">
-        
         {/* Breadcrumb & Title */}
         <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -64,7 +62,7 @@ export default function TournamentPage() {
                 onClick={() => setActiveTab(tab)}
                 className={`py-2.5 px-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 cyber-cut-sm cursor-pointer select-none ${
                   activeTab === tab
-                    ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(0,240,255,0.4)]'
+                    ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]'
                     : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
                 }`}
               >
@@ -76,25 +74,20 @@ export default function TournamentPage() {
 
         {/* Two Panel Layout */}
         <div className="flex flex-col lg:flex-row gap-8">
-          
           {/* Left Panel: Tournament List */}
           <div className="w-full lg:w-[36%] flex flex-col gap-3">
             <div className="font-mono text-[11px] text-gt-text-dim uppercase tracking-wider flex justify-between">
               <span>{tournaments.length} giải đấu</span>
               <span className="text-gt-cyan">Chọn để xem nhánh đấu</span>
             </div>
-            
             <div className="flex flex-col gap-3">
               {tournaments.map((tournament) => {
                 const isSelected = selectedTournament?.id === tournament.id;
                 return (
-                  <div 
-                    key={tournament.id}
+                  <div                    key={tournament.id}
                     onClick={() => selectTournamentById(tournament.id)}
                     className={`p-4 cursor-pointer transition-all duration-300 rounded-sm cyber-cut-sm border ${
-                      isSelected 
-                        ? 'bg-[#101724] border-l-4 border-l-gt-cyan border-y-gt-cyan/40 border-r-gt-cyan/40 shadow-[0_0_20px_rgba(0,240,255,0.15)]' 
-                        : 'bg-[#0D121B] border-gt-border hover:border-gt-border-bright hover:bg-[#111824]'
+                      isSelected                        ? 'bg-[#111C2E] border-l-4 border-l-gt-cyan border-y-gt-cyan/40 border-r-gt-cyan/40 shadow-[0_0_20px_rgba(34,211,238,0.15)]'                        : 'bg-[#111C2E] border-gt-border hover:border-gt-border-bright hover:bg-[#111824]'
                     }`}
                   >
                     <div className="flex justify-between items-start mb-2">
@@ -115,7 +108,6 @@ export default function TournamentPage() {
                       )}
                       <span className="font-mono text-[10px] text-gt-text-dim uppercase">{tournament.format}</span>
                     </div>
-                    
                     <h3 className="font-orbitron font-bold text-white text-sm uppercase truncate mb-1">
                       {tournament.name}
                     </h3>
@@ -123,7 +115,6 @@ export default function TournamentPage() {
                     <div className="text-gt-text-dim text-xs font-mono mb-3">
                       {tournament.game}
                     </div>
-                    
                     <div className="flex justify-between items-center text-xs font-mono pt-2 border-t border-gt-border/40">
                       <span className="text-gt-yellow font-orbitron font-bold">{formatCurrency(tournament.prize)}</span>
                       <span className="text-gt-magenta font-mono text-[11px] flex items-center gap-1">

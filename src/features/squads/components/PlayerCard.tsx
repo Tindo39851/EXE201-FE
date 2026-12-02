@@ -11,15 +11,15 @@ const colorStyles = {
     border: 'border-gt-cyan/40',
     topLine: 'from-gt-cyan',
     badge: 'bg-gt-cyan/15 text-gt-cyan border-gt-cyan/50',
-    dot: 'bg-gt-cyan shadow-[0_0_8px_#00F0FF]',
-    glowHover: 'group-hover:border-gt-cyan/60 group-hover:shadow-[0_10px_30px_-5px_rgba(0,240,255,0.25)]',
+    dot: 'bg-gt-cyan shadow-[0_0_8px_#22D3EE]',
+    glowHover: 'group-hover:border-gt-cyan/60 group-hover:shadow-[0_10px_30px_-5px_rgba(34,211,238,0.25)]',
     text: 'text-gt-cyan',
   },
   magenta: {
     border: 'border-gt-magenta/40',
     topLine: 'from-gt-magenta',
     badge: 'bg-gt-magenta/15 text-gt-magenta border-gt-magenta/50',
-    dot: 'bg-gt-magenta shadow-[0_0_8px_#FF007F]',
+    dot: 'bg-gt-magenta shadow-[0_0_8px_#EC4899]',
     glowHover: 'group-hover:border-gt-magenta/60 group-hover:shadow-[0_10px_30px_-5px_rgba(255,0,127,0.25)]',
     text: 'text-gt-magenta',
   },
@@ -27,7 +27,7 @@ const colorStyles = {
     border: 'border-gt-green/40',
     topLine: 'from-gt-green',
     badge: 'bg-gt-green/15 text-gt-green border-gt-green/50',
-    dot: 'bg-gt-green shadow-[0_0_8px_#00FF66]',
+    dot: 'bg-gt-green shadow-[0_0_8px_#22C55E]',
     glowHover: 'group-hover:border-gt-green/60 group-hover:shadow-[0_10px_30px_-5px_rgba(0,255,102,0.25)]',
     text: 'text-gt-green',
   },
@@ -115,7 +115,7 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({
   };
 
   return (
-    <div className={`relative bg-gradient-to-b from-[#0D131D] to-[#0A0E17] border border-gt-border rounded-sm p-5 flex flex-col gap-4 transition-all duration-300 hover:-translate-y-1.5 ${currentStyle.glowHover} group shimmer-effect`}>
+    <div className={`relative bg-gradient-to-b from-[#0D131D] to-[#111C2E] border border-gt-border rounded-sm p-5 flex flex-col gap-4 transition-all duration-300 hover:-translate-y-1.5 ${currentStyle.glowHover} group shimmer-effect`}>
       {/* Top Accent Line */}
       <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${currentStyle.topLine} via-white/50 to-transparent opacity-80 group-hover:opacity-100 transition-opacity`}></div>
       
@@ -128,8 +128,8 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({
             avatarDecoration={player.avatarDecoration}
             fallbackClassName={
               player.isPremium
-                ? 'bg-[#080D15] border-yellow-400 text-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.5)]'
-                : `bg-[#080D15] ${currentStyle.border} ${currentStyle.text}`
+                ? 'bg-[#0B1220] border-yellow-400 text-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.5)]'
+                : `bg-[#0B1220] ${currentStyle.border} ${currentStyle.text}`
             }
             size="lg"
             shape="cyber"
@@ -175,7 +175,7 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({
         {player.roles.map((role, idx) => (
           <span
             key={idx}
-            className="px-2.5 py-1 bg-[#101724] border border-gt-border-bright/80 text-gt-text font-mono text-[11px] rounded-sm group-hover:border-gt-cyan/40 transition-colors"
+            className="px-2.5 py-1 bg-[#111C2E] border border-gt-border-bright/80 text-gt-text font-mono text-[11px] rounded-sm group-hover:border-gt-cyan/40 transition-colors"
           >
             {role}
           </span>
@@ -213,7 +213,7 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({
       <div className="mt-auto pt-4 border-t border-gt-border/80 flex items-center justify-between">
         <div className="flex items-center gap-3 font-mono text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-gt-cyan shadow-[0_0_8px_#00F0FF]"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-gt-cyan shadow-[0_0_8px_#22D3EE]"></span>
             <span className="font-bold text-white tracking-wide font-orbitron">{player.repScore.toFixed(1)}</span>
             <span className="text-[10px] text-gt-text-dim">REP</span>
           </div>
@@ -232,7 +232,7 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({
           className={`px-4 py-1.5 border font-orbitron text-xs font-bold uppercase tracking-wider transition-all duration-300 cyber-cut-sm ${
             isSent
               ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/50 cursor-default'
-              : 'border-gt-cyan/80 text-gt-cyan hover:bg-gt-cyan hover:text-black shadow-[0_0_10px_rgba(0,240,255,0.15)] hover:shadow-[0_0_15px_rgba(0,240,255,0.5)] active:scale-95 cursor-pointer disabled:opacity-50'
+              : 'border-gt-cyan/80 text-gt-cyan hover:bg-gt-cyan hover:text-black shadow-[0_0_10px_rgba(34,211,238,0.15)] hover:shadow-[0_0_15px_rgba(34,211,238,0.5)] active:scale-95 cursor-pointer disabled:opacity-50'
           }`}
         >
           {isSent ? (

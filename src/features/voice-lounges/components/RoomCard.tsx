@@ -80,7 +80,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
   const displayRank = room.rankRequirement || room.tag;
 
   return (
-    <div className="group relative bg-[#0B0F17]/90 border border-gray-800/80 hover:border-gt-cyan/50 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.6)] flex flex-col justify-between">
+    <div className="group relative bg-[#111C2E]/90 border border-gray-800/80 hover:border-gt-cyan/50 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.6)] flex flex-col justify-between">
       {/* Top Header: Title, Member Counter & Ping */}
       <div>
         <div className="flex items-start justify-between gap-3 mb-2.5">
@@ -94,7 +94,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
                   ? 'bg-rose-950/40 border-rose-500/40 text-rose-300'
                   : fillPercentage >= 75
                   ? 'bg-amber-950/40 border-amber-500/40 text-amber-300'
-                  : 'bg-[#07090E] border-gray-800 text-gray-200'
+                  : 'bg-[#0B1220] border-gray-800 text-gray-200'
               }`}
             >
               <Users className="w-3 h-3 text-gt-cyan" />
@@ -247,7 +247,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
         ) : (
           <button
             onClick={() => onJoin(room)}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-cyan-950/40 text-gt-cyan border border-gt-cyan/40 hover:bg-gt-cyan hover:text-gt-bg hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all duration-200 active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-cyan-950/40 text-gt-cyan border border-gt-cyan/40 hover:bg-gt-cyan hover:text-gt-bg hover:shadow-[0_0_15px_rgba(34,211,238,0.4)] transition-all duration-200 active:scale-95 cursor-pointer"
           >
             {room.hasPassword && !canBypassLock && <KeyRound className="w-3 h-3" />}
             {room.hasPassword && !canBypassLock ? 'NHẬP MẬT KHẨU' : 'VÀO PHÒNG'}

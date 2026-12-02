@@ -6,9 +6,9 @@ import { ShieldCheck, Activity, Award, ArrowRight, ShieldAlert } from 'lucide-re
 import { useReputation } from '../hooks/useReputation';
 
 const RINGS = [
-  { label: 'AVG REP', value: 91, color: 'text-gt-cyan', stroke: '#00F0FF', shadow: 'rgba(0,240,255,0.4)' },
-  { label: 'SQUAD SUCCESS', value: 98, color: 'text-gt-magenta', stroke: '#FF007F', shadow: 'rgba(255,0,127,0.4)' },
-  { label: 'ZERO REPORTS', value: 97, color: 'text-gt-green', stroke: '#00FF66', shadow: 'rgba(0,255,102,0.4)' },
+  { label: 'AVG REP', value: 91, color: 'text-gt-cyan', stroke: '#22D3EE', shadow: 'rgba(34,211,238,0.4)' },
+  { label: 'SQUAD SUCCESS', value: 98, color: 'text-gt-magenta', stroke: '#EC4899', shadow: 'rgba(255,0,127,0.4)' },
+  { label: 'ZERO REPORTS', value: 97, color: 'text-gt-green', stroke: '#22C55E', shadow: 'rgba(0,255,102,0.4)' },
   { label: 'VERIFIED', value: 99, color: 'text-gt-yellow', stroke: '#FFD700', shadow: 'rgba(255,215,0,0.4)' }
 ];
 
@@ -42,14 +42,14 @@ export const ReputationSection: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* Column 1: PLATFORM HEALTH */}
-        <div className="relative bg-[#0D121B] border border-gt-border rounded-sm p-6 flex flex-col gap-4 shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:border-gt-cyan/40 transition-all duration-300">
+        <div className="relative bg-[#111C2E] border border-gt-border rounded-sm p-6 flex flex-col gap-4 shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:border-gt-cyan/40 transition-all duration-300">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-gt-red">
               <ShieldAlert size={18} />
               <h3 className="font-orbitron font-bold uppercase text-sm tracking-wider text-white">PLATFORM HEALTH</h3>
             </div>
             
-            <div className="text-gt-cyan font-orbitron font-extrabold bg-gt-cyan/15 border border-gt-cyan/40 px-2.5 py-0.5 rounded-sm text-xs shadow-[0_0_10px_rgba(0,240,255,0.2)]">
+            <div className="text-gt-cyan font-orbitron font-extrabold bg-gt-cyan/15 border border-gt-cyan/40 px-2.5 py-0.5 rounded-sm text-xs shadow-[0_0_10px_rgba(34,211,238,0.2)]">
               {metrics ? `${metrics.avgRepScore}/10` : '9.1/10'}
             </div>
           </div>
@@ -83,7 +83,7 @@ export const ReputationSection: React.FC = () => {
         </div>
 
         {/* Column 2: PLAYER INTEGRITY METRICS */}
-        <div className="relative bg-[#0D121B] border border-gt-border rounded-sm p-6 flex flex-col gap-4 shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:border-gt-green/40 transition-all duration-300">
+        <div className="relative bg-[#111C2E] border border-gt-border rounded-sm p-6 flex flex-col gap-4 shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:border-gt-green/40 transition-all duration-300">
           <div className="flex items-center gap-2 text-gt-green">
             <Activity size={18} />
             <h3 className="font-orbitron font-bold uppercase text-sm tracking-wider text-white">INTEGRITY METRICS</h3>
@@ -94,7 +94,7 @@ export const ReputationSection: React.FC = () => {
               <div key={idx} className="flex flex-col items-center gap-2 group cursor-default">
                 <div className="relative w-14 h-14 sm:w-16 sm:h-16 group-hover:scale-105 transition-transform">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="#162232" strokeWidth="3" />
+                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="#29384D" strokeWidth="3" />
                     <circle 
                       cx="18" 
                       cy="18" 
@@ -122,7 +122,7 @@ export const ReputationSection: React.FC = () => {
         </div>
 
         {/* Column 3: TOP REP PLAYERS */}
-        <div className="relative bg-[#0D121B] border border-gt-border rounded-sm p-6 flex flex-col gap-4 shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:border-gt-yellow/40 transition-all duration-300">
+        <div className="relative bg-[#111C2E] border border-gt-border rounded-sm p-6 flex flex-col gap-4 shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:border-gt-yellow/40 transition-all duration-300">
           <div className="flex items-center gap-2 text-gt-yellow">
             <Award size={18} />
             <h3 className="font-orbitron font-bold uppercase text-sm tracking-wider text-white">TOP REP PLAYERS</h3>
@@ -130,7 +130,7 @@ export const ReputationSection: React.FC = () => {
 
           <div className="flex flex-col gap-2.5 mt-1">
             {topPlayers.map((p) => (
-              <div key={p.rank} className="flex items-center gap-3 p-1.5 rounded-sm hover:bg-[#131B27] transition-colors">
+              <div key={p.rank} className="flex items-center gap-3 p-1.5 rounded-sm hover:bg-[#18263B] transition-colors">
                 <div className="text-gt-text-dim font-orbitron font-bold text-xs w-4">#{p.rank}</div>
                 <div className="w-7 h-7 rounded-sm bg-gt-bg border border-gt-border flex items-center justify-center text-white font-orbitron text-xs font-bold">
                   {p.name.charAt(0)}
@@ -154,7 +154,7 @@ export const ReputationSection: React.FC = () => {
       <div className="flex justify-center mt-2">
         <Link
           href="/reputation"
-          className="px-8 py-3 border border-gt-cyan/70 text-gt-cyan hover:bg-gt-cyan hover:text-black font-orbitron text-xs font-bold uppercase tracking-widest transition-all duration-300 cyber-cut-sm shadow-[0_0_15px_rgba(0,240,255,0.15)] hover:shadow-[0_0_25px_rgba(0,240,255,0.5)] active:scale-95 flex items-center gap-2"
+          className="px-8 py-3 border border-gt-cyan/70 text-gt-cyan hover:bg-gt-cyan hover:text-black font-orbitron text-xs font-bold uppercase tracking-widest transition-all duration-300 cyber-cut-sm shadow-[0_0_15px_rgba(34,211,238,0.15)] hover:shadow-[0_0_25px_rgba(34,211,238,0.5)] active:scale-95 flex items-center gap-2"
         >
           <span>VIEW FULL REPUTATION SYSTEM</span>
           <ArrowRight size={14} />

@@ -430,7 +430,7 @@ function WalletContent() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#07090E] text-gt-text font-sans flex flex-col">
+      <div className="min-h-screen bg-[#0B1220] text-gt-text font-sans flex flex-col">
         <Navbar />
         <div className="flex-1 flex flex-col items-center justify-center gap-3 text-gt-cyan pt-16">
           <RefreshCw className="w-7 h-7 animate-spin" />
@@ -442,7 +442,7 @@ function WalletContent() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#07090E] text-gt-text font-sans flex flex-col selection:bg-gt-cyan selection:text-black">
+      <div className="min-h-screen bg-[#0B1220] text-gt-text font-sans flex flex-col selection:bg-gt-cyan selection:text-black">
         <Navbar />
         <AuthModal
           key={authMode}
@@ -452,7 +452,7 @@ function WalletContent() {
         />
 
         <main className="flex-1 flex items-center justify-center px-4 pt-24 pb-16">
-          <div className="w-full max-w-lg rounded-3xl border border-gt-cyan/30 bg-[#0B0F17] p-8 sm:p-10 text-center space-y-6 shadow-[0_0_50px_rgba(0,240,255,0.12)]">
+          <div className="w-full max-w-lg rounded-3xl border border-gt-cyan/30 bg-[#111C2E] p-8 sm:p-10 text-center space-y-6 shadow-[0_0_50px_rgba(34,211,238,0.12)]">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-amber-400">
               <Lock className="w-8 h-8" />
             </div>
@@ -488,7 +488,7 @@ function WalletContent() {
                   setAuthMode('register');
                   setAuthOpen(true);
                 }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#121824] hover:bg-gray-800 border border-gt-cyan/40 text-white font-semibold text-sm transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#18263B] hover:bg-gray-800 border border-gt-cyan/40 text-white font-semibold text-sm transition-colors cursor-pointer"
               >
                 <UserPlus className="w-4 h-4 text-gt-cyan" />
                 <span>Tạo tài khoản</span>
@@ -511,7 +511,7 @@ function WalletContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#07090E] text-gt-text font-sans selection:bg-gt-cyan selection:text-black">
+    <div className="min-h-screen bg-[#0B1220] text-gt-text font-sans selection:bg-gt-cyan selection:text-black">
       <Navbar />
 
       {toast && (
@@ -522,7 +522,7 @@ function WalletContent() {
               ? 'bg-rose-950/95 border-rose-500/70 text-rose-200'
               : toast.type === 'success'
               ? 'bg-emerald-950/95 border-emerald-500/70 text-emerald-200'
-              : 'bg-[#0B0F17]/95 border-gt-cyan/70 text-cyan-100'
+              : 'bg-[#111C2E]/95 border-gt-cyan/70 text-cyan-100'
           }`}
         >
           {toast.type === 'error' ? (
@@ -537,7 +537,7 @@ function WalletContent() {
       <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto space-y-8">
         {showSuccessScreen ? (
           <div className="max-w-2xl mx-auto my-8">
-            <div className="bg-[#0B0F17] border border-emerald-500/60 rounded-3xl p-8 sm:p-12 shadow-[0_0_50px_rgba(16,185,129,0.2)] text-center relative overflow-hidden">
+            <div className="bg-[#111C2E] border border-emerald-500/60 rounded-3xl p-8 sm:p-12 shadow-[0_0_50px_rgba(16,185,129,0.2)] text-center relative overflow-hidden">
               <div className="mx-auto w-20 h-20 mb-6 rounded-full bg-emerald-500/10 border-2 border-emerald-400 flex items-center justify-center">
                 <CheckCircle2 className="w-11 h-11 text-emerald-400" />
               </div>
@@ -554,7 +554,7 @@ function WalletContent() {
                 Hệ thống đã xác nhận thanh toán qua cổng <strong className="text-white">PayOS VietQR</strong> và cộng số dư vào ví GameTrust của bạn.
               </p>
 
-              <div className="bg-[#121824] border border-gray-800 rounded-2xl p-6 text-left space-y-3.5 mb-8 text-sm">
+              <div className="bg-[#18263B] border border-gray-800 rounded-2xl p-6 text-left space-y-3.5 mb-8 text-sm">
                 {successOrderDetails?.orderCode ? (
                   <div className="flex justify-between items-center">
                     <span className="text-gray-400">Mã giao dịch</span>
@@ -624,7 +624,7 @@ function WalletContent() {
                 </h1>
               </div>
 
-              <div className="bg-[#0B0F17] border border-yellow-500/35 rounded-2xl px-6 py-4 flex flex-col justify-center min-w-[240px]">
+              <div className="bg-[#111C2E] border border-yellow-500/35 rounded-2xl px-6 py-4 flex flex-col justify-center min-w-[240px]">
                 <span className="text-xs font-medium text-gray-400 mb-1">
                   Số dư khả dụng
                 </span>
@@ -635,7 +635,7 @@ function WalletContent() {
             </div>
 
             {/* PayOS is the only supported payment method. */}
-            <div className="p-5 rounded-2xl border bg-[#0B0F17] border-gt-cyan shadow-[0_0_20px_rgba(0,240,255,0.16)] flex items-center gap-4">
+            <div className="p-5 rounded-2xl border bg-[#111C2E] border-gt-cyan shadow-[0_0_20px_rgba(34,211,238,0.16)] flex items-center gap-4">
               <div className="p-3 rounded-xl border bg-gt-cyan/15 border-gt-cyan text-gt-cyan">
                 <QrCode className="w-6 h-6" />
               </div>
@@ -669,8 +669,8 @@ function WalletContent() {
                             onClick={() => handleSelectPreset(preset.value)}
                             className={`py-3.5 px-3 rounded-xl border transition-all cursor-pointer text-center flex flex-col items-center justify-center ${
                               isSelected
-                                ? 'bg-[#0B0F17] border-gt-cyan text-gt-cyan shadow-[0_0_16px_rgba(0,240,255,0.22)]'
-                                : 'bg-[#0B0F17]/60 border-gray-800 text-white hover:border-gray-700 hover:bg-[#0B0F17]'
+                                ? 'bg-[#111C2E] border-gt-cyan text-gt-cyan shadow-[0_0_16px_rgba(34,211,238,0.22)]'
+                                : 'bg-[#111C2E]/60 border-gray-800 text-white hover:border-gray-700 hover:bg-[#111C2E]'
                             }`}
                           >
                             <span className="font-bold text-xl tabular-nums">{preset.label}</span>
@@ -700,7 +700,7 @@ function WalletContent() {
                         placeholder="VD: 50k, 150000..."
                         value={customAmount}
                         onChange={handleCustomAmountChange}
-                        className="w-full bg-[#0B0F17] border border-gray-800 focus:border-gt-cyan rounded-xl py-3 pl-4 pr-36 text-white text-base font-semibold tabular-nums outline-none transition-colors"
+                        className="w-full bg-[#111C2E] border border-gray-800 focus:border-gt-cyan rounded-xl py-3 pl-4 pr-36 text-white text-base font-semibold tabular-nums outline-none transition-colors"
                       />
                       <div className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gt-cyan font-semibold tabular-nums">
                         {customAmount
@@ -714,7 +714,7 @@ function WalletContent() {
                     </div>
                   </div>
 
-                  <div className="bg-[#0B0F17] border border-gray-800 rounded-2xl p-5 space-y-3.5 text-sm">
+                  <div className="bg-[#111C2E] border border-gray-800 rounded-2xl p-5 space-y-3.5 text-sm">
                     <div className="flex justify-between items-center text-gray-300">
                       <span>Số tiền nạp</span>
                       <span className="font-semibold text-white tabular-nums">
@@ -749,7 +749,7 @@ function WalletContent() {
                 </div>
 
                 {/* Right Column: Clean Banking QR & 5 Separate Copy Rows */}
-                <div className="lg:col-span-6 bg-[#0B0F17] border border-gray-800 rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
+                <div className="lg:col-span-6 bg-[#111C2E] border border-gray-800 rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="text-base font-bold text-white">Quét mã để nạp tiền</h2>
@@ -788,7 +788,7 @@ function WalletContent() {
                           }}
                         />
                       ) : (
-                        <div className="w-56 h-56 sm:w-60 sm:h-60 flex flex-col items-center justify-center bg-[#07090E] rounded-xl text-center p-5 gap-3.5">
+                        <div className="w-56 h-56 sm:w-60 sm:h-60 flex flex-col items-center justify-center bg-[#0B1220] rounded-xl text-center p-5 gap-3.5">
                           <QrCode className="w-10 h-10 text-gt-cyan" />
                           <div className="text-xs text-gray-300">
                             Số tiền nạp:{' '}
@@ -830,7 +830,7 @@ function WalletContent() {
                   </div>
 
                   {/* 5 Individual Bank Transfer Rows with Dedicated Copy Buttons */}
-                  <div className="rounded-2xl border border-gray-800 bg-[#07090E] divide-y divide-gray-800/80">
+                  <div className="rounded-2xl border border-gray-800 bg-[#0B1220] divide-y divide-gray-800/80">
                     {transferRows.map((row) => (
                       <div
                         key={row.key}
@@ -853,7 +853,7 @@ function WalletContent() {
                           className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                             copiedField === row.key
                               ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                              : 'border-gray-700 bg-[#121824] text-gray-200 hover:border-gt-cyan/60 hover:text-gt-cyan'
+                              : 'border-gray-700 bg-[#18263B] text-gray-200 hover:border-gt-cyan/60 hover:text-gt-cyan'
                           }`}
                         >
                           {copiedField === row.key ? (
@@ -890,7 +890,7 @@ function WalletContent() {
                       type="button"
                       disabled={isPolling || !orderCode}
                       onClick={() => void handleCheckStatus()}
-                      className="w-full py-3 px-4 rounded-xl border border-gray-700 hover:border-gt-cyan bg-[#121824] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-45"
+                      className="w-full py-3 px-4 rounded-xl border border-gray-700 hover:border-gt-cyan bg-[#18263B] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-45"
                     >
                       <RefreshCw className={`w-4 h-4 text-gt-cyan ${isPolling ? 'animate-spin' : ''}`} />
                       <span>{isPolling ? 'Đang đối soát PayOS...' : 'Kiểm tra trạng thái thanh toán'}</span>
@@ -902,7 +902,7 @@ function WalletContent() {
                         placeholder="Nhập mã giao dịch (VD: GT891725)..."
                         value={manualRef}
                         onChange={(e) => setManualRef(e.target.value)}
-                        className="flex-1 bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-xl px-3.5 py-2.5 text-white text-xs uppercase outline-none"
+                        className="flex-1 bg-[#18263B] border border-gray-800 focus:border-gt-cyan rounded-xl px-3.5 py-2.5 text-white text-xs uppercase outline-none"
                       />
                       <button
                         type="button"
@@ -937,12 +937,12 @@ function WalletContent() {
                 </button>
               </div>
 
-              <div className="bg-[#0B0F17] border border-gray-800/80 rounded-2xl overflow-hidden shadow-xl">
+              <div className="bg-[#111C2E] border border-gray-800/80 rounded-2xl overflow-hidden shadow-xl">
                 {transactions.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[780px] text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-gray-800/80 bg-[#07090E] text-xs font-semibold text-gray-400">
+                        <tr className="border-b border-gray-800/80 bg-[#0B1220] text-xs font-semibold text-gray-400">
                           <th className="py-3.5 px-5">Ngày giờ</th>
                           <th className="py-3.5 px-5">Mã giao dịch</th>
                           <th className="py-3.5 px-5">Hình thức</th>
@@ -1071,7 +1071,7 @@ export default function WalletPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#07090E] flex items-center justify-center text-gt-cyan">
+        <div className="min-h-screen bg-[#0B1220] flex items-center justify-center text-gt-cyan">
           <RefreshCw className="w-8 h-8 animate-spin" />
         </div>
       }

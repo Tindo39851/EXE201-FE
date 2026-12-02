@@ -222,7 +222,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       <div className="absolute inset-0" onClick={onClose}></div>
 
       {/* Cyberpunk Modal Box */}
-      <div className="relative z-10 w-full max-w-md bg-[#0A0E17] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(0,240,255,0.4)]">
+      <div className="relative z-10 w-full max-w-md bg-[#111C2E] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(34,211,238,0.4)]">
         
         {/* Corner Decors */}
         <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gt-magenta"></div>
@@ -238,7 +238,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-sm bg-gradient-to-br from-gt-cyan/20 to-gt-magenta/20 border border-gt-cyan cyber-cut-sm mb-3 shadow-[0_0_15px_rgba(0,240,255,0.3)]">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-sm bg-gradient-to-br from-gt-cyan/20 to-gt-magenta/20 border border-gt-cyan cyber-cut-sm mb-3 shadow-[0_0_15px_rgba(34,211,238,0.3)]">
             <Shield size={24} className="text-gt-cyan animate-pulse" />
           </div>
           <h2 className="font-orbitron text-2xl font-black text-white uppercase tracking-wider text-glow-cyan">
@@ -263,13 +263,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Tab switch (only in login/register form step) */}
         {step === 'form' && mode !== 'forgot' && (
-          <div className="flex border border-gt-border mb-6 rounded-sm overflow-hidden p-1 bg-[#080B12]">
+          <div className="flex border border-gt-border mb-6 rounded-sm overflow-hidden p-1 bg-[#0B1220]">
             <button
               type="button"
               onClick={() => handleSwitchMode('login')}
               className={`flex-1 py-2 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm cursor-pointer ${
                 mode === 'login'
-                  ? 'bg-gt-cyan text-black font-bold shadow-[0_0_10px_rgba(0,240,255,0.4)]'
+                  ? 'bg-gt-cyan text-black font-bold shadow-[0_0_10px_rgba(34,211,238,0.4)]'
                   : 'text-gt-text-dim hover:text-white'
               }`}
             >
@@ -313,7 +313,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             )}
 
-            <div className="bg-[#080B12] border border-gt-border/80 p-3 rounded-sm space-y-1">
+            <div className="bg-[#0B1220] border border-gt-border/80 p-3 rounded-sm space-y-1">
               <div className="flex items-center gap-2 text-gt-text-dim">
                 <Mail size={14} className="text-gt-cyan" />
                 <span>Mã xác thực đã được gửi tới:</span>
@@ -340,7 +340,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                   placeholder="000000"
-                  className="w-full bg-[#080B12] border-2 border-gt-cyan/60 hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-10 pr-3 py-3 text-center text-xl font-orbitron tracking-[0.5em] text-white rounded-sm transition-colors shadow-[0_0_15px_rgba(0,240,255,0.15)]"
+                  className="w-full bg-[#0B1220] border-2 border-gt-cyan/60 hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-10 pr-3 py-3 text-center text-xl font-orbitron tracking-[0.5em] text-white rounded-sm transition-colors shadow-[0_0_15px_rgba(34,211,238,0.15)]"
                 />
               </div>
               <p className="text-[10px] text-gt-text-dim mt-1.5 text-center">
@@ -363,7 +363,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
-                      className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                      className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                     />
                   </div>
                 </div>
@@ -381,7 +381,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Nhập lại mật khẩu mới"
-                      className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                      className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                     />
                   </div>
                 </div>
@@ -457,7 +457,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="VD: PHANTOM_REAPER"
-                    className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                    className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                   />
                 </div>
               </div>
@@ -475,7 +475,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={mode === 'login' ? 'Nhập tên đăng nhập hoặc email' : 'tenban@email.com'}
-                  className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                  className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                 />
               </div>
             </div>
@@ -504,7 +504,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                    className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                   />
                 </div>
               </div>
@@ -523,7 +523,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Nhập lại mật khẩu"
-                    className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
+                    className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                   />
                 </div>
               </div>
@@ -532,10 +532,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className={`w-full py-3.5 mt-2 font-orbitron text-xs font-black uppercase tracking-widest transition-all duration-300 cyber-cut shimmer-effect flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-60 ${
+              className={`w-full py-3.5 mt-2 font-heading text-xs font-bold uppercase tracking-widest transition-all duration-300 rounded-lg shimmer-effect flex items-center justify-center gap-2 cursor-pointer active:scale-95 disabled:opacity-60 ${
                 mode === 'login'
-                  ? 'bg-gt-cyan text-black hover:bg-white glow-cyan'
-                  : 'bg-gradient-to-r from-gt-magenta to-pink-600 text-white glow-magenta'
+                  ? 'bg-gt-primary text-white hover:bg-blue-500 glow-primary'
+                  : 'bg-gradient-to-r from-gt-primary to-cyan-500 text-white glow-primary'
               }`}
             >
               <Sparkles size={14} />

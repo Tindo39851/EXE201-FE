@@ -148,7 +148,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
         onSuccess={() => fetchRecommendations()}
       />
 
-      <div className="w-full relative bg-gradient-to-b from-[#0B0F19] to-[#07090E] border border-gt-border/80 rounded-sm p-5 sm:p-6 mb-8 overflow-hidden cyber-cut">
+      <div className="w-full relative bg-gradient-to-b from-[#0B0F19] to-[#0B1220] border border-gt-border/80 rounded-sm p-5 sm:p-6 mb-8 overflow-hidden cyber-cut">
         {/* Top Gold/Cyan Accent Line */}
         <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${
           isUnlocked
@@ -215,7 +215,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
               rows={2}
               maxLength={300}
               disabled={!isUnlocked || loading}
-              className="min-h-[64px] flex-1 resize-none rounded-sm border border-gt-border bg-[#080D15] px-3 py-2.5 text-sm text-white outline-none transition focus:border-yellow-400 placeholder:text-gt-text-dim disabled:cursor-not-allowed"
+              className="min-h-[64px] flex-1 resize-none rounded-sm border border-gt-border bg-[#0B1220] px-3 py-2.5 text-sm text-white outline-none transition focus:border-yellow-400 placeholder:text-gt-text-dim disabled:cursor-not-allowed"
             />
             <div className="flex gap-2 md:flex-col">
               <button
@@ -293,7 +293,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
               {data.recommendations.map((rec) => (
                 <div
                   key={rec.id}
-                  className="relative bg-[#0E1422] border-2 border-yellow-400/60 hover:border-yellow-400 rounded-sm p-4 flex flex-col justify-between gap-3 transition-all duration-300 hover:-translate-y-1 shadow-[0_0_15px_rgba(250,204,21,0.15)] hover:shadow-[0_0_25px_rgba(250,204,21,0.35)] group"
+                  className="relative bg-[#111C2E] border-2 border-yellow-400/60 hover:border-yellow-400 rounded-sm p-4 flex flex-col justify-between gap-3 transition-all duration-300 hover:-translate-y-1 shadow-[0_0_15px_rgba(250,204,21,0.15)] hover:shadow-[0_0_25px_rgba(250,204,21,0.35)] group"
                 >
                   <div className="flex flex-col gap-2">
                     {/* Verified Room Source Badges */}
@@ -379,7 +379,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
           </div>
         ) : isUnlocked ? (
           /* PREMIUM UNLOCKED BUT NO ROOMS YET */
-          <div className="mt-6 p-8 border border-dashed border-yellow-400/40 rounded-sm bg-[#0E1422] text-center flex flex-col items-center justify-center gap-3">
+          <div className="mt-6 p-8 border border-dashed border-yellow-400/40 rounded-sm bg-[#111C2E] text-center flex flex-col items-center justify-center gap-3">
             <Bot size={36} className="text-yellow-400 animate-pulse" />
             <h4 className="font-orbitron text-sm font-bold text-white uppercase">
               {data?.emptyMessage || `CHƯA CÓ PHÒNG VOICE NÀO CHO GAME ${activeGame}`}
@@ -400,7 +400,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
             {/* Blurred Mock Cards in background */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 filter blur-[3px] opacity-35 select-none pointer-events-none">
               {[1, 2, 3].map((idx) => (
-                <div key={idx} className="bg-[#0E1422] border border-gt-border p-4 rounded-sm flex flex-col gap-3">
+                <div key={idx} className="bg-[#111C2E] border border-gt-border p-4 rounded-sm flex flex-col gap-3">
                   <div className="h-4 bg-yellow-400/20 rounded w-1/2"></div>
                   <div className="h-6 bg-white/20 rounded w-3/4"></div>
                   <div className="h-12 bg-gt-bg-card rounded"></div>

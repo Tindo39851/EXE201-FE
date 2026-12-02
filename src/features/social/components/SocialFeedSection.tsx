@@ -210,7 +210,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
   };
 
   const composerForm = (
-    <form onSubmit={e => void handleBroadcastSubmit(e)} className="bg-[#0D121B] border border-gt-border rounded-xl p-4 sm:p-5">
+    <form onSubmit={e => void handleBroadcastSubmit(e)} className="bg-[#111C2E] border border-gt-border rounded-xl p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2 mb-3">
         <h3 className="text-xs font-bold text-amber-300 flex items-center gap-2 uppercase tracking-wider">
           <Radio size={14} className="text-amber-300" />
@@ -232,7 +232,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
             className={`text-[11px] px-2.5 py-1 border rounded-lg transition-all cursor-pointer ${
               broadcastTag === tag
                 ? 'bg-gt-cyan text-black border-gt-cyan font-bold'
-                : 'bg-[#070A10] border-gt-border text-gt-text-dim hover:text-white'
+                : 'bg-[#0B1220] border-gt-border text-gt-text-dim hover:text-white'
             }`}
           >
             {TAB_LABELS[tag] || tag}
@@ -250,13 +250,13 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
             ? `Mặc định: ${GAME_DISPLAY_NAMES[selectedGameFilter]}`
             : 'Tựa game (tùy chọn, vd: Valorant, Liên Quân...)'
         }
-        className="w-full bg-[#070A10] border border-gt-border px-3 py-2 text-xs text-white placeholder-gt-text-dim focus:border-gt-cyan focus:outline-none mb-2.5 rounded-lg transition-colors"
+        className="w-full bg-[#0B1220] border border-gt-border px-3 py-2 text-xs text-white placeholder-gt-text-dim focus:border-gt-cyan focus:outline-none mb-2.5 rounded-lg transition-colors"
       />
 
       <textarea
         value={broadcastText}
         onChange={(e) => setBroadcastText(e.target.value)}
-        className="w-full h-20 bg-[#070A10] border border-gt-border p-3 text-sm text-white placeholder-gt-text-dim focus:border-gt-cyan focus:outline-none resize-none mb-3 rounded-lg transition-colors"
+        className="w-full h-20 bg-[#0B1220] border border-gt-border p-3 text-sm text-white placeholder-gt-text-dim focus:border-gt-cyan focus:outline-none resize-none mb-3 rounded-lg transition-colors"
         placeholder={user ? 'Bạn đang tìm đồng đội, leo rank hay muốn chia sẻ gì hôm nay?' : 'Đăng nhập để đăng bài lên bảng tin...'}
       />
 
@@ -296,7 +296,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
               className={`text-xs px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
                 activeTab === tab
                   ? 'bg-gt-cyan text-black border-gt-cyan font-bold'
-                  : 'bg-[#0D121B] border-gt-border text-gt-text-dim hover:border-gt-cyan/50 hover:text-white'
+                  : 'bg-[#111C2E] border-gt-border text-gt-text-dim hover:border-gt-cyan/50 hover:text-white'
               }`}
             >
               {TAB_LABELS[tab] || tab}
@@ -320,13 +320,13 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
           )}
 
           {isLoading && !feedError && (
-            <div role="status" className="border border-gt-border bg-[#0D121B] rounded-xl p-6 text-center text-sm text-gt-text-dim">
+            <div role="status" className="border border-gt-border bg-[#111C2E] rounded-xl p-6 text-center text-sm text-gt-text-dim">
               Đang tải bảng tin cộng đồng...
             </div>
           )}
 
           {!isLoading && !feedError && visiblePosts.length === 0 && (
-            <div className="border border-gt-border bg-[#0D121B] rounded-xl p-8 text-center text-sm text-gt-text-dim">
+            <div className="border border-gt-border bg-[#111C2E] rounded-xl p-8 text-center text-sm text-gt-text-dim">
               {selectedGameFilter !== 'all'
                 ? `Chưa có bài viết nào cho ${GAME_DISPLAY_NAMES[selectedGameFilter] || selectedGameFilter}. Hãy là người đầu tiên đăng tin!`
                 : 'Chưa có bài viết nào. Hãy là người đầu tiên chia sẻ với cộng đồng.'}
@@ -336,7 +336,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
           {visiblePosts.map((post) => (
             <div
               key={post.id}
-              className="relative bg-[#0D121B] border border-gt-border/90 hover:border-gt-cyan/40 rounded-xl overflow-hidden p-5 transition-all duration-300 group"
+              className="relative bg-[#111C2E] border border-gt-border/90 hover:border-gt-cyan/40 rounded-xl overflow-hidden p-5 transition-all duration-300 group"
             >
               <div className={`absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r ${post.bottomGradient} opacity-75`} />
 
@@ -433,7 +433,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
 
               {shareFallback?.postId === post.id && (
                 <div role="status" className="mt-3 pl-13">
-                  <div className="bg-[#070A10] border border-gt-yellow/50 rounded-lg p-2.5 flex flex-col gap-1.5">
+                  <div className="bg-[#0B1220] border border-gt-yellow/50 rounded-lg p-2.5 flex flex-col gap-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs text-gt-yellow">
                         Trình duyệt chặn tự động sao chép. Bạn hãy copy link bên dưới:
@@ -451,7 +451,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
                       readOnly
                       value={shareFallback.url}
                       onFocus={(e) => e.currentTarget.select()}
-                      className="w-full bg-[#0D121B] border border-gt-border px-2.5 py-1.5 text-xs text-gt-cyan rounded focus:outline-none"
+                      className="w-full bg-[#111C2E] border border-gt-border px-2.5 py-1.5 text-xs text-gt-cyan rounded focus:outline-none"
                     />
                   </div>
                 </div>
@@ -500,7 +500,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
                         onChange={e => setCommentDrafts(prev => ({ ...prev, [String(post.id)]: e.target.value }))}
                         maxLength={1000}
                         placeholder="Viết bình luận..."
-                        className="min-w-0 flex-1 bg-[#070A10] border border-gt-border rounded-lg px-3 py-2 text-xs text-white focus:border-gt-cyan focus:outline-none"
+                        className="min-w-0 flex-1 bg-[#0B1220] border border-gt-border rounded-lg px-3 py-2 text-xs text-white focus:border-gt-cyan focus:outline-none"
                       />
                       <button type="submit" disabled={postingComment === post.id} aria-label="Gửi bình luận" className="text-gt-cyan disabled:opacity-50 cursor-pointer">
                         <Send size={16} />
@@ -521,10 +521,10 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
             {composerForm}
 
             {/* COMMUNITY PLAYERS */}
-            <div className="bg-[#0D121B] border border-gt-border rounded-xl p-4 sm:p-5">
+            <div className="bg-[#111C2E] border border-gt-border rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-gt-border/70">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-gt-green animate-pulse shadow-[0_0_8px_#00FF66]" />
+                  <span className="w-2 h-2 rounded-full bg-gt-green animate-pulse shadow-[0_0_8px_#22C55E]" />
                   <span className="text-xs text-gt-text-dim uppercase tracking-wider font-semibold">
                     Thành viên hoạt động
                   </span>
@@ -534,7 +534,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
 
               <div className="flex flex-col divide-y divide-gt-border/30">
                 {onlinePlayers.map((player, idx) => (
-                  <div key={idx} className="flex items-center justify-between py-2 group hover:bg-[#121824] px-1 rounded transition-colors">
+                  <div key={idx} className="flex items-center justify-between py-2 group hover:bg-[#18263B] px-1 rounded transition-colors">
                     <div className="flex items-center gap-2.5">
                       <div className={`w-5 h-5 rounded border ${player.color} bg-gt-bg flex items-center justify-center font-bold text-[10px]`}>
                         {player.initial}
@@ -552,7 +552,7 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
             </div>
 
             {/* TRENDING */}
-            <div className="bg-[#0D121B] border border-gt-border rounded-xl p-4 sm:p-5">
+            <div className="bg-[#111C2E] border border-gt-border rounded-xl p-4 sm:p-5">
               <h3 className="text-xs font-bold text-gt-magenta mb-3.5 flex items-center gap-1.5 uppercase tracking-wider">
                 <TrendingUp size={14} /> Xu hướng nổi bật
               </h3>

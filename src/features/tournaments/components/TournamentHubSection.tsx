@@ -43,7 +43,7 @@ export const TournamentHubSection: React.FC = () => {
           tournaments.map((t) => (
             <div
               key={t.id}
-              className="relative bg-gradient-to-r from-[#0D121B] to-[#0A0E17] border border-gt-border hover:border-gt-cyan/40 border-l-4 border-l-gt-cyan p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_25px_rgba(0,0,0,0.6)] group shimmer-effect rounded-sm"
+              className="relative bg-gradient-to-r from-[#111C2E] to-[#111C2E] border border-gt-border hover:border-gt-cyan/40 border-l-4 border-l-gt-cyan p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_25px_rgba(0,0,0,0.6)] group shimmer-effect rounded-sm"
             >
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">

@@ -57,7 +57,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
       className={`relative shrink-0 overflow-hidden border flex items-center justify-center font-orbitron font-extrabold select-none ${
         SIZE_CLASSES[size]
       } ${SHAPE_CLASSES[shape]} ${
-        showImage ? 'border-white/20 bg-[#080D15]' : presetClass
+        showImage ? 'border-white/20 bg-[#0B1220]' : presetClass
       } ${decorationClass} ${className}`}
     >
       {showImage && cleanUrl ? (

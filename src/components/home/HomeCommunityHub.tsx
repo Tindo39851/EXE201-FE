@@ -116,29 +116,29 @@ export const HomeCommunityHub: React.FC = () => {
     <div className="pt-20 pb-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
       {/* Compact Welcome Banner for Guests */}
       {!authLoading && !user && (
-        <div className="mb-6 rounded-2xl border border-gt-cyan/30 bg-gradient-to-r from-[#0D1524] via-[#0B101C] to-[#130D20] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
+        <div className="mb-6 rounded-2xl border border-[#29384D] bg-gradient-to-r from-[#111C2E] via-[#111C2E] to-[#18263B] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-gt-cyan mb-1">
               <Flame size={14} className="text-amber-400" />
               Cộng đồng kết nối game thủ uy tín
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-white">
+            <h1 className="font-heading text-xl sm:text-2xl font-bold text-white">
               Bảng tin cộng đồng, Phòng Voice &amp; Giao lưu theo từng tựa game
             </h1>
-            <p className="text-xs sm:text-sm text-gray-400 mt-1">
+            <p className="text-xs sm:text-sm text-[#A7B4C7] mt-1">
               Đăng tin tìm đồng đội, vào phòng voice theo tựa game yêu thích hoặc trò chuyện cùng trợ lý AI Coach.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link
               href="/voice-lounges"
-              className="px-4 py-2.5 rounded-xl bg-gt-cyan hover:bg-cyan-300 text-black font-bold text-xs transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-gt-primary hover:bg-blue-500 text-white font-semibold text-xs transition-colors shadow-[0_0_16px_rgba(59,130,246,0.3)]"
             >
               Khám phá phòng Voice
             </Link>
             <Link
               href="/squad-finder"
-              className="px-4 py-2.5 rounded-xl border border-gray-700 hover:border-gt-cyan text-white font-semibold text-xs transition-colors"
+              className="px-4 py-2.5 rounded-xl bg-[#18263B] border border-[#29384D] hover:border-gt-cyan text-white font-semibold text-xs transition-colors"
             >
               Tìm đồng đội
             </Link>
@@ -151,13 +151,13 @@ export const HomeCommunityHub: React.FC = () => {
         {/* LEFT COLUMN: Navigation & Game Categories */}
         <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1">
           {/* Quick Functional Menu */}
-          <div className="bg-[#0B0F17] border border-gray-800/90 rounded-2xl p-3 space-y-1">
-            <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+          <div className="bg-[#111C2E] border border-[#29384D] rounded-2xl p-3 space-y-1">
+            <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#A7B4C7]">
               Danh mục chính
             </div>
             <Link
               href="/social-feed"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gt-cyan/10 text-gt-cyan font-semibold text-sm transition-colors"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-gt-primary/15 border border-gt-primary/30 text-[#60A5FA] font-semibold text-sm transition-colors"
             >
               <MessageSquare className="w-4 h-4 shrink-0" />
               <span>Bảng tin cộng đồng</span>
@@ -200,7 +200,7 @@ export const HomeCommunityHub: React.FC = () => {
           </div>
 
           {/* Filter by Game */}
-          <div className="bg-[#0B0F17] border border-gray-800/90 rounded-2xl p-3 space-y-1.5">
+          <div className="bg-[#111C2E] border border-gray-800/90 rounded-2xl p-3 space-y-1.5">
             <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
               Chia theo tựa game
             </div>
@@ -275,7 +275,7 @@ export const HomeCommunityHub: React.FC = () => {
                   }
                   className={`group relative rounded-2xl overflow-hidden border text-left aspect-[4/5] transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-gt-cyan shadow-[0_0_20px_rgba(0,240,255,0.28)] ring-2 ring-gt-cyan/40'
+                      ? 'border-gt-cyan shadow-[0_0_20px_rgba(34,211,238,0.28)] ring-2 ring-gt-cyan/40'
                       : 'border-gray-800 hover:border-gt-cyan/60'
                   }`}
                 >
@@ -307,7 +307,7 @@ export const HomeCommunityHub: React.FC = () => {
           </div>
 
           {/* Center Feed / Room Chat Switcher */}
-          <div className="bg-[#0B0F17] border border-gray-800/90 rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-[#111C2E] border border-gray-800/90 rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -350,11 +350,11 @@ export const HomeCommunityHub: React.FC = () => {
           ) : (
             <div className="space-y-3">
               {loadingRooms ? (
-                <div className="bg-[#0B0F17] border border-gray-800 rounded-2xl p-8 text-center text-sm text-gray-400">
+                <div className="bg-[#111C2E] border border-gray-800 rounded-2xl p-8 text-center text-sm text-gray-400">
                   Đang tải danh sách phòng Voice...
                 </div>
               ) : filteredRooms.length === 0 ? (
-                <div className="bg-[#0B0F17] border border-gray-800 rounded-2xl p-8 text-center text-sm text-gray-400">
+                <div className="bg-[#111C2E] border border-gray-800 rounded-2xl p-8 text-center text-sm text-gray-400">
                   Chưa có phòng Voice nào đang mở cho {selectedGameLabel}.
                 </div>
               ) : (
@@ -363,7 +363,7 @@ export const HomeCommunityHub: React.FC = () => {
                   return (
                     <div
                       key={room.id}
-                      className="bg-[#0D121B] border border-gray-800 hover:border-gt-cyan/50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+                      className="bg-[#111C2E] border border-gray-800 hover:border-gt-cyan/50 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
                     >
                       <div className="space-y-1.5 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -420,7 +420,7 @@ export const HomeCommunityHub: React.FC = () => {
 
         {/* RIGHT COLUMN: Live Rooms & Quick Profile/Wallet */}
         <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1">
-          <div className="bg-[#0B0F17] border border-gray-800/90 rounded-2xl p-4 space-y-3.5">
+          <div className="bg-[#111C2E] border border-gray-800/90 rounded-2xl p-4 space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
@@ -443,7 +443,7 @@ export const HomeCommunityHub: React.FC = () => {
                   <Link
                     key={room.id}
                     href={`/voice-lounges?joinRoom=${encodeURIComponent(room.id)}`}
-                    className="block p-3 rounded-xl bg-[#07090E] border border-gray-800/80 hover:border-gt-cyan/50 transition-colors group"
+                    className="block p-3 rounded-xl bg-[#0B1220] border border-gray-800/80 hover:border-gt-cyan/50 transition-colors group"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-white group-hover:text-gt-cyan truncate">
@@ -470,7 +470,7 @@ export const HomeCommunityHub: React.FC = () => {
             </Link>
           </div>
 
-          <div className="bg-[#0B0F17] border border-gray-800/90 rounded-2xl p-4 space-y-2">
+          <div className="bg-[#111C2E] border border-gray-800/90 rounded-2xl p-4 space-y-2">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-2">
               Tiện ích nhanh
             </div>

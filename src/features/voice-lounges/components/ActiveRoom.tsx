@@ -47,7 +47,7 @@ const participantToMember = (participant: Participant, ownerId?: string): VoiceM
   userId: participant.identity,
   username: participant.name || participant.identity,
   avatarLetter: (participant.name || participant.identity || 'U')[0].toUpperCase(),
-  avatarColor: participant.isLocal ? '#00F0FF' : '#FFD700',
+  avatarColor: participant.isLocal ? '#22D3EE' : '#FFD700',
   muted: !participant.isMicrophoneEnabled,
   isSpeaking: participant.isSpeaking,
   isCurrentUser: participant.isLocal,
@@ -183,14 +183,14 @@ const ConnectedRoomView: React.FC<{
 
   return (
     <div
-      className={`flex flex-col bg-[#07090E] overflow-hidden ${
+      className={`flex flex-col bg-[#0B1220] overflow-hidden ${
         fullViewport
           ? 'flex-1 h-full'
           : 'h-[calc(100vh-140px)] min-h-[600px] border border-gray-800/80 rounded-2xl shadow-2xl'
       }`}
     >
       {/* Room Header */}
-      <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-800/80 bg-[#0B0F17] flex-wrap">
+      <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-800/80 bg-[#111C2E] flex-wrap">
         <div className="flex items-center gap-2.5 flex-wrap">
           <span
             className={`w-2.5 h-2.5 rounded-full shrink-0 ${
@@ -211,7 +211,7 @@ const ConnectedRoomView: React.FC<{
                   if (e.key === 'Escape') setIsRenamingRoom(false);
                 }}
                 placeholder="Tên phòng mới..."
-                className="bg-[#121824] border border-gt-cyan/70 rounded-lg px-2.5 py-1 font-orbitron font-bold text-sm text-white outline-none w-52 sm:w-64"
+                className="bg-[#18263B] border border-gt-cyan/70 rounded-lg px-2.5 py-1 font-orbitron font-bold text-sm text-white outline-none w-52 sm:w-64"
               />
               <button
                 type="submit"
@@ -325,7 +325,7 @@ const ConnectedRoomView: React.FC<{
 
       {/* Main Content Area: Player Slots & Room Chat */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        <div className="flex-1 p-4 sm:p-6 lg:p-8 flex items-center justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/10 via-[#07090E] to-[#07090E]">
+        <div className="flex-1 p-4 sm:p-6 lg:p-8 flex items-center justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/10 via-[#0B1220] to-[#0B1220]">
           {memberCount === 0 ? (
             <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
               <LoaderCircle className="w-4 h-4 animate-spin text-gt-cyan" />
@@ -442,7 +442,7 @@ const VoiceStatus = ({
   detail: string;
   action?: () => void;
 }) => (
-  <div className="min-h-[520px] rounded-2xl border border-gray-800 bg-[#07090E] flex items-center justify-center p-8">
+  <div className="min-h-[520px] rounded-2xl border border-gray-800 bg-[#0B1220] flex items-center justify-center p-8">
     <div className="max-w-md text-center space-y-4">
       <div className="mx-auto w-14 h-14 rounded-full border border-gray-700 flex items-center justify-center text-gt-cyan">
         {icon}

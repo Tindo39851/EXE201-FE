@@ -134,7 +134,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#070A12] text-gt-text flex flex-col font-rajdhani">
+      <div className="min-h-screen bg-[#0B1220] text-gt-text flex flex-col font-rajdhani">
         <Navbar />
         <div className="flex-1 flex items-center justify-center font-mono text-sm text-gt-cyan">
           Đang tải hồ sơ cá nhân...
@@ -145,7 +145,7 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#070A12] text-gt-text flex flex-col font-rajdhani">
+      <div className="min-h-screen bg-[#0B1220] text-gt-text flex flex-col font-rajdhani">
         <Navbar />
         <main className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <div className="w-16 h-16 rounded-sm bg-gt-red/20 border border-gt-red flex items-center justify-center text-gt-red mb-4 cyber-cut">
@@ -180,7 +180,7 @@ export default function ProfilePage() {
       className="min-h-screen text-[#E6ECF7] font-rajdhani selection:bg-gt-cyan selection:text-black"
       style={{
         background:
-          'radial-gradient(800px 300px at 50% 0%, rgba(34, 211, 238, 0.10), transparent), #070A12',
+          'radial-gradient(800px 300px at 50% 0%, rgba(34, 211, 238, 0.10), transparent), #0B1220',
       }}
     >
       <Navbar />
@@ -220,7 +220,7 @@ export default function ProfilePage() {
           <div>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8B97AD] hover:text-cyan-400 transition-colors group"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#A7B4C7] hover:text-cyan-400 transition-colors group"
             >
               <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
               <span>Quay lại trang chủ</span>
@@ -233,7 +233,7 @@ export default function ProfilePage() {
           {/* LEFT COLUMN */}
           <div className="flex flex-col gap-4">
             {/* User Identity & Wallet Panel */}
-            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5 flex flex-col gap-3.5">
+            <div className="bg-[#111C2E] border border-[#18263B] rounded-xl p-4 sm:p-5 flex flex-col gap-3.5">
               <div className="flex items-center gap-4">
                 {/* Interactive Discord-style Avatar */}
                 <div className="relative shrink-0" ref={avatarMenuRef}>
@@ -266,7 +266,7 @@ export default function ProfilePage() {
                   {avatarMenuOpen && (
                     <div
                       role="menu"
-                      className="absolute left-0 top-[92px] z-30 w-52 rounded-xl bg-[#0A0F1C] border border-[#243049] shadow-[0_12px_32px_rgba(0,0,0,0.75)] py-1.5 font-mono text-xs"
+                      className="absolute left-0 top-[92px] z-30 w-52 rounded-xl bg-[#111C2E] border border-[#29384D] shadow-[0_12px_32px_rgba(0,0,0,0.75)] py-1.5 font-mono text-xs"
                     >
                       <button
                         type="button"
@@ -294,7 +294,7 @@ export default function ProfilePage() {
                             setAvatarMenuOpen(false);
                             void updateProfile({ removeAvatar: true });
                           }}
-                          className="w-full px-3.5 py-2 text-left text-rose-300 hover:bg-rose-500/10 flex items-center gap-2 border-t border-[#172036] mt-1 pt-2 cursor-pointer"
+                          className="w-full px-3.5 py-2 text-left text-rose-300 hover:bg-rose-500/10 flex items-center gap-2 border-t border-[#18263B] mt-1 pt-2 cursor-pointer"
                         >
                           <Trash2 size={14} />
                           Xóa ảnh đại diện
@@ -320,23 +320,23 @@ export default function ProfilePage() {
                       ? 'Quản trị viên'
                       : 'Thành viên'}
                   </div>
-                  <div className="font-mono text-[11px] text-[#8B97AD] truncate mt-1">
+                  <div className="font-mono text-[11px] text-[#A7B4C7] truncate mt-1">
                     {user.email}
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                <div className="bg-[#111C2E] border border-[#18263B] rounded-[10px] px-3.5 py-3">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                     Điểm uy tín
                   </span>
                   <b className="block text-[17px] font-bold text-cyan-400 mt-1 tabular-nums">
                     {repScore} / 100
                   </b>
                 </div>
-                <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                <div className="bg-[#111C2E] border border-[#18263B] rounded-[10px] px-3.5 py-3">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                     Ví
                   </span>
                   <b className="block text-[17px] font-bold text-amber-400 mt-1 tabular-nums truncate">
@@ -354,9 +354,9 @@ export default function ProfilePage() {
             </div>
 
             {/* Avatar Frame Color Picker */}
-            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5 space-y-3">
+            <div className="bg-[#111C2E] border border-[#18263B] rounded-xl p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                   Màu khung ảnh đại diện
                 </span>
                 {saveSuccess ? (
@@ -387,7 +387,7 @@ export default function ProfilePage() {
                       style={{
                         ...preset.swatchStyle,
                         ...(isActive
-                          ? { boxShadow: `0 0 0 2px #070a12, 0 0 0 4px ${preset.swatchStyle.borderColor}` }
+                          ? { boxShadow: `0 0 0 2px #0B1220, 0 0 0 4px ${preset.swatchStyle.borderColor}` }
                           : {}),
                       }}
                       className="w-9 h-9 rounded-[7px] border flex items-center justify-center font-orbitron font-bold text-xs transition-transform hover:scale-105 cursor-pointer disabled:opacity-60"
@@ -402,7 +402,7 @@ export default function ProfilePage() {
             {/* Badges & Achievements Placeholder Slot */}
             <div
               style={SLOT_STYLE}
-              className="flex-1 min-h-[120px] border border-dashed border-[#2A3652] rounded-xl flex flex-col items-center justify-center gap-2.5 px-4 py-5 text-[#5D6B86]"
+              className="flex-1 min-h-[120px] border border-dashed border-[#29384D] rounded-xl flex flex-col items-center justify-center gap-2.5 px-4 py-5 text-[#A7B4C7]"
             >
               <Award size={26} strokeWidth={1.6} />
               <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
@@ -415,10 +415,10 @@ export default function ProfilePage() {
           <div className="flex flex-col gap-4 min-w-0">
             {/* Hero Panel: My Squad Profile */}
             <div
-              className="border border-[#1C263B] rounded-xl p-5"
+              className="border border-[#29384D] rounded-xl p-5"
               style={{
                 background:
-                  'linear-gradient(135deg, rgba(34, 211, 238, 0.07), transparent 50%), #0D1322',
+                  'linear-gradient(135deg, rgba(59, 130, 246, 0.10), transparent 50%), #111C2E',
               }}
             >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -426,7 +426,7 @@ export default function ProfilePage() {
                   <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-400">
                     — Hồ sơ tìm đồng đội
                   </div>
-                  <h2 className="font-orbitron text-xl font-black text-white uppercase tracking-wide mt-1.5">
+                  <h2 className="font-heading text-xl font-bold text-white uppercase tracking-wide mt-1.5">
                     HỒ SƠ SQUAD CỦA BẠN
                   </h2>
                 </div>
@@ -437,13 +437,13 @@ export default function ProfilePage() {
                     onClick={() => setSquadModalOpen(true)}
                     aria-label="Chỉnh sửa hồ sơ squad"
                     title="Chỉnh sửa hồ sơ squad"
-                    className="w-11 h-11 rounded-[10px] bg-[#0D1322] border border-[#243049] hover:border-cyan-400 text-cyan-400 flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-11 h-11 rounded-[10px] bg-[#18263B] border border-[#29384D] hover:border-gt-primary text-cyan-400 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <Pencil size={17} />
                   </button>
                   <Link
                     href="/squad-finder"
-                    className="h-11 px-5 rounded-[10px] bg-cyan-400 hover:bg-cyan-300 text-[#04121A] font-orbitron font-bold text-xs tracking-[0.04em] uppercase flex items-center justify-center shadow-[0_0_22px_rgba(34,211,238,0.28)] transition-all"
+                    className="h-11 px-5 rounded-[10px] bg-gt-primary hover:bg-blue-500 text-white font-heading font-semibold text-xs tracking-[0.04em] uppercase flex items-center justify-center shadow-[0_0_22px_rgba(59,130,246,0.3)] transition-all"
                   >
                     Tìm đội ngay
                   </Link>
@@ -452,7 +452,7 @@ export default function ProfilePage() {
 
               <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4">
                 {/* Rank Block */}
-                <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3 py-5 flex flex-col items-center justify-center text-center gap-2">
+                <div className="bg-[#111C2E] border border-[#18263B] rounded-[10px] px-3 py-5 flex flex-col items-center justify-center text-center gap-2">
                   <svg
                     width="76"
                     height="76"
@@ -482,7 +482,7 @@ export default function ProfilePage() {
                       />
                     )}
                   </svg>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                     Bậc xếp hạng
                   </div>
                   <div className="text-lg font-bold text-amber-400">
@@ -499,8 +499,8 @@ export default function ProfilePage() {
 
                 {/* 2x2 Info Cells + Bio */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  <div className="bg-[#111C2E] border border-[#18263B] rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                       Tựa game chính
                     </span>
                     <b className="block text-[17px] text-white mt-1">
@@ -520,8 +520,8 @@ export default function ProfilePage() {
                     )}
                   </div>
 
-                  <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  <div className="bg-[#111C2E] border border-[#18263B] rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                       Khu vực
                     </span>
                     <b className="block text-[17px] text-white mt-1">
@@ -529,8 +529,8 @@ export default function ProfilePage() {
                     </b>
                   </div>
 
-                  <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  <div className="bg-[#111C2E] border border-[#18263B] rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                       Mic &amp; trạng thái
                     </span>
                     <b className="block text-[15px] text-[#86EFAC] mt-1">
@@ -539,8 +539,8 @@ export default function ProfilePage() {
                     </b>
                   </div>
 
-                  <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  <div className="bg-[#111C2E] border border-[#18263B] rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                       Vai trò
                     </span>
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
@@ -555,8 +555,8 @@ export default function ProfilePage() {
                     </div>
                   </div>
 
-                  <div className="sm:col-span-2 bg-[#0A0F1C] border border-[#1C263B] border-l-[3px] border-l-cyan-400 rounded-[10px] px-3.5 py-3">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  <div className="sm:col-span-2 bg-[#111C2E] border border-[#18263B] border-l-[3px] border-l-cyan-400 rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                       Lời nhắn
                     </span>
                     <p className="text-[15px] font-medium text-white mt-1 leading-snug">
@@ -570,7 +570,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Registered Tournaments */}
-            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-5">
+            <div className="bg-[#111C2E] border border-[#18263B] rounded-xl p-5">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber-400">
@@ -589,17 +589,17 @@ export default function ProfilePage() {
               </div>
 
               {loadingTournaments ? (
-                <div className="mt-4 py-6 text-center font-mono text-xs text-[#8B97AD]">
+                <div className="mt-4 py-6 text-center font-mono text-xs text-[#A7B4C7]">
                   Đang tải danh sách giải đấu...
                 </div>
               ) : tournaments.length === 0 ? (
                 <div
                   style={SLOT_STYLE}
-                  className="mt-3.5 min-h-[84px] border border-dashed border-[#2A3652] rounded-xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[#5D6B86]"
+                  className="mt-3.5 min-h-[84px] border border-dashed border-[#29384D] rounded-xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[#A7B4C7]"
                 >
                   <div className="flex items-center gap-3">
                     <Trophy size={26} strokeWidth={1.5} className="shrink-0" />
-                    <span className="text-[13px] text-[#8B97AD]">
+                    <span className="text-[13px] text-[#A7B4C7]">
                       Bạn chưa đăng ký tham gia giải đấu nào.
                     </span>
                   </div>
@@ -615,7 +615,7 @@ export default function ProfilePage() {
                   {tournaments.map((reg, idx) => (
                     <div
                       key={reg.id || idx}
-                      className="bg-[#0A0F1C] border border-[#1C263B] hover:border-amber-400/50 p-3.5 rounded-[10px] space-y-2 font-mono text-xs transition-colors"
+                      className="bg-[#111C2E] border border-[#18263B] hover:border-amber-400/50 p-3.5 rounded-[10px] space-y-2 font-mono text-xs transition-colors"
                     >
                       <div className="flex justify-between items-start gap-2">
                         <span className="font-orbitron font-bold text-white text-sm uppercase truncate">
@@ -625,10 +625,10 @@ export default function ProfilePage() {
                           {reg.status || 'ĐÃ XÁC NHẬN'}
                         </span>
                       </div>
-                      <div className="text-[#8B97AD] text-[11px]">
+                      <div className="text-[#A7B4C7] text-[11px]">
                         Đội trưởng Discord: <span className="text-cyan-300">{reg.captainDiscord}</span>
                       </div>
-                      <div className="text-[#8B97AD] text-[10px] flex items-center gap-1 pt-1 border-t border-[#172036]">
+                      <div className="text-[#A7B4C7] text-[10px] flex items-center gap-1 pt-1 border-t border-[#18263B]">
                         <Clock size={11} />
                         <span>Giải đấu: {reg.tournamentId || 'ESPORTS OPEN'}</span>
                       </div>
@@ -642,7 +642,7 @@ export default function ProfilePage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
               <div
                 style={SLOT_STYLE}
-                className="min-h-[110px] border border-dashed border-[#2A3652] rounded-xl flex items-center justify-center px-4 text-[#5D6B86]"
+                className="min-h-[110px] border border-dashed border-[#29384D] rounded-xl flex items-center justify-center px-4 text-[#A7B4C7]"
               >
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
                   Lịch sử trận đấu · Sắp ra mắt
@@ -650,7 +650,7 @@ export default function ProfilePage() {
               </div>
               <div
                 style={SLOT_STYLE}
-                className="min-h-[110px] border border-dashed border-[#2A3652] rounded-xl flex items-center justify-center px-4 text-[#5D6B86]"
+                className="min-h-[110px] border border-dashed border-[#29384D] rounded-xl flex items-center justify-center px-4 text-[#A7B4C7]"
               >
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
                   Agent pool &amp; thống kê · Sắp ra mắt
@@ -662,7 +662,7 @@ export default function ProfilePage() {
           {/* RIGHT COLUMN */}
           <div className="flex flex-col gap-4">
             {/* Reputation Standing Card */}
-            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5">
+            <div className="bg-[#111C2E] border border-[#18263B] rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
                   — Tài khoản tin cậy
@@ -677,10 +677,10 @@ export default function ProfilePage() {
                 <div
                   className="w-[84px] h-[84px] rounded-full flex items-center justify-center shrink-0"
                   style={{
-                    background: `conic-gradient(#22d3ee 0 ${repScore}%, #1c263b ${repScore}% 100%)`,
+                    background: `conic-gradient(#22d3ee 0 ${repScore}%, #18263B ${repScore}% 100%)`,
                   }}
                 >
-                  <div className="w-[66px] h-[66px] rounded-full bg-[#0D1322] flex items-center justify-center font-orbitron text-2xl font-bold text-cyan-400 tabular-nums">
+                  <div className="w-[66px] h-[66px] rounded-full bg-[#111C2E] flex items-center justify-center font-orbitron text-2xl font-bold text-cyan-400 tabular-nums">
                     {repScore}
                   </div>
                 </div>
@@ -691,26 +691,26 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="flex justify-between items-center py-2.5 border-t border-[#172036] text-[13px] text-[#8B97AD]">
+              <div className="flex justify-between items-center py-2.5 border-t border-[#18263B] text-[13px] text-[#A7B4C7]">
                 <span>Tình trạng tài khoản</span>
                 <b className={repScore >= 70 ? 'text-emerald-400' : 'text-amber-400'}>
                   {repScore >= 70 ? 'Tốt' : 'Cần cải thiện'}
                 </b>
               </div>
-              <div className="flex justify-between items-center py-2.5 border-t border-[#172036] text-[13px] text-[#8B97AD]">
+              <div className="flex justify-between items-center py-2.5 border-t border-[#18263B] text-[13px] text-[#A7B4C7]">
                 <span>Số lần vi phạm</span>
                 <b className="text-[#E6ECF7]">0 lần</b>
               </div>
-              <div className="flex justify-between items-center pt-2.5 border-t border-[#172036] text-[13px] text-[#8B97AD]">
+              <div className="flex justify-between items-center pt-2.5 border-t border-[#18263B] text-[13px] text-[#A7B4C7]">
                 <span>Giao tiếp mic</span>
                 <b className="text-pink-400">Văn minh</b>
               </div>
             </div>
 
             {/* 30-day Reputation Trend (Sample) */}
-            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5">
+            <div className="bg-[#111C2E] border border-[#18263B] rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                   Uy tín 30 ngày
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
@@ -738,9 +738,9 @@ export default function ProfilePage() {
             </div>
 
             {/* 4-week Activity Heatmap (Sample) */}
-            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5">
+            <div className="bg-[#111C2E] border border-[#18263B] rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between mb-2.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                   Hoạt động 4 tuần
                 </span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
@@ -756,7 +756,7 @@ export default function ProfilePage() {
                         ? 'bg-[#22D3EE]'
                         : level === 1
                         ? 'bg-[#164E63]'
-                        : 'bg-[#172036]'
+                        : 'bg-[#18263B]'
                     }`}
                   />
                 ))}
@@ -766,7 +766,7 @@ export default function ProfilePage() {
             {/* Friends & Clan Coming-Soon Slot */}
             <div
               style={SLOT_STYLE}
-              className="flex-1 min-h-[90px] border border-dashed border-[#2A3652] rounded-xl flex items-center justify-center px-4 text-[#5D6B86]"
+              className="flex-1 min-h-[90px] border border-dashed border-[#29384D] rounded-xl flex items-center justify-center px-4 text-[#A7B4C7]"
             >
               <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
                 Bạn bè &amp; Clan · Sắp ra mắt

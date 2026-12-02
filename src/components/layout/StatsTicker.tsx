@@ -10,7 +10,7 @@ const stats = [
 
 export default function StatsTicker() {
   return (
-    <div className="w-full bg-[#080D15] border-y border-gt-border/80 overflow-hidden py-3 relative shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+    <div className="w-full bg-[#0B1220] border-y border-gt-border/80 overflow-hidden py-3 relative shadow-[0_0_20px_rgba(0,0,0,0.5)]">
       <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-gt-bg to-transparent z-10 pointer-events-none"></div>
       <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-gt-bg to-transparent z-10 pointer-events-none"></div>
 

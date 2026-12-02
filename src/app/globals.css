@@ -1,47 +1,107 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-gt-bg: #07090E;
-  --color-gt-bg-card: #0D121B;
-  --color-gt-bg-card-hover: #131B27;
-  --color-gt-cyan: #00F0FF;
-  --color-gt-magenta: #FF007F;
-  --color-gt-yellow: #FFD700;
-  --color-gt-green: #00FF66;
-  --color-gt-red: #FF2A4D;
-  --color-gt-orange: #FF7700;
-  --color-gt-blue: #3A88FF;
-  --color-gt-purple: #9D00FF;
-  --color-gt-border: #162232;
-  --color-gt-border-bright: #20334D;
-  --color-gt-text: #EDF2F7;
-  --color-gt-text-dim: #798B9F;
-  --font-orbitron: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
-  --font-rajdhani: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --color-gt-bg: #0B1220;
+  --color-gt-surface: #111C2E;
+  --color-gt-card: #18263B;
+  --color-gt-bg-card: #111C2E;
+  --color-gt-bg-card-hover: #18263B;
+  --color-gt-primary: #3B82F6;
+  --color-gt-cyan: #22D3EE;
+  --color-gt-magenta: #EC4899;
+  --color-gt-yellow: #FACC15;
+  --color-gt-green: #22C55E;
+  --color-gt-red: #F43F5E;
+  --color-gt-orange: #FB923C;
+  --color-gt-blue: #3B82F6;
+  --color-gt-purple: #8B5CF6;
+  --color-gt-border: #29384D;
+  --color-gt-border-bright: #384C68;
+  --color-gt-text: #F1F5F9;
+  --color-gt-text-dim: #A7B4C7;
+  --font-heading: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-orbitron: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-rajdhani: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Base Smoothing */
+/* Base Smoothing & Global Typography */
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
 }
 
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-gt-bg);
+  color: var(--color-gt-text);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+h1, h2, h3, .font-heading {
+  font-family: var(--font-heading);
+}
+
+/* Template Typography Scale Helpers */
+.type-hero {
+  font-family: var(--font-heading);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.type-page {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.type-section {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.type-card {
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.type-body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.type-caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.type-btn {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #07090E;
+  background: #0B1220;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1B2B3F;
-  border-radius: 2px;
+  background: #29384D;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #00F0FF;
-  box-shadow: 0 0 10px #00F0FF;
+  background: #3B82F6;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
 }
 
 /* Cyber Chamfered Cuts */
@@ -58,48 +118,51 @@ html {
   clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px);
 }
 
-/* Layered Neon Glows */
+/* Modern Midnight Glows */
+.glow-primary {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.35), 0 0 40px rgba(59, 130, 246, 0.15);
+}
 .glow-cyan {
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35), 0 0 45px rgba(0, 240, 255, 0.15), inset 0 0 15px rgba(0, 240, 255, 0.08);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.3), 0 0 38px rgba(34, 211, 238, 0.12), inset 0 0 12px rgba(34, 211, 238, 0.06);
 }
 .glow-magenta {
-  box-shadow: 0 0 20px rgba(255, 0, 127, 0.4), 0 0 45px rgba(255, 0, 127, 0.2), inset 0 0 15px rgba(255, 0, 127, 0.08);
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.35), 0 0 38px rgba(236, 72, 153, 0.15), inset 0 0 12px rgba(236, 72, 153, 0.06);
 }
 .glow-yellow {
-  box-shadow: 0 0 20px rgba(255, 215, 0, 0.35), 0 0 40px rgba(255, 215, 0, 0.15);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.3), 0 0 36px rgba(250, 204, 21, 0.12);
 }
 .glow-green {
-  box-shadow: 0 0 20px rgba(0, 255, 102, 0.35), 0 0 40px rgba(0, 255, 102, 0.15);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.3), 0 0 36px rgba(34, 197, 94, 0.12);
 }
 .glow-red {
-  box-shadow: 0 0 20px rgba(255, 42, 77, 0.35), 0 0 40px rgba(255, 42, 77, 0.15);
+  box-shadow: 0 0 18px rgba(244, 63, 94, 0.32), 0 0 36px rgba(244, 63, 94, 0.14);
 }
 
 /* Text Glows */
 .text-glow-cyan {
-  text-shadow: 0 0 12px rgba(0, 240, 255, 0.7), 0 0 35px rgba(0, 240, 255, 0.3);
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.45), 0 0 28px rgba(59, 130, 246, 0.25);
 }
 .text-glow-magenta {
-  text-shadow: 0 0 12px rgba(255, 0, 127, 0.7), 0 0 35px rgba(255, 0, 127, 0.3);
+  text-shadow: 0 0 12px rgba(236, 72, 153, 0.45), 0 0 28px rgba(236, 72, 153, 0.22);
 }
 .text-glow-yellow {
-  text-shadow: 0 0 12px rgba(255, 215, 0, 0.7), 0 0 35px rgba(255, 215, 0, 0.3);
+  text-shadow: 0 0 12px rgba(250, 204, 21, 0.45), 0 0 28px rgba(250, 204, 21, 0.22);
 }
 .text-glow-green {
-  text-shadow: 0 0 12px rgba(0, 255, 102, 0.7), 0 0 35px rgba(0, 255, 102, 0.3);
+  text-shadow: 0 0 12px rgba(34, 197, 94, 0.45), 0 0 28px rgba(34, 197, 94, 0.22);
 }
 
-/* Cyber Grid */
+/* Subtle Midnight Grid */
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 .bg-grid-dense {
   background-image:
-    linear-gradient(to right, rgba(0, 240, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 240, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -133,10 +196,10 @@ html {
   animation: float 4s ease-in-out infinite;
 }
 
-/* Breathing Neon Pulse */
+/* Breathing Accent Pulse */
 @keyframes neon-pulse {
-  0%, 100% { opacity: 0.85; filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.4)); }
-  50% { opacity: 1; filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.9)); }
+  0%, 100% { opacity: 0.88; filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.35)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 18px rgba(59, 130, 246, 0.75)); }
 }
 .animate-neon-pulse {
   animation: neon-pulse 3s ease-in-out infinite;
@@ -245,8 +308,11 @@ html[data-reduced-motion="true"] *::after {
 html[data-theme="light"] {
   color-scheme: light;
   --color-gt-bg: #F3F6FB;
+  --color-gt-surface: #FFFFFF;
+  --color-gt-card: #F8FAFC;
   --color-gt-bg-card: #FFFFFF;
   --color-gt-bg-card-hover: #EAF1FA;
+  --color-gt-primary: #2563EB;
   --color-gt-cyan: #0284C7;
   --color-gt-magenta: #DB2777;
   --color-gt-yellow: #D97706;
@@ -268,10 +334,13 @@ html[data-theme="light"] body {
 
 html[data-theme="light"] nav,
 html[data-theme="light"] footer {
-  background-color: rgba(255, 255, 255, 0.92);
+  background-color: rgba(255, 255, 255, 0.94);
   border-color: #D2DCEB;
 }
 
+html[data-theme="light"] [class*="bg-[#0B1220"],
+html[data-theme="light"] [class*="bg-[#111C2E"],
+html[data-theme="light"] [class*="bg-[#18263B"],
 html[data-theme="light"] [class*="bg-[#0"] {
   background-color: #FFFFFF !important;
   border-color: #D2DCEB;
@@ -281,6 +350,10 @@ html[data-theme="light"] .text-white {
   color: #0F172A !important;
 }
 
+html[data-theme="light"] [class*="bg-gt-primary"] .text-white,
+html[data-theme="light"] [class*="bg-gt-primary"].text-white,
+html[data-theme="light"] [class*="bg-blue-"] .text-white,
+html[data-theme="light"] [class*="bg-blue-"].text-white,
 html[data-theme="light"] [class*="bg-gt-cyan"] .text-white,
 html[data-theme="light"] [class*="bg-cyan-"] .text-white,
 html[data-theme="light"] [class*="bg-rose-"] .text-white,

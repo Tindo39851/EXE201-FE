@@ -27,7 +27,7 @@ export const ClanLeaderboard: React.FC<ClanLeaderboardProps> = ({
         </div>
       </div>
 
-      <div className="bg-[#0D121B] border border-gt-border rounded-sm overflow-hidden">
+      <div className="bg-[#111C2E] border border-gt-border rounded-sm overflow-hidden">
         <div className="grid grid-cols-12 gap-4 p-4 border-b border-gt-border/80 font-mono text-xs text-gt-text-dim uppercase">
           <div className="col-span-1">#</div>
           <div className="col-span-5">CLAN</div>
@@ -44,7 +44,7 @@ export const ClanLeaderboard: React.FC<ClanLeaderboardProps> = ({
               <div
                 key={clan.id}
                 className={`grid grid-cols-12 gap-4 p-3.5 transition-colors items-center group cursor-pointer ${
-                  isSelected ? 'bg-[#141E2E]' : 'hover:bg-[#121A28]'
+                  isSelected ? 'bg-[#141E2E]' : 'hover:bg-[#18263B]'
                 }`}
                 onClick={() => onSelectClan(clan.id)}
               >

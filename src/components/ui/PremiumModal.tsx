@@ -75,7 +75,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="absolute inset-0" onClick={onClose}></div>
 
-      <div className="relative z-10 w-full max-w-lg bg-[#0A0D15] border-2 border-yellow-400 p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(250,204,21,0.35)] flex flex-col gap-6">
+      <div className="relative z-10 w-full max-w-lg bg-[#111C2E] border-2 border-yellow-400 p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(250,204,21,0.35)] flex flex-col gap-6">
         {/* Top Gold Gradient Accent */}
         <div className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-yellow-500 via-amber-300 to-yellow-500 shadow-[0_0_12px_#FACC15]"></div>
 
@@ -117,7 +117,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
         ) : (
           <>
             {/* Benefits Checklist */}
-            <div className="flex flex-col gap-3 bg-[#0E1420] border border-gt-border/80 p-4 rounded-sm">
+            <div className="flex flex-col gap-3 bg-[#111C2E] border border-gt-border/80 p-4 rounded-sm">
               <div className="flex items-start gap-3">
                 <div className="p-1 rounded bg-yellow-400/20 text-yellow-400 shrink-0 mt-0.5">
                   <Bot size={15} />

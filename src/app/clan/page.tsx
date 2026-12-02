@@ -25,7 +25,6 @@ export default function ClanHubPage() {
       <Navbar />
 
       <div className="pt-24 pb-20 px-6 max-w-7xl mx-auto space-y-8">
-        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
@@ -50,7 +49,7 @@ export default function ClanHubPage() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-6 items-center p-4 bg-[#0D121B] border border-gt-border rounded-sm">
+        <div className="flex flex-wrap gap-6 items-center p-4 bg-[#111C2E] border border-gt-border rounded-sm">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono text-xs uppercase text-gt-text-dim mr-2 font-bold">Hạng Clan:</span>
             <div className="flex flex-wrap gap-1.5">
@@ -59,9 +58,7 @@ export default function ClanHubPage() {
                   key={tier}
                   onClick={() => setActiveTier(tier)}
                   className={`font-mono text-xs uppercase px-3 py-1 transition-all cyber-cut-sm cursor-pointer ${
-                    activeTier === tier 
-                      ? 'bg-gt-cyan text-black font-bold shadow-[0_0_10px_rgba(0,240,255,0.4)]' 
-                      : 'border border-gt-border text-gt-text-dim hover:border-gt-text-dim'
+                    activeTier === tier                      ? 'bg-gt-cyan text-black font-bold shadow-[0_0_10px_rgba(34,211,238,0.4)]'                      : 'border border-gt-border text-gt-text-dim hover:border-gt-text-dim'
                   }`}
                 >
                   {tier === 'ALL' ? 'Tất cả' : tier}
@@ -69,7 +66,6 @@ export default function ClanHubPage() {
               ))}
             </div>
           </div>
-          
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono text-xs uppercase text-gt-text-dim mr-2 font-bold">Khu vực:</span>
             <div className="flex flex-wrap gap-1.5">
@@ -78,9 +74,7 @@ export default function ClanHubPage() {
                   key={region}
                   onClick={() => setActiveRegion(region)}
                   className={`font-mono text-xs uppercase px-3 py-1 transition-all cyber-cut-sm cursor-pointer ${
-                    activeRegion === region 
-                      ? 'bg-gt-cyan text-black font-bold shadow-[0_0_10px_rgba(0,240,255,0.4)]' 
-                      : 'border border-gt-border text-gt-text-dim hover:border-gt-text-dim'
+                    activeRegion === region                      ? 'bg-gt-cyan text-black font-bold shadow-[0_0_10px_rgba(34,211,238,0.4)]'                      : 'border border-gt-border text-gt-text-dim hover:border-gt-text-dim'
                   }`}
                 >
                   {region === 'ALL' ? 'Tất cả' : region}
@@ -92,7 +86,6 @@ export default function ClanHubPage() {
 
         {/* Layout Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
           {/* Left Panel - Clan List */}
           <div className="lg:col-span-4 space-y-3">
             <div className="font-mono text-[11px] text-gt-text-dim uppercase tracking-wider mb-1">
@@ -102,17 +95,14 @@ export default function ClanHubPage() {
             {clans.map((clan) => {
               const isSelected = selectedClan?.id === clan.id;
               return (
-                <div 
-                  key={clan.id}
+                <div                  key={clan.id}
                   onClick={() => selectClanById(clan.id)}
                   className={`cursor-pointer p-4 rounded-sm border transition-all duration-300 flex items-center justify-between cyber-cut-sm ${
-                    isSelected 
-                      ? 'border-l-4 border-l-gt-cyan border-y-gt-cyan/40 border-r-gt-cyan/40 bg-[#121A28] shadow-[0_0_15px_rgba(0,240,255,0.15)]' 
-                      : 'border-gt-border bg-[#0D121B] hover:bg-[#101724] hover:border-gt-border-bright'
+                    isSelected                      ? 'border-l-4 border-l-gt-cyan border-y-gt-cyan/40 border-r-gt-cyan/40 bg-[#18263B] shadow-[0_0_15px_rgba(34,211,238,0.15)]'                      : 'border-gt-border bg-[#111C2E] hover:bg-[#111C2E] hover:border-gt-border-bright'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-sm bg-[#080B12] border border-gt-cyan/50 flex items-center justify-center font-orbitron font-extrabold text-gt-cyan text-xs cyber-cut-sm">
+                    <div className="w-10 h-10 rounded-sm bg-[#0B1220] border border-gt-cyan/50 flex items-center justify-center font-orbitron font-extrabold text-gt-cyan text-xs cyber-cut-sm">
                       {clan.tag}
                     </div>
                     <div>

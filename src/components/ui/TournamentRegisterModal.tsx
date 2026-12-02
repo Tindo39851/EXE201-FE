@@ -49,7 +49,7 @@ export const TournamentRegisterModal: React.FC<TournamentRegisterModalProps> = (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="absolute inset-0" onClick={onClose}></div>
 
-      <div className="relative z-10 w-full max-w-lg bg-[#0B0F17] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(0,240,255,0.4)]">
+      <div className="relative z-10 w-full max-w-lg bg-[#111C2E] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(34,211,238,0.4)]">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-cyan p-1 transition-colors cursor-pointer"
@@ -99,7 +99,7 @@ export const TournamentRegisterModal: React.FC<TournamentRegisterModalProps> = (
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
                 placeholder="e.g. CYBER PROTOCOL ELITE"
-                className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none px-3.5 py-2.5 text-white rounded-sm transition-colors"
+                className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none px-3.5 py-2.5 text-white rounded-sm transition-colors"
               />
             </div>
 
@@ -113,27 +113,27 @@ export const TournamentRegisterModal: React.FC<TournamentRegisterModalProps> = (
                 value={captainDiscord}
                 onChange={(e) => setCaptainDiscord(e.target.value)}
                 placeholder="Captain#1337"
-                className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none px-3.5 py-2.5 text-white rounded-sm transition-colors"
+                className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none px-3.5 py-2.5 text-white rounded-sm transition-colors"
               />
             </div>
 
-            <div className="p-3.5 bg-[#070A10] border border-gt-border rounded-sm space-y-2">
+            <div className="p-3.5 bg-[#0B1220] border border-gt-border rounded-sm space-y-2">
               <span className="text-gt-text-dim text-[11px] block uppercase font-bold">
                 Roster Allocation ({tournament.game})
               </span>
               <div className="grid grid-cols-5 gap-1.5 text-center text-[10px]">
-                <div className="p-1.5 bg-[#121A28] border border-gt-cyan/50 text-gt-cyan rounded-sm">P1 (Captain)</div>
-                <div className="p-1.5 bg-[#121A28] border border-gt-border text-white rounded-sm">P2 (Flex)</div>
-                <div className="p-1.5 bg-[#121A28] border border-gt-border text-white rounded-sm">P3 (Anchor)</div>
-                <div className="p-1.5 bg-[#121A28] border border-gt-border text-white rounded-sm">P4 (Fragger)</div>
-                <div className="p-1.5 bg-[#121A28] border border-gt-border text-white rounded-sm">P5 (Support)</div>
+                <div className="p-1.5 bg-[#18263B] border border-gt-cyan/50 text-gt-cyan rounded-sm">P1 (Captain)</div>
+                <div className="p-1.5 bg-[#18263B] border border-gt-border text-white rounded-sm">P2 (Flex)</div>
+                <div className="p-1.5 bg-[#18263B] border border-gt-border text-white rounded-sm">P3 (Anchor)</div>
+                <div className="p-1.5 bg-[#18263B] border border-gt-border text-white rounded-sm">P4 (Fragger)</div>
+                <div className="p-1.5 bg-[#18263B] border border-gt-border text-white rounded-sm">P5 (Support)</div>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 bg-gt-cyan hover:bg-white text-black font-orbitron text-xs font-black uppercase tracking-widest transition-all duration-300 cyber-cut shimmer-effect flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.4)] active:scale-95"
+              className="w-full py-3.5 bg-gt-cyan hover:bg-white text-black font-orbitron text-xs font-black uppercase tracking-widest transition-all duration-300 cyber-cut shimmer-effect flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(34,211,238,0.4)] active:scale-95"
             >
               <Zap size={15} />
               <span>{submitting ? 'TRANSMITTING...' : 'CONFIRM BRACKET SEEDING'}</span>

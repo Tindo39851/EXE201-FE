@@ -4,7 +4,7 @@ import { HomeCommunityHub } from '@/components/home/HomeCommunityHub';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#07090E] text-gt-text flex flex-col font-sans selection:bg-gt-cyan selection:text-black">
+    <div className="min-h-screen bg-[#0B1220] text-gt-text flex flex-col font-sans selection:bg-gt-cyan selection:text-black">
       <Navbar />
       <main className="flex-1">
         <HomeCommunityHub />

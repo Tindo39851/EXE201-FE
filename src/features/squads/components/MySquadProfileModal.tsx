@@ -182,7 +182,7 @@ const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
           setQuery('');
           setOpen((prev) => !prev);
         }}
-        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 hover:border-gt-cyan/60 focus:border-gt-cyan text-white text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer"
+        className="w-full px-3.5 py-2.5 rounded-xl bg-[#111C2E] border border-white/10 hover:border-gt-cyan/60 focus:border-gt-cyan text-white text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer"
       >
         <span className="flex items-center gap-2 truncate">
           {icon}
@@ -192,8 +192,8 @@ const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 mt-1.5 z-50 rounded-xl border border-gt-cyan/40 bg-[#0B0F17] shadow-2xl overflow-hidden">
-          <div className="p-2 border-b border-gray-800 bg-[#080B12]">
+        <div className="absolute left-0 right-0 mt-1.5 z-50 rounded-xl border border-gt-cyan/40 bg-[#111C2E] shadow-2xl overflow-hidden">
+          <div className="p-2 border-b border-gray-800 bg-[#0B1220]">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -209,7 +209,7 @@ const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
                   }
                 }}
                 placeholder={searchPlaceholder}
-                className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg pl-8 pr-2.5 py-1.5 text-xs text-white placeholder-gray-500 outline-none"
+                className="w-full bg-[#18263B] border border-gray-800 focus:border-gt-cyan rounded-lg pl-8 pr-2.5 py-1.5 text-xs text-white placeholder-gray-500 outline-none"
               />
             </div>
           </div>
@@ -395,11 +395,11 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-xl bg-gt-card border border-gt-cyan/40 rounded-2xl shadow-[0_0_50px_rgba(0,240,255,0.15)] overflow-hidden z-10 max-h-[90vh] flex flex-col">
+      <div className="relative w-full max-w-xl bg-gt-card border border-gt-cyan/40 rounded-2xl shadow-[0_0_50px_rgba(34,211,238,0.15)] overflow-hidden z-10 max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="relative px-6 py-5 border-b border-gt-cyan/20 flex items-center justify-between bg-black/40">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gt-cyan/10 border border-gt-cyan/40 flex items-center justify-center text-gt-cyan shadow-[0_0_15px_rgba(0,240,255,0.2)]">
+            <div className="w-10 h-10 rounded-xl bg-gt-cyan/10 border border-gt-cyan/40 flex items-center justify-center text-gt-cyan shadow-[0_0_15px_rgba(34,211,238,0.2)]">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
@@ -486,10 +486,10 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                   <select
                     value={rank}
                     onChange={(e) => setRank(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 text-white text-sm focus:outline-none focus:border-gt-cyan transition-colors cursor-pointer"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#111C2E] border border-white/10 text-white text-sm focus:outline-none focus:border-gt-cyan transition-colors cursor-pointer"
                   >
                     {currentRankOptions.map((r) => (
-                      <option key={r} value={r} className="bg-[#0B0F17] text-white">
+                      <option key={r} value={r} className="bg-[#111C2E] text-white">
                         {r}
                       </option>
                     ))}
@@ -609,7 +609,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-[2] py-3 rounded-xl bg-gradient-to-r from-gt-cyan to-blue-600 hover:from-gt-cyan/90 hover:to-blue-500 text-black font-black text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 font-orbitron cursor-pointer"
+                  className="flex-[2] py-3 rounded-xl bg-gradient-to-r from-gt-cyan to-blue-600 hover:from-gt-cyan/90 hover:to-blue-500 text-black font-black text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(34,211,238,0.3)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 font-orbitron cursor-pointer"
                 >
                   {saving ? (
                     <>

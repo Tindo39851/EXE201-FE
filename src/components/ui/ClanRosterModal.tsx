@@ -44,7 +44,7 @@ export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, 
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="absolute inset-0" onClick={onClose}></div>
 
-      <div className="relative z-10 w-full max-w-2xl bg-[#0B0F17] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(0,240,255,0.35)]">
+      <div className="relative z-10 w-full max-w-2xl bg-[#111C2E] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(34,211,238,0.35)]">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-cyan p-1 transition-colors cursor-pointer"
@@ -54,7 +54,7 @@ export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, 
 
         {/* Header */}
         <div className="flex items-center gap-3 border-b border-gt-border pb-4 mb-6">
-          <div className="w-12 h-12 bg-[#080B12] border-2 border-gt-cyan rounded-sm flex items-center justify-center font-orbitron font-black text-gt-cyan text-sm cyber-cut-sm">
+          <div className="w-12 h-12 bg-[#0B1220] border-2 border-gt-cyan rounded-sm flex items-center justify-center font-orbitron font-black text-gt-cyan text-sm cyber-cut-sm">
             {clan.tag}
           </div>
           <div>
@@ -75,7 +75,7 @@ export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, 
           {mockMembers.map((member, i) => (
             <div
               key={i}
-              className="flex items-center justify-between p-3 bg-[#0E1420] border border-gt-border hover:border-gt-cyan/50 rounded-sm font-mono text-xs transition-colors group"
+              className="flex items-center justify-between p-3 bg-[#111C2E] border border-gt-border hover:border-gt-cyan/50 rounded-sm font-mono text-xs transition-colors group"
             >
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-sm bg-gt-bg border border-gt-border flex items-center justify-center font-orbitron font-bold text-gt-cyan text-xs">
@@ -112,7 +112,7 @@ export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, 
           <button
             onClick={() => void handleJoin()}
             disabled={isJoining}
-            className="px-6 py-2.5 bg-gt-cyan hover:bg-white text-black font-orbitron text-xs font-bold uppercase tracking-wider cyber-cut-sm cursor-pointer shadow-[0_0_15px_rgba(0,240,255,0.4)]"
+            className="px-6 py-2.5 bg-gt-cyan hover:bg-white text-black font-orbitron text-xs font-bold uppercase tracking-wider cyber-cut-sm cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.4)]"
           >
             {isJoining ? 'Sending...' : 'Apply To Join Clan'}
           </button>

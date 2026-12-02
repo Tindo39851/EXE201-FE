@@ -60,7 +60,7 @@ const mapApiChatMessage = (m: ApiChatMessage): ChatMessage => ({
   authorId: m.authorId,
   authorUsername: m.authorUsername,
   authorAvatarLetter: (m.authorUsername || 'U')[0].toUpperCase(),
-  authorColor: '#00F0FF',
+  authorColor: '#22D3EE',
   content: m.content,
   imageUrl: m.imageUrl || undefined,
   createdAt: m.createdAt
@@ -90,8 +90,8 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 3,
     members: [
       { id: 'm1', userId: 'u1', username: 'SYNAPSE', avatarLetter: 'S', avatarColor: '#FFD700', isHost: true, isSpeaking: true, role: 'Bot', rank: 'Grandmaster' },
-      { id: 'm2', userId: 'u2', username: 'HECTER', avatarLetter: 'H', avatarColor: '#00F0FF', role: 'Support', rank: 'Diamond' },
-      { id: 'm3', userId: 'u3', username: 'RIFTBREAK', avatarLetter: 'R', avatarColor: '#00F0FF', muted: true, role: 'Mid', rank: 'Diamond' },
+      { id: 'm2', userId: 'u2', username: 'HECTER', avatarLetter: 'H', avatarColor: '#22D3EE', role: 'Support', rank: 'Diamond' },
+      { id: 'm3', userId: 'u3', username: 'RIFTBREAK', avatarLetter: 'R', avatarColor: '#22D3EE', muted: true, role: 'Mid', rank: 'Diamond' },
     ],
   },
   {
@@ -105,11 +105,11 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     capacity: 5,
     onlineCount: 5,
     members: [
-      { id: 'm4', userId: 'u4', username: 'IVOR', avatarLetter: 'I', avatarColor: '#00F0FF' },
+      { id: 'm4', userId: 'u4', username: 'IVOR', avatarLetter: 'I', avatarColor: '#22D3EE' },
       { id: 'm5', userId: 'u5', username: 'WRAITH', avatarLetter: 'W', avatarColor: '#FFD700', isHost: true },
-      { id: 'm6', userId: 'u6', username: 'VALKYRIE', avatarLetter: 'V', avatarColor: '#00F0FF' },
-      { id: 'm7', userId: 'u7', username: 'CIPHER', avatarLetter: 'C', avatarColor: '#00F0FF' },
-      { id: 'm8', userId: 'u8', username: 'LUMEN', avatarLetter: 'L', avatarColor: '#00F0FF', muted: true },
+      { id: 'm6', userId: 'u6', username: 'VALKYRIE', avatarLetter: 'V', avatarColor: '#22D3EE' },
+      { id: 'm7', userId: 'u7', username: 'CIPHER', avatarLetter: 'C', avatarColor: '#22D3EE' },
+      { id: 'm8', userId: 'u8', username: 'LUMEN', avatarLetter: 'L', avatarColor: '#22D3EE', muted: true },
     ],
   },
   {
@@ -123,7 +123,7 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     capacity: 5,
     onlineCount: 2,
     members: [
-      { id: 'm9', userId: 'u9', username: 'NOVA', avatarLetter: 'N', avatarColor: '#00F0FF' },
+      { id: 'm9', userId: 'u9', username: 'NOVA', avatarLetter: 'N', avatarColor: '#22D3EE' },
       { id: 'm10', userId: 'u10', username: 'DUSK', avatarLetter: 'D', avatarColor: '#FFD700', isHost: true },
     ],
   },
@@ -139,8 +139,8 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 3,
     members: [
       { id: 'm11', userId: 'u11', username: 'APEX_ONE', avatarLetter: 'A', avatarColor: '#FFD700', isHost: true },
-      { id: 'm12', userId: 'u12', username: 'PHANTOM', avatarLetter: 'P', avatarColor: '#00F0FF' },
-      { id: 'm13', userId: 'u13', username: 'SHADOW', avatarLetter: 'S', avatarColor: '#00F0FF', muted: true },
+      { id: 'm12', userId: 'u12', username: 'PHANTOM', avatarLetter: 'P', avatarColor: '#22D3EE' },
+      { id: 'm13', userId: 'u13', username: 'SHADOW', avatarLetter: 'S', avatarColor: '#22D3EE', muted: true },
     ],
   },
   {
@@ -154,7 +154,7 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     capacity: 2,
     onlineCount: 1,
     members: [
-      { id: 'm14', userId: 'u14', username: 'GLITCH', avatarLetter: 'G', avatarColor: '#00F0FF', isHost: true },
+      { id: 'm14', userId: 'u14', username: 'GLITCH', avatarLetter: 'G', avatarColor: '#22D3EE', isHost: true },
     ],
   },
   {
@@ -169,8 +169,8 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 3,
     members: [
       { id: 'm15', userId: 'u15', username: 'BLAZE', avatarLetter: 'B', avatarColor: '#FFD700', isHost: true },
-      { id: 'm16', userId: 'u16', username: 'RAIDER', avatarLetter: 'R', avatarColor: '#00F0FF' },
-      { id: 'm17', userId: 'u17', username: 'DRACO', avatarLetter: 'D', avatarColor: '#00F0FF', muted: true },
+      { id: 'm16', userId: 'u16', username: 'RAIDER', avatarLetter: 'R', avatarColor: '#22D3EE' },
+      { id: 'm17', userId: 'u17', username: 'DRACO', avatarLetter: 'D', avatarColor: '#22D3EE', muted: true },
     ],
   },
   {
@@ -185,8 +185,8 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 7,
     members: [
       { id: 'm18', userId: 'u18', username: 'TITAN', avatarLetter: 'T', avatarColor: '#FFD700', isHost: true },
-      { id: 'm19', userId: 'u19', username: 'VIPER', avatarLetter: 'V', avatarColor: '#00F0FF' },
-      { id: 'm20', userId: 'u20', username: 'KAI', avatarLetter: 'K', avatarColor: '#00F0FF' },
+      { id: 'm19', userId: 'u19', username: 'VIPER', avatarLetter: 'V', avatarColor: '#22D3EE' },
+      { id: 'm20', userId: 'u20', username: 'KAI', avatarLetter: 'K', avatarColor: '#22D3EE' },
     ],
   },
   {
@@ -201,9 +201,9 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 4,
     members: [
       { id: 'm21', userId: 'u21', username: 'JETT_MAIN', avatarLetter: 'J', avatarColor: '#FFD700', isHost: true },
-      { id: 'm22', userId: 'u22', username: 'OMEN_GOD', avatarLetter: 'O', avatarColor: '#00F0FF' },
-      { id: 'm23', userId: 'u23', username: 'SOVA_DART', avatarLetter: 'S', avatarColor: '#00F0FF' },
-      { id: 'm24', userId: 'u24', username: 'CYPHER_CAM', avatarLetter: 'C', avatarColor: '#00F0FF', muted: true },
+      { id: 'm22', userId: 'u22', username: 'OMEN_GOD', avatarLetter: 'O', avatarColor: '#22D3EE' },
+      { id: 'm23', userId: 'u23', username: 'SOVA_DART', avatarLetter: 'S', avatarColor: '#22D3EE' },
+      { id: 'm24', userId: 'u24', username: 'CYPHER_CAM', avatarLetter: 'C', avatarColor: '#22D3EE', muted: true },
     ],
   },
   {
@@ -218,8 +218,8 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 3,
     members: [
       { id: 'm25', userId: 'u25', username: 'TACTIC', avatarLetter: 'T', avatarColor: '#FFD700', isHost: true },
-      { id: 'm26', userId: 'u26', username: 'ASTRID', avatarLetter: 'A', avatarColor: '#00F0FF' },
-      { id: 'm27', userId: 'u27', username: 'NEXUS', avatarLetter: 'N', avatarColor: '#00F0FF' },
+      { id: 'm26', userId: 'u26', username: 'ASTRID', avatarLetter: 'A', avatarColor: '#22D3EE' },
+      { id: 'm27', userId: 'u27', username: 'NEXUS', avatarLetter: 'N', avatarColor: '#22D3EE' },
     ],
   },
   {
@@ -234,7 +234,7 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 2,
     members: [
       { id: 'm28', userId: 'u28', username: 'VORTEX', avatarLetter: 'V', avatarColor: '#FFD700', isHost: true },
-      { id: 'm29', userId: 'u29', username: 'BREACH', avatarLetter: 'B', avatarColor: '#00F0FF' },
+      { id: 'm29', userId: 'u29', username: 'BREACH', avatarLetter: 'B', avatarColor: '#22D3EE' },
     ],
   },
   {
@@ -249,9 +249,9 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 4,
     members: [
       { id: 'm30', userId: 'u30', username: 'NAKROTH', avatarLetter: 'N', avatarColor: '#FFD700', isHost: true, role: 'Rừng', rank: 'Cao Thủ' },
-      { id: 'm31', userId: 'u31', username: 'FLORENTINO', avatarLetter: 'F', avatarColor: '#00F0FF', role: 'Đường Tà Thần', rank: 'Cao Thủ' },
-      { id: 'm32', userId: 'u32', username: 'ELSU', avatarLetter: 'E', avatarColor: '#00F0FF', role: 'Xạ Thủ', rank: 'Tinh Anh' },
-      { id: 'm33', userId: 'u33', username: 'ALICE', avatarLetter: 'A', avatarColor: '#00F0FF', muted: true, role: 'Trợ Thủ', rank: 'Cao Thủ' },
+      { id: 'm31', userId: 'u31', username: 'FLORENTINO', avatarLetter: 'F', avatarColor: '#22D3EE', role: 'Đường Tà Thần', rank: 'Cao Thủ' },
+      { id: 'm32', userId: 'u32', username: 'ELSU', avatarLetter: 'E', avatarColor: '#22D3EE', role: 'Xạ Thủ', rank: 'Tinh Anh' },
+      { id: 'm33', userId: 'u33', username: 'ALICE', avatarLetter: 'A', avatarColor: '#22D3EE', muted: true, role: 'Trợ Thủ', rank: 'Cao Thủ' },
     ],
   },
   {
@@ -266,7 +266,7 @@ const INITIAL_ROOMS: VoiceRoom[] = [
     onlineCount: 2,
     members: [
       { id: 'm34', userId: 'u34', username: 'RAZ_QUYEN', avatarLetter: 'R', avatarColor: '#FFD700', isHost: true, role: 'Đường Giữa', rank: 'Chiến Tướng' },
-      { id: 'm35', userId: 'u35', username: 'ZUKA_PANDA', avatarLetter: 'Z', avatarColor: '#00F0FF', role: 'Đường Tà Thần', rank: 'Chiến Tướng' },
+      { id: 'm35', userId: 'u35', username: 'ZUKA_PANDA', avatarLetter: 'Z', avatarColor: '#22D3EE', role: 'Đường Tà Thần', rank: 'Chiến Tướng' },
     ],
   },
 ];
@@ -338,7 +338,7 @@ export const voiceService = {
                 userId: m.userId,
                 username: m.username || `User_${idx}`,
                 avatarLetter: (m.username || 'U')[0].toUpperCase(),
-                avatarColor: idx === 0 ? '#FFD700' : '#00F0FF',
+                avatarColor: idx === 0 ? '#FFD700' : '#22D3EE',
                 isHost: m.userId === c.ownerId,
                 muted: !!m.muted,
               })),
@@ -378,7 +378,7 @@ export const voiceService = {
                   userId: m.userId,
                   username: m.username || `User_${idx}`,
                   avatarLetter: (m.username || 'U')[0].toUpperCase(),
-                  avatarColor: idx === 0 ? '#FFD700' : '#00F0FF',
+                  avatarColor: idx === 0 ? '#FFD700' : '#22D3EE',
                   isHost: m.userId === c.ownerId,
                   muted: !!m.muted,
                 })),
@@ -422,7 +422,7 @@ export const voiceService = {
             userId: m.userId,
             username: m.username || `User_${idx}`,
             avatarLetter: (m.username || 'U')[0].toUpperCase(),
-            avatarColor: idx === 0 ? '#FFD700' : '#00F0FF',
+            avatarColor: idx === 0 ? '#FFD700' : '#22D3EE',
             isHost: m.userId === c.ownerId,
             muted: !!m.muted,
           })),

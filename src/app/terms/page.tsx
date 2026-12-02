@@ -55,7 +55,7 @@ export default function TermsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 items-start">
           {/* Quick TOC */}
-          <aside className="bg-[#0D121B] border border-gt-border rounded-xl p-4 space-y-2 lg:sticky lg:top-24">
+          <aside className="bg-[#111C2E] border border-gt-border rounded-xl p-4 space-y-2 lg:sticky lg:top-24">
             <div className="font-mono text-[10px] uppercase tracking-wider text-gt-text-dim px-2 pb-1">
               Mục lục chính sách
             </div>
@@ -81,7 +81,7 @@ export default function TermsPage() {
 
           {/* Policy Content */}
           <div className="space-y-6">
-            <section id="tos" className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
+            <section id="tos" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <Scale size={18} className="text-gt-cyan" />
                 1. Điều khoản sử dụng dịch vụ
@@ -96,7 +96,7 @@ export default function TermsPage() {
               </ul>
             </section>
 
-            <section id="community" className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
+            <section id="community" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <ShieldCheck size={18} className="text-emerald-400" />
                 2. Quy tắc ứng xử &amp; Hệ thống điểm uy tín
@@ -111,7 +111,7 @@ export default function TermsPage() {
               </ul>
             </section>
 
-            <section id="voice" className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
+            <section id="voice" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <Headphones size={18} className="text-pink-400" />
                 3. Phòng Voice, Chat &amp; Nội dung người dùng
@@ -123,7 +123,7 @@ export default function TermsPage() {
               </ul>
             </section>
 
-            <section id="payment" className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
+            <section id="payment" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <CreditCard size={18} className="text-amber-400" />
                 4. Ví GameTrust, Gói Premium &amp; Thanh toán PayOS
@@ -135,7 +135,7 @@ export default function TermsPage() {
               </ul>
             </section>
 
-            <section id="privacy" className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
+            <section id="privacy" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <Lock size={18} className="text-gt-cyan" />
                 5. Chính sách bảo mật &amp; Quyền riêng tư
@@ -147,7 +147,7 @@ export default function TermsPage() {
               </ul>
             </section>
 
-            <section id="liability" className="bg-[#0D121B] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
+            <section id="liability" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <Gavel size={18} className="text-amber-400" />
                 6. Giới hạn trách nhiệm &amp; Tiếp nhận khiếu nại

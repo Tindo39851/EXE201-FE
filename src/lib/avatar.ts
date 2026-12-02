@@ -78,7 +78,7 @@ export const AVATAR_DECORATIONS: AvatarDecorationOption[] = [
     label: 'Không khung',
     description: 'Mặc định gọn gàng',
     ringClass: '',
-    previewBorder: 'border-[#243049]',
+    previewBorder: 'border-[#29384D]',
   },
   {
     id: 'cyan-glow',

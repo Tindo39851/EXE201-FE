@@ -228,7 +228,7 @@ export function SafeMarkdown({ content }: SafeMarkdownProps) {
           return (
             <pre
               key={`code-${idx}`}
-              className="overflow-x-auto rounded-lg bg-[#06090F] border border-gray-800 p-3 text-xs font-mono text-cyan-200 my-1.5"
+              className="overflow-x-auto rounded-lg bg-[#0B1220] border border-gray-800 p-3 text-xs font-mono text-cyan-200 my-1.5"
             >
               <code>{part.replace(/\n$/, '')}</code>
             </pre>

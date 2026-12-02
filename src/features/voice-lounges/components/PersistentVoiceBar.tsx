@@ -57,7 +57,7 @@ export const PersistentVoiceBar: React.FC = () => {
   return (
     <aside
       aria-label="Cửa sổ cuộc gọi voice thu nhỏ"
-      className="fixed bottom-5 right-5 z-50 w-72 rounded-2xl border border-gt-cyan/50 bg-[#0B0F17]/95 shadow-[0_12px_40px_rgba(0,0,0,0.8),0_0_25px_rgba(0,240,255,0.2)] backdrop-blur-md overflow-hidden animate-in slide-in-from-bottom-4 duration-300"
+      className="fixed bottom-5 right-5 z-50 w-72 rounded-2xl border border-gt-cyan/50 bg-[#111C2E]/95 shadow-[0_12px_40px_rgba(0,0,0,0.8),0_0_25px_rgba(34,211,238,0.2)] backdrop-blur-md overflow-hidden animate-in slide-in-from-bottom-4 duration-300"
     >
       {/* Top Header Bar */}
       <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-gray-800/80 bg-[#0F1522]">
@@ -103,20 +103,20 @@ export const PersistentVoiceBar: React.FC = () => {
           }
         }}
         title="Bấm để mở lại giao diện phòng"
-        className="relative h-32 px-4 py-3 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,_rgba(0,240,255,0.12)_0%,_#07090E_75%)] cursor-pointer group"
+        className="relative h-32 px-4 py-3 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,_rgba(34,211,238,0.12)_0%,_#0B1220_75%)] cursor-pointer group"
       >
         <div className="relative">
           <div
             className={`w-14 h-14 rounded-full flex items-center justify-center font-orbitron font-bold text-xl transition-all duration-300 ${
               isFeaturedSpeaking
                 ? 'border-2 border-emerald-400 bg-emerald-950/40 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.5)] scale-105'
-                : 'border-2 border-gt-cyan/70 bg-cyan-950/30 text-gt-cyan shadow-[0_0_15px_rgba(0,240,255,0.2)]'
+                : 'border-2 border-gt-cyan/70 bg-cyan-950/30 text-gt-cyan shadow-[0_0_15px_rgba(34,211,238,0.2)]'
             }`}
           >
             {featuredLetter}
           </div>
           {isFeaturedMuted && (
-            <span className="absolute -bottom-1 -right-1 bg-rose-600 text-white rounded-full p-1 border border-[#07090E]">
+            <span className="absolute -bottom-1 -right-1 bg-rose-600 text-white rounded-full p-1 border border-[#0B1220]">
               <MicOff className="w-3 h-3" />
             </span>
           )}
@@ -142,13 +142,13 @@ export const PersistentVoiceBar: React.FC = () => {
               <div
                 key={p.sid || idx}
                 title={p.name || p.identity}
-                className="w-6 h-6 rounded-full border border-[#07090E] bg-[#151D2B] text-[10px] font-orbitron font-bold text-cyan-300 flex items-center justify-center"
+                className="w-6 h-6 rounded-full border border-[#0B1220] bg-[#151D2B] text-[10px] font-orbitron font-bold text-cyan-300 flex items-center justify-center"
               >
                 {(p.name || p.identity || 'U')[0].toUpperCase()}
               </div>
             ))}
             {participants.length > 3 && (
-              <div className="w-6 h-6 rounded-full border border-[#07090E] bg-gray-800 text-[10px] font-mono text-gray-300 flex items-center justify-center">
+              <div className="w-6 h-6 rounded-full border border-[#0B1220] bg-gray-800 text-[10px] font-mono text-gray-300 flex items-center justify-center">
                 +{participants.length - 3}
               </div>
             )}
@@ -157,7 +157,7 @@ export const PersistentVoiceBar: React.FC = () => {
       </div>
 
       {/* Bottom Quick-Action Bar */}
-      <div className="flex items-center justify-center gap-2.5 px-3 py-2.5 border-t border-gray-800/80 bg-[#0B0F17]">
+      <div className="flex items-center justify-center gap-2.5 px-3 py-2.5 border-t border-gray-800/80 bg-[#111C2E]">
         <button
           type="button"
           onClick={() => void toggleMute()}
@@ -167,7 +167,7 @@ export const PersistentVoiceBar: React.FC = () => {
           className={`p-2.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
             isMuted
               ? 'bg-rose-950/60 border-rose-500/60 text-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-              : 'bg-[#121824] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
+              : 'bg-[#18263B] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
           }`}
         >
           {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -182,7 +182,7 @@ export const PersistentVoiceBar: React.FC = () => {
           className={`p-2.5 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
             isDeafened
               ? 'bg-rose-950/60 border-rose-500/60 text-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.3)]'
-              : 'bg-[#121824] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
+              : 'bg-[#18263B] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
           }`}
         >
           {isDeafened ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}

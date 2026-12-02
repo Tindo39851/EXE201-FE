@@ -92,7 +92,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
     canvas.width = size;
     canvas.height = size;
     ctx.clearRect(0, 0, size, size);
-    ctx.fillStyle = '#080D15';
+    ctx.fillStyle = '#0B1220';
     ctx.fillRect(0, 0, size, size);
 
     const iw = loadedImage.naturalWidth || loadedImage.width;
@@ -213,9 +213,9 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
     >
       <div className="absolute inset-0" onClick={() => !saving && onClose()} />
 
-      <div className="relative z-10 w-full max-w-xl bg-[#0D1322] border border-[#243049] rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.75)] overflow-hidden">
+      <div className="relative z-10 w-full max-w-xl bg-[#111C2E] border border-[#29384D] rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.75)] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1C263B]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#18263B]">
           <div>
             <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-gt-cyan">
               Tùy chỉnh hồ sơ
@@ -237,7 +237,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-[#1C263B] bg-[#0A0F1C] px-6 gap-2">
+        <div className="flex border-b border-[#18263B] bg-[#111C2E] px-6 gap-2">
           <button
             type="button"
             onClick={() => setActiveTab('avatar')}
@@ -278,7 +278,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
               <div className="flex flex-col sm:flex-row gap-5 items-center">
                 <div className="shrink-0 flex flex-col items-center gap-2">
                   {loadedImage ? (
-                    <div className="relative w-[108px] h-[108px] rounded-2xl overflow-hidden border border-gt-cyan/60 bg-[#080D15]">
+                    <div className="relative w-[108px] h-[108px] rounded-2xl overflow-hidden border border-gt-cyan/60 bg-[#0B1220]">
                       <canvas ref={canvasRef} className="w-full h-full object-cover" />
                     </div>
                   ) : (
@@ -316,7 +316,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
                     className={`border-2 border-dashed rounded-xl p-4 text-center transition-colors ${
                       dragging
                         ? 'border-gt-cyan bg-gt-cyan/10'
-                        : 'border-[#2A3652] bg-[#0A0F1C] hover:border-gt-cyan/60'
+                        : 'border-[#29384D] bg-[#111C2E] hover:border-gt-cyan/60'
                     }`}
                   >
                     <Upload size={20} className="mx-auto text-gt-cyan mb-1.5" />
@@ -333,7 +333,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
                   </div>
 
                   {loadedImage && (
-                    <div className="space-y-2 rounded-lg bg-[#0A0F1C] border border-[#1C263B] p-3">
+                    <div className="space-y-2 rounded-lg bg-[#111C2E] border border-[#18263B] p-3">
                       <label className="flex items-center justify-between text-[11px] font-mono text-gray-300">
                         <span className="flex items-center gap-1"><ZoomIn size={12} className="text-gt-cyan" /> Phóng to</span>
                         <span>{zoom.toFixed(1)}×</span>
@@ -396,7 +396,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
                         className={`relative w-12 h-12 rounded-xl overflow-hidden border transition cursor-pointer ${
                           !loadedImage && selectedAvatar === imgUrl
                             ? 'border-gt-cyan ring-2 ring-gt-cyan'
-                            : 'border-[#243049] hover:border-gt-cyan/60'
+                            : 'border-[#29384D] hover:border-gt-cyan/60'
                         }`}
                       >
                         <Image src={imgUrl} alt={`Ảnh gần đây ${idx + 1}`} fill sizes="48px" unoptimized className="object-cover" />
@@ -438,7 +438,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
           ) : (
             /* Decoration Tab */
             <div className="space-y-5">
-              <div className="flex items-center gap-4 p-4 rounded-xl bg-[#0A0F1C] border border-[#1C263B]">
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-[#111C2E] border border-[#18263B]">
                 <UserAvatar
                   username={username}
                   avatarUrl={selectedAvatar}
@@ -466,7 +466,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
                       className={`flex items-center gap-3 p-3 rounded-xl border text-left transition cursor-pointer ${
                         active
                           ? 'bg-gt-cyan/10 border-gt-cyan'
-                          : 'bg-[#0A0F1C] border-[#1C263B] hover:border-[#2A3652]'
+                          : 'bg-[#111C2E] border-[#18263B] hover:border-[#29384D]'
                       }`}
                     >
                       <UserAvatar
@@ -492,7 +492,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-[#1C263B] bg-[#0A0F1C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-[#18263B] bg-[#111C2E]">
           <div>
             {(isAvatarImageUrl(currentAvatarUrl) || isAvatarImageUrl(selectedAvatar)) && (
               <button
@@ -511,7 +511,7 @@ const AvatarEditorDialog: React.FC<AvatarEditorModalProps> = ({
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-[#243049] text-gray-300 hover:text-white font-mono text-xs transition cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-[#29384D] text-gray-300 hover:text-white font-mono text-xs transition cursor-pointer"
             >
               Hủy
             </button>

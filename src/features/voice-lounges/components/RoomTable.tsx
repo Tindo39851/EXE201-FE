@@ -22,7 +22,7 @@ export const RoomTable: React.FC<RoomTableProps> = ({
   onJoin,
 }) => {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-gray-800 bg-[#0D121B]/90 backdrop-blur-sm">
+    <div className="overflow-x-auto rounded-2xl border border-gray-800 bg-[#111C2E]/90 backdrop-blur-sm">
       <table className="w-full min-w-[760px] text-left border-collapse">
         <thead>
           <tr className="border-b border-gray-800/90 bg-[#0A0F17] text-[11px] font-semibold uppercase tracking-wider text-gray-400">

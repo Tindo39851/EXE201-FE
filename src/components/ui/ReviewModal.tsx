@@ -51,7 +51,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="absolute inset-0" onClick={onClose}></div>
 
-      <div className="relative z-10 w-full max-w-md bg-[#0B0F17] border-2 border-gt-magenta p-6 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,0,127,0.3)] max-h-[90vh] overflow-y-auto">
+      <div className="relative z-10 w-full max-w-md bg-[#111C2E] border-2 border-gt-magenta p-6 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,0,127,0.3)] max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
           aria-label="Đóng cửa sổ đánh giá"
@@ -87,7 +87,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
               value={targetUser}
               onChange={(e) => setTargetUser(e.target.value)}
               placeholder="VD: AXIOM_V"
-              className="w-full bg-[#080B12] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none px-3 py-2 text-white rounded-sm"
+              className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none px-3 py-2 text-white rounded-sm"
             />
           </div>
 
@@ -116,7 +116,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
             <select
               value={badge}
               onChange={(e) => setBadge(e.target.value)}
-              className="w-full bg-[#080B12] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none px-3 py-2 text-white rounded-sm"
+              className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none px-3 py-2 text-white rounded-sm"
             >
               <option value="Team Player">Đồng đội ăn ý (Team Player)</option>
               <option value="Clutch Player">Gánh team / Xử lý hay (Clutch Player)</option>
@@ -134,7 +134,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
               placeholder="Call bài rõ ràng, bình tĩnh trong tình huống quyết định..."
-              className="w-full bg-[#080B12] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none p-3 text-white rounded-sm"
+              className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none p-3 text-white rounded-sm"
             />
           </div>
 

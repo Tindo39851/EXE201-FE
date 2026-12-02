@@ -25,7 +25,7 @@ const GAME_BANNER_META: Record<string, GameBannerMeta> = {
   'lien-quan': {
     src: '/games/lien-quan.webp',
     subtitle: 'MOBA Mobile • Leo Rank / Giao Lưu',
-    accentClass: 'group-hover:border-cyan-400/70 group-hover:shadow-[0_0_28px_rgba(0,240,255,0.22)]',
+    accentClass: 'group-hover:border-cyan-400/70 group-hover:shadow-[0_0_28px_rgba(34,211,238,0.22)]',
   },
   'free-fire': {
     src: '/games/free-fire.webp',
@@ -88,12 +88,12 @@ export const GameBannerGrid: React.FC<GameBannerGridProps> = ({
             onChange={e => setGameSearch(e.target.value)}
             placeholder="Tìm game bạn muốn chơi..."
             aria-label="Tìm game"
-            className="w-full bg-[#0D121B]/90 border border-gray-800 focus:border-gt-cyan rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition-colors"
+            className="w-full bg-[#111C2E]/90 border border-gray-800 focus:border-gt-cyan rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition-colors"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-[#0D121B]/80 border border-gray-800 text-xs text-gray-300">
+          <div className="flex items-center gap-3 px-3.5 py-2 rounded-xl bg-[#111C2E]/80 border border-gray-800 text-xs text-gray-300">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <strong className="text-white font-semibold">{totalOnline}</strong> đang online
@@ -108,7 +108,7 @@ export const GameBannerGrid: React.FC<GameBannerGridProps> = ({
           <button
             type="button"
             onClick={onCreateRoomClick}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gt-cyan text-gt-bg hover:bg-cyan-300 text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_16px_rgba(0,240,255,0.28)] cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gt-cyan text-gt-bg hover:bg-cyan-300 text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_16px_rgba(34,211,238,0.28)] cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Tạo phòng
@@ -129,14 +129,14 @@ export const GameBannerGrid: React.FC<GameBannerGridProps> = ({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 animate-pulse">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="space-y-3">
-              <div className="aspect-[3/4] rounded-2xl bg-[#0D121B]/70 border border-gray-800" />
+              <div className="aspect-[3/4] rounded-2xl bg-[#111C2E]/70 border border-gray-800" />
               <div className="h-4 w-2/3 rounded bg-gray-800" />
               <div className="h-3 w-1/2 rounded bg-gray-800/70" />
             </div>
           ))}
         </div>
       ) : filteredGames.length === 0 ? (
-        <div className="py-16 text-center bg-[#0D121B]/40 rounded-2xl border border-dashed border-gray-800">
+        <div className="py-16 text-center bg-[#111C2E]/40 rounded-2xl border border-dashed border-gray-800">
           <p className="text-gray-300 text-sm font-medium">
             Không tìm thấy tựa game phù hợp với &ldquo;{gameSearch}&rdquo;.
           </p>
@@ -163,7 +163,7 @@ export const GameBannerGrid: React.FC<GameBannerGridProps> = ({
               >
                 {/* Portrait Cover Art */}
                 <div
-                  className={`relative aspect-[3/4] w-full rounded-2xl overflow-hidden border border-gray-800/90 bg-[#0D121B] transition-all duration-300 group-hover:-translate-y-1 ${
+                  className={`relative aspect-[3/4] w-full rounded-2xl overflow-hidden border border-gray-800/90 bg-[#111C2E] transition-all duration-300 group-hover:-translate-y-1 ${
                     meta?.accentClass ?? 'group-hover:border-gt-cyan/70'
                   }`}
                 >

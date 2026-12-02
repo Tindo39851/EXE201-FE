@@ -23,7 +23,7 @@ export const TournamentDetailCard: React.FC<TournamentDetailCardProps> = ({
         onClose={() => setModalOpen(false)}
       />
 
-      <div className="bg-[#0D121B] border border-gt-border p-6 sm:p-8 rounded-sm relative overflow-hidden shadow-[0_0_25px_rgba(0,0,0,0.5)]">
+      <div className="bg-[#111C2E] border border-gt-border p-6 sm:p-8 rounded-sm relative overflow-hidden shadow-[0_0_25px_rgba(0,0,0,0.5)]">
         <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-gt-cyan/10 to-gt-magenta/10 rounded-full blur-3xl pointer-events-none"></div>
         
         <div className="flex justify-between items-start mb-3 relative z-10">
@@ -89,7 +89,7 @@ export const TournamentDetailCard: React.FC<TournamentDetailCardProps> = ({
         <div className="flex flex-col sm:flex-row gap-4 relative z-10">
           <button
             onClick={() => setModalOpen(true)}
-            className="bg-gt-cyan hover:bg-white text-black font-orbitron font-extrabold text-xs uppercase px-8 py-3.5 glow-cyan transition-all duration-300 cyber-cut shimmer-effect flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.4)]"
+            className="bg-gt-cyan hover:bg-white text-black font-orbitron font-extrabold text-xs uppercase px-8 py-3.5 glow-cyan transition-all duration-300 cyber-cut shimmer-effect flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-[0_0_20px_rgba(34,211,238,0.4)]"
           >
             <Zap size={15} />
             <span>REGISTER SQUAD</span>
