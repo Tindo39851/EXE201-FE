@@ -37,6 +37,7 @@ interface PaymentTransactionApiResponse {
   status?: string;
   transferNote?: string;
   description?: string;
+  purpose?: string;
 }
 
 const formatTransactionTimestamp = (iso?: string): { createdAt: string; date: string; time: string } => {
@@ -83,10 +84,15 @@ export const walletService = {
       const mapped: WalletTransaction[] = list.map((item) => {
         const ts = formatTransactionTimestamp(item.createdAt);
         const upperMethod = (item.method || 'QR').toUpperCase();
-        const noteText = item.transferNote || item.description;
+        const isPremiumPurchase = item.purpose?.toUpperCase() === 'PREMIUM_SUBSCRIPTION';
+        const rawNote = item.transferNote || item.description;
+        const noteText = isPremiumPurchase
+          ? `Mua trực tiếp GameTrust Premium 30 ngày${rawNote ? ` • ${rawNote}` : ''}`
+          : rawNote;
         const lowerNote = (noteText || '').toLowerCase();
         const rawAmount = item.amountVnd ?? (item.amountUsd ? Math.round(item.amountUsd * USD_TO_VND_RATE) : 50000);
         const isDebit =
+          isPremiumPurchase ||
           upperMethod === 'WALLET' ||
           (typeof item.amountVnd === 'number' && item.amountVnd < 0) ||
           lowerNote.includes('đăng ký') ||
@@ -105,7 +111,9 @@ export const walletService = {
           amount: Math.abs(rawAmount),
           status: mapTransactionStatus(item.status),
           provider:
-            upperMethod === 'WALLET'
+            isPremiumPurchase
+              ? 'PayOS Premium'
+              : upperMethod === 'WALLET'
               ? 'Ví GameTrust'
               : upperMethod === 'CARD'
               ? 'Thẻ ngân hàng'
@@ -190,6 +198,33 @@ export const walletService = {
       throw new Error('Dữ liệu cổng thanh toán không hợp lệ.');
     } catch (error: unknown) {
       throw new Error(getApiErrorMessage(error, 'Không thể tạo mã VietQR. Vui lòng thử lại.'));
+    }
+  },
+
+  async createPremiumPaymentLink(): Promise<PayOSCheckoutData> {
+    try {
+      const res = await apiClient.post<PaymentApiResponse>('/payment/premium/checkout');
+      const data = res.data as PaymentApiResponse;
+      if (!data?.orderCode) {
+        throw new Error('Dữ liệu cổng thanh toán Premium không hợp lệ.');
+      }
+
+      const transferNote = data.transferNote || `GT${data.orderCode}`;
+      const accountNumber = data.accountNumber || '0838939851';
+      const accountName = data.accountName || 'DO TRONG TIN';
+      return {
+        orderCode: data.orderCode,
+        amountVnd: data.amountVnd,
+        amountUsd: data.amountUsd,
+        transferNote,
+        accountNumber,
+        accountName,
+        bankName: data.bankName || 'MBBank',
+        qrUrl: data.qrImageUrl || `https://img.vietqr.io/image/970422-${accountNumber}-compact2.png?amount=${data.amountVnd}&addInfo=${encodeURIComponent(transferNote)}&accountName=${encodeURIComponent(accountName)}`,
+        checkoutUrl: data.checkoutUrl,
+      };
+    } catch (error: unknown) {
+      throw new Error(getApiErrorMessage(error, 'Không thể tạo mã thanh toán Premium. Vui lòng thử lại.'));
     }
   },
 

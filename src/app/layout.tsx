@@ -29,6 +29,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { AppStateProvider } from "@/contexts/AppStateContext";
 import { VoiceSessionProvider } from "@/contexts/VoiceSessionContext";
 import { PreferencesProvider } from "@/contexts/PreferencesContext";
+import { AuthGate } from "@/components/auth/AuthGate";
 
 export default function RootLayout({
   children,
@@ -56,7 +57,9 @@ export default function RootLayout({
         <PreferencesProvider>
           <AuthProvider>
             <AppStateProvider>
-              <VoiceSessionProvider>{children}</VoiceSessionProvider>
+              <VoiceSessionProvider>
+                <AuthGate>{children}</AuthGate>
+              </VoiceSessionProvider>
             </AppStateProvider>
           </AuthProvider>
         </PreferencesProvider>

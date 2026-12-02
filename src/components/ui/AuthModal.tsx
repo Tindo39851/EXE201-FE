@@ -12,12 +12,16 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultMode?: 'login' | 'register';
+  variant?: 'modal' | 'embedded';
+  redirectTo?: string;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   defaultMode = 'login',
+  variant = 'modal',
+  redirectTo,
 }) => {
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(defaultMode);
@@ -62,7 +66,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     };
   }, [step, countdown]);
 
-  useBodyScrollLock(isOpen);
+  useBodyScrollLock(isOpen && variant === 'modal');
 
   if (!isOpen) return null;
 
@@ -86,9 +90,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setTimeout(() => {
           setIsSuccess(false);
           onClose();
-          if (loggedUser?.role === 'ADMIN') {
+          if (redirectTo) {
+            router.replace(redirectTo);
+          } else if (loggedUser?.role === 'ADMIN') {
             router.push('/admin');
           }
+          router.refresh();
         }, 800);
       } catch (err: unknown) {
         setErrorMsg(getApiErrorMessage(err, 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.'));
@@ -188,6 +195,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setTimeout(() => {
         setIsSuccess(false);
         onClose();
+        if (redirectTo) {
+          router.replace(redirectTo);
+        }
+        router.refresh();
       }, 1200);
     } catch (err: unknown) {
       setErrorMsg(getApiErrorMessage(err, 'Mã OTP không chính xác hoặc đã hết hạn.'));
@@ -217,24 +228,31 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div className={variant === 'embedded'
+      ? 'w-full animate-fadeIn'
+      : 'fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn'}>
       {/* Click outside backdrop */}
-      <div className="absolute inset-0" onClick={onClose}></div>
+      {variant === 'modal' && <div className="absolute inset-0" onClick={onClose}></div>}
 
       {/* Cyberpunk Modal Box */}
-      <div className="relative z-10 w-full max-w-md bg-[#111C2E] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(34,211,238,0.4)]">
+      <div className={`relative z-10 w-full max-w-md bg-[#111C2E] p-6 sm:p-8 rounded-sm cyber-cut ${variant === 'embedded'
+        ? 'mx-auto border border-gt-border-bright shadow-[0_24px_80px_rgba(0,0,0,0.45)]'
+        : 'border-2 border-gt-cyan shadow-[0_0_50px_rgba(34,211,238,0.4)]'}`}>
         
         {/* Corner Decors */}
         <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-gt-magenta"></div>
         <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-gt-magenta"></div>
 
         {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-cyan p-1 transition-colors cursor-pointer"
-        >
-          <X size={20} />
-        </button>
+        {variant === 'modal' && (
+          <button
+            onClick={onClose}
+            aria-label="Đóng"
+            className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-cyan p-1 transition-colors cursor-pointer"
+          >
+            <X size={20} />
+          </button>
+        )}
 
         {/* Header */}
         <div className="text-center mb-6">
