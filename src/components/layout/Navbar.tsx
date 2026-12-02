@@ -29,8 +29,11 @@ import { usePreferences } from '@/contexts/PreferencesContext';
 import { walletService } from '@/features/wallet/services/wallet.service';
 import { squadService } from '@/features/squads/services/squad.service';
 import type { SquadInvite } from '@/features/squads/types/squad.types';
+import { connectionService } from '@/features/connections/services/connection.service';
+import type { FriendRequestItem } from '@/features/connections/types/connection.types';
 
 const inviteReadKey = (invite: SquadInvite) => `${invite.id}:${invite.status}`;
+const friendReadKey = (request: FriendRequestItem) => `friend:${request.requestId}:${request.relationship}`;
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -40,6 +43,7 @@ export default function Navbar() {
   const [premiumOpen, setPremiumOpen] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [invites, setInvites] = useState<SquadInvite[]>([]);
+  const [friendRequests, setFriendRequests] = useState<FriendRequestItem[]>([]);
   const [readNotifKeys, setReadNotifKeys] = useState<string[]>([]);
   const [quickSettingsOpen, setQuickSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -120,8 +124,12 @@ export default function Navbar() {
       }
 
       try {
-        const list = await squadService.getMyInvites();
+        const [list, relationships] = await Promise.all([
+          squadService.getMyInvites(),
+          connectionService.getFriendRequests(),
+        ]);
         setInvites(list);
+        setFriendRequests(relationships);
       } catch {
         // ignore background poll errors
       }
@@ -130,8 +138,12 @@ export default function Navbar() {
     const initialTimer = window.setTimeout(() => void hydrateAndPoll(), 0);
     const interval = window.setInterval(async () => {
       try {
-        const list = await squadService.getMyInvites();
+        const [list, relationships] = await Promise.all([
+          squadService.getMyInvites(),
+          connectionService.getFriendRequests(),
+        ]);
         setInvites(list);
+        setFriendRequests(relationships);
       } catch {
         // ignore background poll errors
       }
@@ -167,15 +179,35 @@ export default function Navbar() {
   const unreadCount = useMemo(() => {
     if (!user) return 0;
     const readSet = new Set(readNotifKeys);
-    return invites.filter(inv => {
+    const unreadSquadInvites = invites.filter(inv => {
       const isSender = inv.invitedBy?.toLowerCase() === user.username.toLowerCase();
       if (isSender && inv.status === 'PENDING') return false;
       return !readSet.has(inviteReadKey(inv));
     }).length;
-  }, [invites, readNotifKeys, user]);
+    const unreadFriendRequests = friendRequests.filter(request =>
+      request.direction === 'INCOMING' &&
+      request.relationship === 'PENDING' &&
+      !readSet.has(friendReadKey(request))
+    ).length;
+    return unreadSquadInvites + unreadFriendRequests;
+  }, [friendRequests, invites, readNotifKeys, user]);
 
   const handleOpenInbox = () => {
     markInvitesAsRead(invites);
+    if (user) {
+      const storageKey = `gametrust_read_notifs_${user.id}`;
+      setReadNotifKeys(previous => {
+        const next = new Set(previous);
+        friendRequests.forEach(request => next.add(friendReadKey(request)));
+        const values = Array.from(next);
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(values));
+        } catch {
+          // ignore localStorage errors
+        }
+        return values;
+      });
+    }
     setInboxOpen(true);
   };
 

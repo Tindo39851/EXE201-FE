@@ -3,12 +3,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { X, Bell, Users, Check, Ban, Radio } from 'lucide-react';
+import { X, Bell, Users, Check, Ban, Radio, UserPlus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { squadService } from '@/features/squads/services/squad.service';
 import type { SquadInvite } from '@/features/squads/types/squad.types';
 import { getApiErrorMessage } from '@/services/api-client';
+import { connectionService } from '@/features/connections/services/connection.service';
+import type { FriendRequestItem } from '@/features/connections/types/connection.types';
 
 interface InboxModalProps {
   isOpen: boolean;
@@ -31,6 +33,7 @@ export const InboxModal: React.FC<InboxModalProps> = ({
   const router = useRouter();
   const { user } = useAuth();
   const [invites, setInvites] = useState<SquadInvite[]>([]);
+  const [friendRequests, setFriendRequests] = useState<FriendRequestItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [actingId, setActingId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -47,9 +50,13 @@ export const InboxModal: React.FC<InboxModalProps> = ({
       setLoading(true);
       setActionError(null);
       try {
-        const data = await squadService.getMyInvites();
+        const [data, friendships] = await Promise.all([
+          squadService.getMyInvites(),
+          connectionService.getFriendRequests(),
+        ]);
         if (!cancelled) {
           setInvites(data);
+          setFriendRequests(friendships);
           onInvitesLoadedRef.current?.(data);
         }
       } catch (err) {
@@ -88,6 +95,24 @@ export const InboxModal: React.FC<InboxModalProps> = ({
       }
     } catch (err) {
       setActionError(getApiErrorMessage(err, 'Không thể xử lý lời mời.'));
+    } finally {
+      setActingId(null);
+    }
+  };
+
+  const handleFriendRespond = async (requestId: string, action: 'ACCEPT' | 'DECLINE') => {
+    setActingId(requestId);
+    setActionError(null);
+    try {
+      const result = await connectionService.respondToFriendRequest(requestId, action);
+      setFriendRequests(current => current.map(item => (
+        item.requestId === requestId
+          ? { ...item, relationship: result.relationship, direction: result.direction }
+          : item
+      )));
+      window.dispatchEvent(new CustomEvent('friends:updated'));
+    } catch (err) {
+      setActionError(getApiErrorMessage(err, 'Không thể xử lý lời mời kết bạn.'));
     } finally {
       setActingId(null);
     }
@@ -135,16 +160,49 @@ export const InboxModal: React.FC<InboxModalProps> = ({
           <div className="py-12 text-center text-gt-text-dim font-mono text-xs">
             Đang tải thông báo và lời mời...
           </div>
-        ) : invites.length === 0 ? (
+        ) : invites.length === 0 && friendRequests.length === 0 ? (
           <div className="py-12 text-center font-mono space-y-2">
             <Users size={32} className="mx-auto text-gt-text-dim/40" />
-            <p className="text-xs text-gt-text-dim">Chưa có lời mời vào đội nào.</p>
+            <p className="text-xs text-gt-text-dim">Chưa có lời mời mới.</p>
             <p className="text-[11px] text-gt-text-dim/60">
-              Lời mời ghép đội từ người chơi khác sẽ hiển thị tại đây.
+              Lời mời kết bạn và ghép đội sẽ hiển thị tại đây.
             </p>
           </div>
         ) : (
           <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+            {friendRequests.filter(item => item.direction === 'INCOMING' || item.relationship !== 'PENDING').map(request => (
+              <div
+                key={`friend-${request.requestId}`}
+                className="bg-[#0B1220] border border-cyan-500/30 p-3.5 rounded-sm flex items-center justify-between gap-3 font-mono text-xs hover:border-gt-cyan/60 transition-colors"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 text-gray-300">
+                    <UserPlus size={14} className="shrink-0 text-gt-cyan" />
+                    <span>
+                      <strong className="font-orbitron text-white">{request.senderUsername}</strong>{' '}
+                      {request.direction === 'INCOMING' && request.relationship === 'PENDING'
+                        ? 'muốn kết bạn với bạn'
+                        : request.relationship === 'FRIENDS'
+                        ? 'đã trở thành bạn bè'
+                        : 'lời mời kết bạn đã được xử lý'}
+                    </span>
+                  </div>
+                  <span className="text-[10px] uppercase text-gt-text-dim">Lời mời kết bạn</span>
+                </div>
+                {request.direction === 'INCOMING' && request.relationship === 'PENDING' ? (
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button type="button" disabled={actingId === request.requestId} onClick={() => void handleFriendRespond(request.requestId, 'ACCEPT')} className="flex items-center gap-1 rounded-sm border border-gt-green bg-gt-green/20 px-2.5 py-1.5 text-[11px] font-bold text-gt-green hover:bg-gt-green hover:text-black disabled:opacity-50">
+                      <Check size={12} /> Chấp nhận
+                    </button>
+                    <button type="button" disabled={actingId === request.requestId} onClick={() => void handleFriendRespond(request.requestId, 'DECLINE')} className="flex items-center gap-1 rounded-sm border border-gt-red bg-gt-red/15 px-2.5 py-1.5 text-[11px] font-bold text-gt-red hover:bg-gt-red hover:text-white disabled:opacity-50">
+                      <Ban size={12} /> Từ chối
+                    </button>
+                  </div>
+                ) : (
+                  <span className="shrink-0 text-[10px] text-gt-text-dim">Đã xong</span>
+                )}
+              </div>
+            ))}
             {invites.map((invite) => {
               const isPending = invite.status === 'PENDING';
               const isSender = Boolean(

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getApiErrorMessage } from '@/services/api-client';
-import { X, Lock, Mail, User, ArrowRight, ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
+import { X, Lock, Mail, User, ArrowRight, ArrowLeft, KeyRound, RotateCw, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
@@ -30,6 +30,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [username, setUsername] = useState('');
   const [otp, setOtp] = useState('');
   const [countdown, setCountdown] = useState(300); // 5 minutes = 300 seconds
@@ -48,6 +50,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMsg(null);
     setSuccessNotice(null);
     setOtp('');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
     if (newMode === 'forgot') {
       setPassword('');
       setConfirmPassword('');
@@ -75,6 +79,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const getPasswordPolicyError = (value: string, label = 'Mật khẩu') => {
+    if (value.length < 6) return `${label} phải chứa ít nhất 6 ký tự.`;
+    if (!/\p{Lu}/u.test(value)) return `${label} phải có ít nhất 1 chữ in hoa.`;
+    if (!/[^\p{L}\p{N}\s]/u.test(value)) return `${label} phải có ít nhất 1 ký tự đặc biệt.`;
+    return null;
   };
 
   // Submit handler for Login and Step 1 of Register
@@ -131,8 +142,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setErrorMsg('Mật khẩu và xác nhận mật khẩu không khớp nhau!');
         return;
       }
-      if (password.length < 6) {
-        setErrorMsg('Mật khẩu phải chứa ít nhất 6 ký tự.');
+      const passwordPolicyError = getPasswordPolicyError(password);
+      if (passwordPolicyError) {
+        setErrorMsg(passwordPolicyError);
         return;
       }
 
@@ -163,8 +175,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
 
     if (mode === 'forgot') {
-      if (password.length < 6) {
-        setErrorMsg('Mật khẩu mới phải chứa ít nhất 6 ký tự.');
+      const passwordPolicyError = getPasswordPolicyError(password, 'Mật khẩu mới');
+      if (passwordPolicyError) {
+        setErrorMsg(passwordPolicyError);
         return;
       }
       if (password !== confirmPassword) {
@@ -376,14 +389,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <div className="relative">
                     <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
                     <input
-                      type="password"
+                      type={showPassword ? 'text' : 'password'}
                       required
                       minLength={6}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
-                      className="w-full bg-[#0B1220] border border-[#29384D] focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-lg transition-colors"
+                      className="w-full bg-[#0B1220] border border-[#29384D] focus:border-gt-cyan focus:outline-none pl-9 pr-11 py-2.5 text-white rounded-lg transition-colors"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                      aria-label={showPassword ? 'Ẩn mật khẩu mới' : 'Hiện mật khẩu mới'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gt-text-dim hover:text-gt-cyan transition-colors cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
                   </div>
                 </div>
 
@@ -394,14 +415,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <div className="relative">
                     <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
                     <input
-                      type="password"
+                      type={showConfirmPassword ? 'text' : 'password'}
                       required
                       minLength={6}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Nhập lại mật khẩu mới"
-                      className="w-full bg-[#0B1220] border border-[#29384D] focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-lg transition-colors"
+                      className="w-full bg-[#0B1220] border border-[#29384D] focus:border-gt-cyan focus:outline-none pl-9 pr-11 py-2.5 text-white rounded-lg transition-colors"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((visible) => !visible)}
+                      aria-label={showConfirmPassword ? 'Ẩn xác nhận mật khẩu' : 'Hiện xác nhận mật khẩu'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gt-text-dim hover:text-gt-cyan transition-colors cursor-pointer"
+                    >
+                      {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
                   </div>
                 </div>
               </>
@@ -517,13 +546,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="relative">
                   <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full bg-[#0B1220] border border-[#29384D] focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-lg transition-colors"
+                    className="w-full bg-[#0B1220] border border-[#29384D] focus:border-gt-cyan focus:outline-none pl-9 pr-11 py-2.5 text-white rounded-lg transition-colors"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((visible) => !visible)}
+                    aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gt-text-dim hover:text-gt-cyan transition-colors cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
                 </div>
               </div>
             )}
@@ -536,13 +573,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <div className="relative">
                   <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
                   <input
-                    type="password"
+                    type={showConfirmPassword ? 'text' : 'password'}
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Nhập lại mật khẩu"
-                    className="w-full bg-[#0B1220] border border-[#29384D] focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-lg transition-colors"
+                    className="w-full bg-[#0B1220] border border-[#29384D] focus:border-gt-cyan focus:outline-none pl-9 pr-11 py-2.5 text-white rounded-lg transition-colors"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((visible) => !visible)}
+                    aria-label={showConfirmPassword ? 'Ẩn xác nhận mật khẩu' : 'Hiện xác nhận mật khẩu'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gt-text-dim hover:text-gt-cyan transition-colors cursor-pointer"
+                  >
+                    {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
                 </div>
               </div>
             )}

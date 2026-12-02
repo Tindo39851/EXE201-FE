@@ -158,6 +158,13 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
   }, [isDeafened]);
 
   useEffect(() => {
+    if (!localParticipant || connectionState !== ConnectionState.Connected) return;
+    void localParticipant
+      .setAttributes({ gametrustDeafened: String(isDeafened) })
+      .catch(() => setMediaError('Không thể đồng bộ trạng thái tắt loa với thành viên khác.'));
+  }, [connectionState, isDeafened, localParticipant, setMediaError]);
+
+  useEffect(() => {
     if (connectionState === ConnectionState.Connected) {
       if (connectedAtRef.current === null) {
         connectedAtRef.current = Date.now();

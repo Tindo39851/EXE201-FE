@@ -9,12 +9,15 @@ import { walletService } from '@/features/wallet/services/wallet.service';
 import { squadService } from '@/features/squads/services/squad.service';
 import { reputationService } from '@/features/reputation/services/reputation.service';
 import { MySquadProfileModal } from '@/features/squads/components/MySquadProfileModal';
+import { PlayerProfileModal } from '@/features/connections/components/PlayerProfileModal';
+import { connectionService } from '@/features/connections/services/connection.service';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { AvatarEditorModal } from '@/components/ui/AvatarEditorModal';
 import { AVATAR_PRESETS, isAvatarImageUrl } from '@/lib/avatar';
 import type { TournamentRegistration } from '@/features/tournaments/types/tournament.types';
 import type { PlayerProfile } from '@/features/squads/types/squad.types';
 import type { MyReputationSummary } from '@/features/reputation/types/reputation.types';
+import type { FriendProfile } from '@/features/connections/types/connection.types';
 import {
   ArrowLeft,
   Award,
@@ -26,6 +29,8 @@ import {
   Shield,
   Trash2,
   Trophy,
+  MessageCircle,
+  Users,
 } from 'lucide-react';
 
 const SLOT_STYLE = {
@@ -43,6 +48,9 @@ export default function ProfilePage() {
   const [squadProfile, setSquadProfile] = useState<PlayerProfile | null>(null);
   const [myRep, setMyRep] = useState<MyReputationSummary | null>(null);
   const [squadModalOpen, setSquadModalOpen] = useState(false);
+  const [friends, setFriends] = useState<FriendProfile[]>([]);
+  const [loadingFriends, setLoadingFriends] = useState(true);
+  const [selectedFriend, setSelectedFriend] = useState<FriendProfile | null>(null);
 
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
@@ -56,6 +64,22 @@ export default function ProfilePage() {
       setSquadProfile(profile);
     } catch {
       // ignore if not initialized yet
+    }
+  }, [user]);
+
+  const refreshFriends = useCallback(async () => {
+    if (!user) {
+      setFriends([]);
+      setLoadingFriends(false);
+      return;
+    }
+    setLoadingFriends(true);
+    try {
+      setFriends(await connectionService.getFriends());
+    } catch {
+      setFriends([]);
+    } finally {
+      setLoadingFriends(false);
     }
   }, [user]);
 
@@ -93,6 +117,17 @@ export default function ProfilePage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [user, refreshSquadProfile]);
+
+  useEffect(() => {
+    if (!user) return;
+    const timer = window.setTimeout(() => void refreshFriends(), 0);
+    const handleFriendsUpdated = () => void refreshFriends();
+    window.addEventListener('friends:updated', handleFriendsUpdated);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('friends:updated', handleFriendsUpdated);
+    };
+  }, [refreshFriends, user]);
 
   useEffect(() => {
     if (!avatarMenuOpen) return;
@@ -174,13 +209,7 @@ export default function ProfilePage() {
   const rolesList = squadProfile?.roles?.length ? squadProfile.roles : ['Flex'];
 
   return (
-    <div
-      className="min-h-screen text-[#E6ECF7] font-rajdhani selection:bg-gt-cyan selection:text-black"
-      style={{
-        background:
-          'radial-gradient(800px 300px at 50% 0%, rgba(34, 211, 238, 0.10), transparent), #0B1220',
-      }}
-    >
+    <div className="min-h-screen bg-gt-bg text-gt-text font-rajdhani selection:bg-gt-cyan selection:text-black">
       <Navbar />
 
       <MySquadProfileModal
@@ -202,6 +231,22 @@ export default function ProfilePage() {
           setSaveSuccess(true);
           window.setTimeout(() => setSaveSuccess(false), 2000);
         }}
+      />
+
+      <PlayerProfileModal
+        key={selectedFriend?.userId || 'friend-chat-closed'}
+        member={selectedFriend ? {
+          id: selectedFriend.userId,
+          userId: selectedFriend.userId,
+          username: selectedFriend.username,
+          avatarLetter: selectedFriend.username.charAt(0).toUpperCase(),
+          rank: 'Bạn bè',
+          connectionQuality: 'Hồ sơ GameTrust',
+        } : null}
+        isOpen={Boolean(selectedFriend)}
+        onClose={() => setSelectedFriend(null)}
+        showVoiceControls={false}
+        openChatInitially
       />
 
       <main className="pt-24 pb-16 px-4 sm:px-6 lg:px-10 max-w-[1440px] mx-auto space-y-5">
@@ -555,11 +600,11 @@ export default function ProfilePage() {
                     </div>
                   </div>
 
-                  <div className="sm:col-span-2 bg-[#111C2E] border border-[#18263B] border-l-[3px] border-l-cyan-400 rounded-[10px] px-3.5 py-3">
+                  <div className="sm:col-span-2 min-w-0 bg-[#111C2E] border border-[#18263B] border-l-[3px] border-l-cyan-400 rounded-[10px] px-3.5 py-3 overflow-hidden">
                     <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
                       Lời nhắn
                     </span>
-                    <p className="text-[15px] font-medium text-white mt-1 leading-snug">
+                    <p className="text-[15px] font-medium text-white mt-1 leading-snug whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                       {squadProfile?.description
                         ? `“${squadProfile.description}”`
                         : '“Đang tìm đồng đội leo rank cùng GameTrust!”'}
@@ -742,14 +787,53 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Friends & Clan Coming-Soon Slot */}
-            <div
-              style={SLOT_STYLE}
-              className="flex-1 min-h-[90px] border border-dashed border-[#29384D] rounded-xl flex items-center justify-center px-4 text-[#A7B4C7]"
-            >
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
-                Bạn bè &amp; Tổ đội · Sắp ra mắt
-              </span>
+            {/* Friends list: click a friend to open the private conversation. */}
+            <div className="flex-1 min-h-[150px] bg-[#111C2E] border border-[#18263B] rounded-xl p-4 sm:p-5">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-400">
+                  <Users size={14} /> Bạn bè
+                </span>
+                <span className="rounded-full border border-[#29384D] bg-[#0B1220] px-2 py-0.5 font-mono text-[10px] text-[#A7B4C7]">
+                  {friends.length}
+                </span>
+              </div>
+
+              {loadingFriends ? (
+                <p className="py-5 text-center font-mono text-[11px] text-[#A7B4C7]">Đang tải danh sách bạn bè...</p>
+              ) : friends.length === 0 ? (
+                <div style={SLOT_STYLE} className="rounded-lg border border-dashed border-[#29384D] px-4 py-6 text-center">
+                  <p className="font-mono text-[11px] text-[#A7B4C7]">Chưa có bạn bè.</p>
+                  <p className="mt-1 text-[11px] text-gray-500">Kết bạn từ hồ sơ người chơi trong phòng Voice.</p>
+                </div>
+              ) : (
+                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  {friends.map((friend) => (
+                    <button
+                      key={friend.userId}
+                      type="button"
+                      onClick={() => setSelectedFriend(friend)}
+                      className="group flex w-full items-center gap-3 rounded-xl border border-[#18263B] bg-[#0B1220] p-3 text-left transition-colors hover:border-cyan-500/50 hover:bg-cyan-950/20"
+                      aria-label={`Mở chat riêng với ${friend.username}`}
+                    >
+                      <UserAvatar
+                        username={friend.username}
+                        avatarUrl={friend.avatarUrl}
+                        avatarDecoration={friend.avatarDecoration}
+                        isPremium={Boolean(friend.premium)}
+                        size="sm"
+                        shape="rounded"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-orbitron text-xs font-bold text-white">{friend.username}</span>
+                        <span className="mt-0.5 block font-mono text-[10px] text-[#A7B4C7]">
+                          Uy tín {friend.reputationScore ?? 100}/100{friend.premium ? ' · Premium' : ''}
+                        </span>
+                      </span>
+                      <MessageCircle size={17} className="shrink-0 text-cyan-400 transition-transform group-hover:scale-110" />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

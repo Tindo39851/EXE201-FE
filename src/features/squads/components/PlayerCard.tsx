@@ -146,7 +146,7 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({
       </div>
 
       {/* Description */}
-      <p className="text-sm text-gt-text-dim leading-relaxed line-clamp-2 min-h-[42px] group-hover:text-gt-text transition-colors">
+      <p className="text-sm text-gt-text-dim leading-relaxed line-clamp-2 min-h-[42px] break-words [overflow-wrap:anywhere] group-hover:text-gt-text transition-colors">
         {player.description}
       </p>
 

@@ -357,6 +357,12 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
       return;
     }
 
+    const trimmedBio = bio.trim();
+    if (trimmedBio.length > 160) {
+      setErrorMsg('Lời giới thiệu không được vượt quá 160 ký tự.');
+      return;
+    }
+
     setSaving(true);
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -369,7 +375,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
         roles: selectedRoles,
         region,
         micAvailable,
-        bio,
+        bio: trimmedBio,
         lookingForSquad,
       });
 

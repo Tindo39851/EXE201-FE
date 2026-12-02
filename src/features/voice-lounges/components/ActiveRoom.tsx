@@ -15,8 +15,9 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import { ConnectionState, Participant } from 'livekit-client';
+import { ConnectionState, Participant, RemoteParticipant, Track } from 'livekit-client';
 import { PlayerSlot, type PlayerSlotDensity } from './PlayerSlot';
+import { PlayerProfileModal } from '@/features/connections/components/PlayerProfileModal';
 import { RoomChat } from './RoomChat';
 import { VoiceControls } from './VoiceControls';
 import { useVoiceRoom } from '../hooks/useVoiceRoom';
@@ -43,16 +44,23 @@ function formatConnectionQuality(raw?: unknown): string {
   return 'Đang kết nối...';
 }
 
-const participantToMember = (participant: Participant, ownerId?: string): VoiceMember => ({
+const participantToMember = (
+  participant: Participant,
+  ownerId?: string,
+  ownerUsername?: string
+): VoiceMember => ({
   id: participant.sid,
   userId: participant.identity,
   username: participant.name || participant.identity,
   avatarLetter: (participant.name || participant.identity || 'U')[0].toUpperCase(),
   avatarColor: participant.isLocal ? '#22D3EE' : '#FFD700',
   muted: !participant.isMicrophoneEnabled,
+  deafened: participant.attributes.gametrustDeafened === 'true',
   isSpeaking: participant.isSpeaking,
   isCurrentUser: participant.isLocal,
-  isHost: participant.identity === ownerId,
+  isHost:
+    participant.identity === ownerId ||
+    Boolean(ownerUsername && (participant.name || participant.identity).toLowerCase() === ownerUsername.toLowerCase()),
   joinedAt: participant.joinedAt?.toISOString(),
   connectionQuality: formatConnectionQuality(participant.connectionQuality),
 });
@@ -70,6 +78,7 @@ const ConnectedRoomView: React.FC<{
     participants,
     isMuted,
     isDeafened,
+    outputVolume,
     mediaError,
     voiceStats,
     setIsRoomMinimized,
@@ -97,10 +106,17 @@ const ConnectedRoomView: React.FC<{
   const [renameDraft, setRenameDraft] = useState('');
   const [isSavingRename, setIsSavingRename] = useState(false);
   const [lockActionError, setLockActionError] = useState<string | null>(null);
+  const [kickingMemberId, setKickingMemberId] = useState<string | null>(null);
+  const [participantVolumes, setParticipantVolumes] = useState<Record<string, number>>({});
+  const previousParticipantVolumesRef = useRef<Record<string, number>>({});
+  const [selectedMember, setSelectedMember] = useState<VoiceMember | null>(null);
+
+  const syncedOwnerId = restRoom?.ownerId || initialRoom.ownerId;
+  const syncedOwnerUsername = restRoom?.ownerUsername || initialRoom.ownerUsername;
 
   const members = useMemo(
-    () => participants.map(participant => participantToMember(participant, initialRoom.ownerId)),
-    [participants, initialRoom.ownerId]
+    () => participants.map(participant => participantToMember(participant, syncedOwnerId, syncedOwnerUsername)),
+    [participants, syncedOwnerId, syncedOwnerUsername]
   );
 
   const currentRoom = useMemo<VoiceRoom>(() => ({
@@ -118,8 +134,63 @@ const ConnectedRoomView: React.FC<{
   }, [leaveRoom, onLeave]);
 
   const canManageRoom = Boolean(
-    user && (user.id === currentRoom.ownerId || user.role === 'ADMIN')
+    user && (
+      user.id === currentRoom.ownerId ||
+      user.username.toLowerCase() === currentRoom.ownerUsername?.toLowerCase() ||
+      user.role === 'ADMIN'
+    )
   );
+
+  useEffect(() => {
+    participants.forEach((participant) => {
+      if (!(participant instanceof RemoteParticipant)) return;
+      const individualVolume = participantVolumes[participant.identity] ?? 100;
+      participant.setVolume((individualVolume / 100) * outputVolume, Track.Source.Microphone);
+    });
+  }, [outputVolume, participantVolumes, participants]);
+
+  const handleParticipantVolumeChange = useCallback((participantIdentity: string, volume: number) => {
+    const normalized = Math.min(100, Math.max(0, Math.round(volume)));
+    if (normalized > 0) {
+      previousParticipantVolumesRef.current[participantIdentity] = normalized;
+    }
+    setParticipantVolumes((current) => ({ ...current, [participantIdentity]: normalized }));
+  }, []);
+
+  const handleToggleParticipantMute = useCallback((participantIdentity: string) => {
+    const currentVolume = participantVolumes[participantIdentity] ?? 100;
+    if (currentVolume > 0) {
+      previousParticipantVolumesRef.current[participantIdentity] = currentVolume;
+      handleParticipantVolumeChange(participantIdentity, 0);
+      return;
+    }
+    handleParticipantVolumeChange(
+      participantIdentity,
+      previousParticipantVolumesRef.current[participantIdentity] ?? 100
+    );
+  }, [handleParticipantVolumeChange, participantVolumes]);
+
+  const activeSelectedMember = useMemo(
+    () => selectedMember
+      ? members.find(member => member.userId === selectedMember.userId) || null
+      : null,
+    [members, selectedMember]
+  );
+
+  const handleKickMember = useCallback(async (member: VoiceMember) => {
+    if (!canManageRoom || member.isCurrentUser || kickingMemberId) return;
+    if (!window.confirm(`Mời ${member.username} ra khỏi phòng Voice?`)) return;
+    setKickingMemberId(member.userId);
+    setLockActionError(null);
+    try {
+      await voiceService.kickMember(currentRoom.id, member.userId);
+      await refreshRoom();
+    } catch (err) {
+      setLockActionError(getApiErrorMessage(err, `Không thể mời ${member.username} ra khỏi phòng.`));
+    } finally {
+      setKickingMemberId(null);
+    }
+  }, [canManageRoom, currentRoom.id, kickingMemberId, refreshRoom]);
 
   const handleToggleLock = useCallback(async () => {
     if (!canManageRoom || isTogglingLock) return;
@@ -424,7 +495,15 @@ const ConnectedRoomView: React.FC<{
             ) : (
               <div className={gridClassName}>
                 {members.map(member => (
-                  <PlayerSlot key={member.id} member={member} density={memberDensity} />
+                  <PlayerSlot
+                    key={member.id}
+                    member={member}
+                    density={memberDensity}
+                    canKick={canManageRoom && !member.isCurrentUser}
+                    isKicking={kickingMemberId === member.userId}
+                    onKick={() => void handleKickMember(member)}
+                    onOpenProfile={member.isCurrentUser ? undefined : () => setSelectedMember(member)}
+                  />
                 ))}
               </div>
             )}
@@ -460,6 +539,24 @@ const ConnectedRoomView: React.FC<{
           </div>
         )}
       </div>
+
+      <PlayerProfileModal
+        member={activeSelectedMember}
+        isOpen={Boolean(activeSelectedMember)}
+        onClose={() => setSelectedMember(null)}
+        canKick={Boolean(activeSelectedMember && canManageRoom && !activeSelectedMember.isCurrentUser)}
+        isKicking={Boolean(activeSelectedMember && kickingMemberId === activeSelectedMember.userId)}
+        onKick={() => {
+          if (activeSelectedMember) void handleKickMember(activeSelectedMember);
+        }}
+        localVolume={activeSelectedMember ? participantVolumes[activeSelectedMember.userId] ?? 100 : 100}
+        onLocalVolumeChange={(volume) => {
+          if (activeSelectedMember) handleParticipantVolumeChange(activeSelectedMember.userId, volume);
+        }}
+        onToggleLocalMute={() => {
+          if (activeSelectedMember) handleToggleParticipantMute(activeSelectedMember.userId);
+        }}
+      />
     </div>
   );
 };

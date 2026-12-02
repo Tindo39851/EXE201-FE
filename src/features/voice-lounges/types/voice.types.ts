@@ -7,6 +7,7 @@ export interface VoiceMember {
   role?: string;
   rank?: string;
   muted?: boolean;
+  deafened?: boolean;
   isHost?: boolean;
   isSpeaking?: boolean;
   isCurrentUser?: boolean;
