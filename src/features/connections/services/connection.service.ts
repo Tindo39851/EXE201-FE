@@ -27,6 +27,10 @@ export const connectionService = {
     return response.data;
   },
 
+  async removeFriend(userId: string): Promise<void> {
+    await apiClient.delete(`/connections/friends/${userId}`);
+  },
+
   async getMessages(userId: string): Promise<DirectMessage[]> {
     const response = await apiClient.get<DirectMessage[]>(`/connections/conversations/${userId}/messages`);
     return response.data;

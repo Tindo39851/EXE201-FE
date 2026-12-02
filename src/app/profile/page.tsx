@@ -31,6 +31,7 @@ import {
   Trophy,
   MessageCircle,
   Users,
+  UserMinus,
 } from 'lucide-react';
 
 const SLOT_STYLE = {
@@ -50,6 +51,7 @@ export default function ProfilePage() {
   const [squadModalOpen, setSquadModalOpen] = useState(false);
   const [friends, setFriends] = useState<FriendProfile[]>([]);
   const [loadingFriends, setLoadingFriends] = useState(true);
+  const [removingFriendId, setRemovingFriendId] = useState<string | null>(null);
   const [selectedFriend, setSelectedFriend] = useState<FriendProfile | null>(null);
 
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
@@ -82,6 +84,22 @@ export default function ProfilePage() {
       setLoadingFriends(false);
     }
   }, [user]);
+
+  const handleRemoveFriend = async (friend: FriendProfile) => {
+    if (!window.confirm(`Bạn có chắc muốn xóa ${friend.username} khỏi danh sách bạn bè?`)) return;
+
+    setRemovingFriendId(friend.userId);
+    try {
+      await connectionService.removeFriend(friend.userId);
+      setFriends((current) => current.filter((item) => item.userId !== friend.userId));
+      setSelectedFriend((current) => current?.userId === friend.userId ? null : current);
+      window.dispatchEvent(new CustomEvent('friends:updated'));
+    } catch {
+      window.alert('Không thể xóa bạn bè lúc này. Vui lòng thử lại.');
+    } finally {
+      setRemovingFriendId(null);
+    }
+  };
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -808,29 +826,43 @@ export default function ProfilePage() {
               ) : (
                 <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
                   {friends.map((friend) => (
-                    <button
+                    <div
                       key={friend.userId}
-                      type="button"
-                      onClick={() => setSelectedFriend(friend)}
-                      className="group flex w-full items-center gap-3 rounded-xl border border-[#18263B] bg-[#0B1220] p-3 text-left transition-colors hover:border-cyan-500/50 hover:bg-cyan-950/20"
-                      aria-label={`Mở chat riêng với ${friend.username}`}
+                      className="flex w-full items-center gap-2 rounded-xl border border-[#18263B] bg-[#0B1220] p-2.5 transition-colors hover:border-cyan-500/50"
                     >
-                      <UserAvatar
-                        username={friend.username}
-                        avatarUrl={friend.avatarUrl}
-                        avatarDecoration={friend.avatarDecoration}
-                        isPremium={Boolean(friend.premium)}
-                        size="sm"
-                        shape="rounded"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-orbitron text-xs font-bold text-white">{friend.username}</span>
-                        <span className="mt-0.5 block font-mono text-[10px] text-[#A7B4C7]">
-                          Uy tín {friend.reputationScore ?? 100}/100{friend.premium ? ' · Premium' : ''}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFriend(friend)}
+                        className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg p-0.5 text-left"
+                        aria-label={`Mở chat riêng với ${friend.username}`}
+                      >
+                        <UserAvatar
+                          username={friend.username}
+                          avatarUrl={friend.avatarUrl}
+                          avatarDecoration={friend.avatarDecoration}
+                          isPremium={Boolean(friend.premium)}
+                          size="sm"
+                          shape="rounded"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-orbitron text-xs font-bold text-white">{friend.username}</span>
+                          <span className="mt-0.5 block font-mono text-[10px] text-[#A7B4C7]">
+                            Uy tín {friend.reputationScore ?? 100}/100{friend.premium ? ' · Premium' : ''}
+                          </span>
                         </span>
-                      </span>
-                      <MessageCircle size={17} className="shrink-0 text-cyan-400 transition-transform group-hover:scale-110" />
-                    </button>
+                        <MessageCircle size={17} className="shrink-0 text-cyan-400 transition-transform group-hover:scale-110" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleRemoveFriend(friend)}
+                        disabled={removingFriendId === friend.userId}
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-rose-500/30 text-rose-300 transition-colors hover:border-rose-400 hover:bg-rose-500/10 hover:text-rose-200 disabled:cursor-wait disabled:opacity-50"
+                        aria-label={`Xóa ${friend.username} khỏi danh sách bạn bè`}
+                        title="Xóa bạn"
+                      >
+                        <UserMinus size={16} />
+                      </button>
+                    </div>
                   ))}
                 </div>
               )}
