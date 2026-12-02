@@ -441,9 +441,10 @@ export default function Navbar() {
                 {user.isPremium ? (
                   <button
                     type="button"
-                    onClick={() => setPremiumOpen(true)}
-                    title={`Hội viên Premium đến ${user.premiumExpiresAt ? new Date(user.premiumExpiresAt).toLocaleDateString('vi-VN') : '30 ngày'} — bấm để gia hạn`}
-                    className="flex items-center gap-1 px-2.5 py-1 bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/80 text-yellow-300 rounded-sm cyber-cut-sm shadow-[0_0_12px_rgba(250,204,21,0.4)] font-orbitron text-xs font-black cursor-pointer"
+                    disabled
+                    aria-disabled="true"
+                    title={`Tài khoản đã kích hoạt Premium${user.premiumExpiresAt ? ` đến ${new Date(user.premiumExpiresAt).toLocaleDateString('vi-VN')}` : ''}`}
+                    className="flex items-center gap-1 px-2.5 py-1 bg-yellow-400/15 border border-yellow-400/80 text-yellow-300 rounded-sm cyber-cut-sm shadow-[0_0_12px_rgba(250,204,21,0.4)] font-orbitron text-xs font-black cursor-not-allowed opacity-95"
                   >
                     <Crown size={13} className="text-yellow-400" />
                     <span>PREMIUM</span>

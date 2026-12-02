@@ -400,7 +400,6 @@ export const ActiveRoom: React.FC<ActiveRoomProps> = ({
       <VoiceStatus
         icon={<LoaderCircle className="w-7 h-7 animate-spin" />}
         title="Đang kết nối voice room"
-        detail="Đang xin token WebRTC an toàn từ backend..."
       />
     );
   }
@@ -439,7 +438,7 @@ const VoiceStatus = ({
 }: {
   icon: React.ReactNode;
   title: string;
-  detail: string;
+  detail?: string;
   action?: () => void;
 }) => (
   <div className="min-h-[520px] rounded-2xl border border-gray-800 bg-[#0B1220] flex items-center justify-center p-8">
@@ -448,7 +447,7 @@ const VoiceStatus = ({
         {icon}
       </div>
       <h2 className="font-orbitron font-bold text-white">{title}</h2>
-      <p className="text-sm text-gray-400">{detail}</p>
+      {detail && <p className="text-sm text-gray-400">{detail}</p>}
       {action && (
         <button
           onClick={action}

@@ -391,7 +391,10 @@ export const VoiceLoungesSection: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-2xl border border-gt-cyan/30 bg-[#111C2E] p-5 sm:p-6 mb-7 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+        <div
+          data-keep-dark={selectedGameBanner ? 'true' : undefined}
+          className="relative overflow-hidden rounded-2xl border border-gt-cyan/30 bg-[#111C2E] p-5 sm:p-6 mb-7 shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+        >
           {selectedGameBanner && (
             <>
               <Image

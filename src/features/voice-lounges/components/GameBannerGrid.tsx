@@ -163,6 +163,7 @@ export const GameBannerGrid: React.FC<GameBannerGridProps> = ({
               >
                 {/* Portrait Cover Art */}
                 <div
+                  data-keep-dark="true"
                   className={`relative aspect-[3/4] w-full rounded-2xl overflow-hidden border border-gray-800/90 bg-[#111C2E] transition-all duration-300 group-hover:-translate-y-1 ${
                     meta?.accentClass ?? 'group-hover:border-gt-cyan/70'
                   }`}

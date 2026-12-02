@@ -7,6 +7,7 @@ import {
   Loader2, RefreshCw, ShieldCheck, Sparkles, X, Zap,
 } from 'lucide-react';
 import { getApiErrorMessage } from '@/services/api-client';
+import { useAuth } from '@/contexts/AuthContext';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { walletService } from '@/features/wallet/services/wallet.service';
 import type { PayOSCheckoutData } from '@/features/wallet/types/wallet.types';
@@ -18,6 +19,8 @@ interface PremiumModalProps {
 }
 
 export const PremiumModal: React.FC<PremiumModalProps> = ({ isOpen, onClose, onSuccess }) => {
+  const { user } = useAuth();
+  const isAlreadyPremium = Boolean(user?.isPremium);
   const [checkout, setCheckout] = useState<PayOSCheckoutData | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -81,6 +84,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({ isOpen, onClose, onS
   if (!isOpen) return null;
 
   const createCheckout = async () => {
+    if (isAlreadyPremium) return;
     setErrorMsg(null);
     setSubmitting(true);
     try {
@@ -147,9 +151,37 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({ isOpen, onClose, onS
                 <Benefit icon={ShieldCheck} title="Huy hiệu Gold VIP" description="Hiển thị nổi bật tại phòng Voice và hồ sơ." />
               </div>
 
+              {isAlreadyPremium && !checkout && (
+                <div className="p-3.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 text-emerald-300 text-xs flex items-center gap-2">
+                  <Check size={16} className="shrink-0" />
+                  <span>
+                    Tài khoản của bạn đang là hội viên <strong>Premium</strong>
+                    {user?.premiumExpiresAt
+                      ? ` (hiệu lực đến ${new Date(user.premiumExpiresAt).toLocaleDateString('vi-VN')})`
+                      : ''}
+                    . Không cần mua lại gói này.
+                  </span>
+                </div>
+              )}
+
               {!checkout && (
-                <button type="button" onClick={() => void createCheckout()} disabled={submitting} className="w-full py-3.5 bg-gradient-to-r from-yellow-500 to-amber-400 hover:from-yellow-400 hover:to-amber-300 text-black font-heading font-extrabold text-sm uppercase tracking-wider rounded-lg transition-all shadow-[0_0_25px_rgba(250,204,21,0.35)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">
-                  {submitting ? <><Loader2 size={17} className="animate-spin" /> Đang tạo mã PayOS...</> : <><Crown size={17} /> Thanh toán Premium ngay <ArrowRight size={16} /></>}
+                <button
+                  type="button"
+                  onClick={() => void createCheckout()}
+                  disabled={submitting || isAlreadyPremium}
+                  className={`w-full py-3.5 font-heading font-extrabold text-sm uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 ${
+                    isAlreadyPremium
+                      ? 'bg-gray-800 border border-emerald-500/40 text-emerald-400 cursor-not-allowed opacity-75'
+                      : 'bg-gradient-to-r from-yellow-500 to-amber-400 hover:from-yellow-400 hover:to-amber-300 text-black shadow-[0_0_25px_rgba(250,204,21,0.35)] cursor-pointer disabled:opacity-50'
+                  }`}
+                >
+                  {isAlreadyPremium ? (
+                    <><Check size={17} /> Đã kích hoạt Premium</>
+                  ) : submitting ? (
+                    <><Loader2 size={17} className="animate-spin" /> Đang tạo mã PayOS...</>
+                  ) : (
+                    <><Crown size={17} /> Thanh toán Premium ngay <ArrowRight size={16} /></>
+                  )}
                 </button>
               )}
             </div>

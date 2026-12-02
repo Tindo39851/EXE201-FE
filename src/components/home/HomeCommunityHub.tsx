@@ -270,6 +270,7 @@ export const HomeCommunityHub: React.FC = () => {
                 <button
                   key={game.id}
                   type="button"
+                  data-keep-dark="true"
                   onClick={() =>
                     setSelectedGame(prev => (prev === game.id ? 'all' : game.id))
                   }
