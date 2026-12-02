@@ -243,6 +243,7 @@ export const HomeCommunityHub: React.FC = () => {
                       alt={game.name}
                       width={34}
                       height={44}
+                      unoptimized
                       className="w-8 h-10 rounded-lg object-cover border border-gray-700 shrink-0"
                     />
                     <div className="min-w-0">

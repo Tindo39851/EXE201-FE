@@ -33,6 +33,15 @@ interface ActiveRoomProps {
   onLeave: () => void;
 }
 
+function formatConnectionQuality(raw?: unknown): string {
+  const q = String(raw || '').toLowerCase();
+  if (q === 'excellent') return 'Kết nối tốt';
+  if (q === 'good') return 'Ổn định';
+  if (q === 'poor') return 'Mạng yếu';
+  if (q === 'lost') return 'Mất kết nối';
+  return 'Đang kết nối...';
+}
+
 const participantToMember = (participant: Participant, ownerId?: string): VoiceMember => ({
   id: participant.sid,
   userId: participant.identity,
@@ -44,7 +53,7 @@ const participantToMember = (participant: Participant, ownerId?: string): VoiceM
   isCurrentUser: participant.isLocal,
   isHost: participant.identity === ownerId,
   joinedAt: participant.joinedAt?.toISOString(),
-  connectionQuality: String(participant.connectionQuality || 'unknown').toUpperCase(),
+  connectionQuality: formatConnectionQuality(participant.connectionQuality),
 });
 
 const ConnectedRoomView: React.FC<{
