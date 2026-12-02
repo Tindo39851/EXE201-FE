@@ -22,7 +22,6 @@ import {
   Radio,
   Clock,
   TrendingUp,
-  Sparkles,
   Plus,
   Trash2,
   X,
@@ -474,66 +473,65 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-[#0B1220] text-gt-text font-rajdhani selection:bg-gt-yellow selection:text-black flex flex-col">
       {/* TOP HEADER */}
-      <header className="fixed top-0 left-0 w-full z-50 bg-[#111C2E]/95 backdrop-blur-xl border-b border-gt-yellow/30">
-        <div className="h-[2px] w-full bg-gradient-to-r from-gt-yellow via-amber-500 to-gt-yellow shadow-[0_0_12px_rgba(255,215,0,0.5)]"></div>
+      <header className="fixed top-0 left-0 w-full z-50 bg-[#111C2E]/95 backdrop-blur-xl border-b border-[#29384D]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          
+
           {/* Brand */}
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 flex items-center justify-center bg-gt-yellow/20 border border-gt-yellow cyber-cut-sm shadow-[0_0_15px_rgba(255,215,0,0.4)]">
-              <ShieldCheck size={20} className="text-gt-yellow" />
+            <div className="w-9 h-9 flex items-center justify-center bg-amber-400/15 border border-amber-400/50 rounded-lg">
+              <ShieldCheck size={18} className="text-amber-400" />
             </div>
             <div>
-              <div className="font-orbitron font-extrabold text-base sm:text-lg text-white tracking-widest flex items-center gap-2">
-                GAMETRUST
-                <span className="px-1.5 py-0.2 bg-gt-yellow text-black font-mono text-[10px] font-black rounded-xs tracking-wider">
-                  ROOT ADMIN
+              <div className="font-heading font-semibold text-base text-white flex items-center gap-2">
+                GameTrust
+                <span className="px-2 py-0.5 bg-amber-400/15 border border-amber-400/40 text-amber-300 font-mono text-[10px] font-medium rounded-md">
+                  Quản trị
                 </span>
               </div>
-              <div className="font-mono text-[9px] text-gt-text-dim tracking-wider uppercase -mt-0.5">
-                {'// CENTRAL OVERSIGHT & SECURITY PANEL'}
+              <div className="font-mono text-[11px] text-gt-text-dim -mt-0.5">
+                Bảng điều khiển vận hành
               </div>
             </div>
           </div>
 
           {/* System Telemetry */}
-          <div className="hidden lg:flex items-center gap-4 font-mono text-xs">
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-black/60 border border-gt-border rounded-xs">
-              <span className="w-2 h-2 rounded-full bg-gt-green animate-pulse"></span>
-              <span className="text-gt-green">CORE SYSTEM: 100% HEALTH</span>
+          <div className="hidden lg:flex items-center gap-3 font-mono text-xs">
+            <div className="flex items-center gap-1.5 px-3 py-1 bg-[#0B1220] border border-[#29384D] rounded-lg">
+              <span className="w-2 h-2 rounded-full bg-gt-green"></span>
+              <span className="text-gt-green">Hệ thống ổn định</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-black/60 border border-gt-border rounded-xs text-gt-text-dim">
-              <span>DATABASE: CONNECTED</span>
+            <div className="flex items-center gap-1.5 px-3 py-1 bg-[#0B1220] border border-[#29384D] rounded-lg text-gt-text-dim">
+              <span>Database: Kết nối</span>
             </div>
           </div>
 
           {/* Admin User Info & Actions */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-3">
             <div className="hidden sm:flex flex-col text-right">
-              <span className="font-orbitron font-bold text-xs text-white uppercase tracking-wider">
+              <span className="font-heading font-semibold text-xs text-white">
                 {user.username}
               </span>
-              <span className="font-mono text-[9px] text-gt-yellow font-bold tracking-wider">
-                SUPREME CLEARANCE
+              <span className="font-mono text-[10px] text-amber-400">
+                Admin hệ thống
               </span>
             </div>
 
             <Link
               href="/"
-              title="View Public Matchmaking Grid"
-              className="flex items-center gap-1 px-2.5 py-1.5 bg-gt-bg-card hover:bg-white/10 text-gt-text-dim hover:text-white border border-gt-border font-mono text-xs rounded-sm transition-all"
+              title="Xem trang công khai"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0B1220] hover:bg-white/[0.06] text-gt-text-dim hover:text-white border border-[#29384D] font-sans text-xs rounded-lg transition-colors"
             >
               <ExternalLink size={12} />
-              <span className="hidden md:inline">Public Site</span>
+              <span className="hidden md:inline">Trang chủ</span>
             </Link>
 
             <button
               onClick={logout}
-              title="Terminate Admin Session"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-gt-red/20 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/60 font-orbitron text-xs font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_10px_rgba(255,42,77,0.2)] active:scale-95"
+              title="Đăng xuất"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-gt-red/15 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/50 font-sans text-xs font-medium rounded-lg transition-colors cursor-pointer"
             >
               <LogOut size={13} />
-              <span>LOGOUT</span>
+              <span>Đăng xuất</span>
             </button>
           </div>
         </div>
@@ -561,24 +559,24 @@ export default function AdminPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-sm font-mono text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0 ${
+                className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg font-sans text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-gradient-to-r from-gt-yellow/20 to-amber-500/10 border-l-2 border-gt-yellow text-gt-yellow font-bold shadow-[0_0_10px_rgba(255,215,0,0.15)]'
+                    ? 'bg-amber-400/15 border-l-2 border-amber-400 text-amber-300 font-semibold'
                     : 'text-gt-text-dim hover:text-white hover:bg-white/[0.03] border-l-2 border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className={isActive ? 'text-gt-yellow' : 'text-gt-text-dim'}>
+                  <span className={isActive ? 'text-amber-400' : 'text-gt-text-dim'}>
                     {tab.icon}
                   </span>
                   <span>{tab.label}</span>
                 </div>
                 {tab.badge && (
                   <span
-                    className={`ml-2 px-1.5 py-0.2 text-[9px] font-bold rounded-xs ${
+                    className={`ml-2 px-1.5 py-0.5 text-[10px] font-mono font-medium rounded-md ${
                       isActive
-                        ? 'bg-gt-yellow text-black'
-                        : 'bg-gt-border text-gt-text-dim'
+                        ? 'bg-amber-400 text-black'
+                        : 'bg-[#18263B] text-gt-text-dim'
                     }`}
                   >
                     {tab.badge}
@@ -589,14 +587,14 @@ export default function AdminPage() {
           })}
 
           <div className="hidden md:block mt-auto pt-6 border-t border-gt-border/40 space-y-2">
-            <div className="p-3 bg-[#111C2E] border border-gt-border rounded-sm">
-              <div className="flex items-center gap-2 text-gt-green font-mono text-[11px] mb-1">
-                <Radio size={12} className="animate-pulse" />
-                <span>DAEMON ACTIVE</span>
+            <div className="p-3 bg-[#111C2E] border border-[#29384D] rounded-xl">
+              <div className="flex items-center gap-2 text-gt-green font-mono text-xs mb-1">
+                <Radio size={12} />
+                <span>Dịch vụ đang chạy</span>
               </div>
-              <div className="font-mono text-[10px] text-gt-text-dim">
-                Port 5000 (Spring Boot)<br />
-                Port 27017 (Mongo Container)
+              <div className="font-mono text-[11px] text-gt-text-dim">
+                API: Spring Boot<br />
+                Database: MongoDB
               </div>
             </div>
           </div>
@@ -606,70 +604,69 @@ export default function AdminPage() {
         <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-6 overflow-y-auto">
           {/* TAB 1: OVERVIEW TELEMETRY */}
           {activeTab === 'overview' && (
-            <div className="space-y-6 animate-fadeIn">
+            <div className="space-y-6">
               <div>
-                <div className="section-label text-gt-yellow mb-1 font-mono text-xs uppercase tracking-widest flex items-center gap-2">
-                  <Terminal size={14} />
-                  <span>COMMAND TELEMETRY // REAL-TIME METRICS</span>
+                <div className="section-label text-amber-400 mb-1 flex items-center gap-2">
+                  <Terminal size={13} />
+                  <span>Tổng quan vận hành</span>
                 </div>
-                <h1 className="font-orbitron text-2xl md:text-3xl font-black uppercase text-white tracking-widest flex items-center gap-2">
-                  SYSTEM OVERVIEW
-                  <Sparkles size={22} className="text-gt-yellow" />
+                <h1 className="font-heading text-2xl md:text-3xl font-semibold text-white">
+                  Tổng quan hệ thống
                 </h1>
               </div>
 
               {/* KPI Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm cyber-cut-sm">
-                  <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
+                <div className="bg-[#111C2E] border border-[#29384D] p-4 rounded-xl">
+                  <div className="flex items-center justify-between text-gt-text-dim text-xs mb-1">
                     <span>Tổng thành viên</span>
                     <Users size={16} className="text-gt-cyan" />
                   </div>
-                  <div className="font-orbitron text-3xl font-black text-white">
+                  <div className="font-heading text-2xl sm:text-3xl font-semibold text-white tabular-nums">
                     {users.length}
                   </div>
-                  <div className="font-mono text-[10px] text-gt-green mt-1 flex items-center gap-1">
+                  <div className="font-mono text-[11px] text-gt-green mt-1 flex items-center gap-1 tabular-nums">
                     <TrendingUp size={11} />
-                    <span>{activeCount} Active ({users.length > 0 ? Math.round((activeCount / users.length) * 100) : 100}%)</span>
+                    <span>{activeCount} hoạt động ({users.length > 0 ? Math.round((activeCount / users.length) * 100) : 100}%)</span>
                   </div>
                 </div>
 
-                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm cyber-cut-sm">
-                  <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
-                    <span>Live Tournaments</span>
-                    <Trophy size={16} className="text-gt-yellow" />
+                <div className="bg-[#111C2E] border border-[#29384D] p-4 rounded-xl">
+                  <div className="flex items-center justify-between text-gt-text-dim text-xs mb-1">
+                    <span>Giải đấu</span>
+                    <Trophy size={16} className="text-amber-400" />
                   </div>
-                  <div className="font-orbitron text-3xl font-black text-gt-yellow">
-                    3
+                  <div className="font-heading text-2xl sm:text-3xl font-semibold text-amber-400 tabular-nums">
+                    {tournaments.length}
                   </div>
-                  <div className="font-mono text-[10px] text-gt-text-dim mt-1">
-                    2 Upcoming • 1 Ongoing
+                  <div className="font-mono text-[11px] text-gt-text-dim mt-1">
+                    Đang quản lý
                   </div>
                 </div>
 
-                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm cyber-cut-sm">
-                  <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
-                    <span>Platform Toxicity</span>
+                <div className="bg-[#111C2E] border border-[#29384D] p-4 rounded-xl">
+                  <div className="flex items-center justify-between text-gt-text-dim text-xs mb-1">
+                    <span>Phiếu chờ xử lý</span>
                     <AlertTriangle size={16} className="text-gt-green" />
                   </div>
-                  <div className="font-orbitron text-3xl font-black text-gt-green">
-                    0.4%
+                  <div className="font-heading text-2xl sm:text-3xl font-semibold text-gt-green tabular-nums">
+                    {reports.filter(r => r.status === 'PENDING').length}
                   </div>
-                  <div className="font-mono text-[10px] text-gt-text-dim mt-1">
-                    Reputation Average: 98.4 REP
+                  <div className="font-mono text-[11px] text-gt-text-dim mt-1">
+                    Tổng {reports.length} báo cáo
                   </div>
                 </div>
 
-                <div className="bg-[#111C2E] border border-gt-border p-4 rounded-sm cyber-cut-sm">
-                  <div className="flex items-center justify-between text-gt-text-dim font-mono text-xs uppercase mb-1">
-                    <span>Sanctioned / Ban</span>
+                <div className="bg-[#111C2E] border border-[#29384D] p-4 rounded-xl">
+                  <div className="flex items-center justify-between text-gt-text-dim text-xs mb-1">
+                    <span>Tài khoản bị khóa</span>
                     <Ban size={16} className="text-gt-red" />
                   </div>
-                  <div className="font-orbitron text-3xl font-black text-gt-red">
+                  <div className="font-heading text-2xl sm:text-3xl font-semibold text-gt-red tabular-nums">
                     {bannedCount}
                   </div>
-                  <div className="font-mono text-[10px] text-gt-text-dim mt-1">
-                    Accounts restricted
+                  <div className="font-mono text-[11px] text-gt-text-dim mt-1">
+                    Đang bị hạn chế
                   </div>
                 </div>
               </div>
@@ -773,8 +770,8 @@ export default function AdminPage() {
                     Đang hiển thị <span className="text-white font-bold">{filteredUsers.length}</span> tài khoản đã đăng ký
                   </div>
                   <div className="flex items-center gap-2 font-mono text-xs text-gt-text-dim">
-                    <Activity size={14} className="text-gt-cyan animate-pulse" />
-                    <span>ĐỒNG BỘ TRỰC TIẾP</span>
+                    <Activity size={14} className="text-gt-cyan" />
+                    <span>Đồng bộ trực tiếp</span>
                   </div>
                 </div>
 
@@ -851,11 +848,11 @@ export default function AdminPage() {
                                 <div className="inline-flex items-center gap-2">
                                   <button
                                     onClick={() => handleOpenEditUser(u)}
-                                    title="Edit Clearance & Reputation"
-                                    className="flex items-center gap-1 px-2.5 py-1 bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/50 font-mono text-[10px] font-bold uppercase rounded-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(34,211,238,0.2)]"
+                                    title="Điều chỉnh quyền hạn & điểm uy tín"
+                                    className="flex items-center gap-1 px-2.5 py-1 bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/50 font-mono text-xs font-medium rounded-md transition-colors cursor-pointer"
                                   >
                                     <Sliders size={11} />
-                                    <span>EDIT</span>
+                                    <span>Sửa</span>
                                   </button>
 
                                   <button
@@ -900,22 +897,22 @@ export default function AdminPage() {
 
                 <button
                   onClick={() => setIsCreateTournOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-gt-yellow to-amber-500 text-black font-orbitron text-xs font-black uppercase rounded-sm cyber-cut-sm shadow-[0_0_15px_rgba(255,215,0,0.3)] hover:shadow-[0_0_25px_rgba(255,215,0,0.5)] transition-all cursor-pointer active:scale-95"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-amber-400 hover:bg-amber-300 text-black font-sans text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                 >
                   <Plus size={15} />
-                  <span>CREATE TOURNAMENT</span>
+                  <span>Tạo giải đấu</span>
                 </button>
               </div>
 
               {/* Tournament Oversight Table */}
-              <div className="bg-[#111C2E] border border-gt-border p-6 rounded-sm space-y-4">
+              <div className="bg-[#111C2E] border border-[#29384D] p-6 rounded-xl space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
                   <div className="font-mono text-xs text-gt-text-dim">
-                    Managing <span className="text-white font-bold">{tournaments.length}</span> active tournaments
+                    Đang quản lý <span className="text-white font-semibold tabular-nums">{tournaments.length}</span> giải đấu
                   </div>
                   <div className="flex items-center gap-2 font-mono text-xs text-gt-text-dim">
-                    <Activity size={14} className="text-gt-yellow animate-pulse" />
-                    <span>STATUS SYNC</span>
+                    <Activity size={14} className="text-amber-400" />
+                    <span>Trạng thái đồng bộ</span>
                   </div>
                 </div>
 
@@ -944,7 +941,7 @@ export default function AdminPage() {
                         {tournaments.map((t) => {
                           const statusColors: Record<string, string> = {
                             UPCOMING: 'border-gt-cyan/50 bg-gt-cyan/15 text-gt-cyan',
-                            ONGOING: 'border-gt-green/50 bg-gt-green/15 text-gt-green animate-pulse',
+                            ONGOING: 'border-gt-green/50 bg-gt-green/15 text-gt-green',
                             COMPLETED: 'border-gt-border bg-white/5 text-gt-text-dim',
                             CANCELLED: 'border-gt-red/50 bg-gt-red/15 text-gt-red',
                           };
@@ -1021,8 +1018,8 @@ export default function AdminPage() {
 
               {/* CREATE TOURNAMENT MODAL */}
               {isCreateTournOpen && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-                  <div className="relative z-10 w-full max-w-lg bg-[#111C2E] border-2 border-gt-yellow p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,215,0,0.3)]">
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+                  <div className="relative z-10 w-full max-w-lg bg-[#111C2E] border border-[#29384D] p-6 sm:p-8 rounded-2xl shadow-2xl">
                     <button
                       onClick={() => setIsCreateTournOpen(false)}
                       className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-yellow p-1 transition-colors cursor-pointer"
@@ -1146,9 +1143,9 @@ export default function AdminPage() {
                         <button
                           type="submit"
                           disabled={submittingTourn}
-                          className="px-5 py-2 bg-gradient-to-r from-gt-yellow to-amber-500 text-black font-orbitron font-bold uppercase rounded-sm cyber-cut-sm shadow-[0_0_15px_rgba(255,215,0,0.3)] hover:shadow-[0_0_20px_rgba(255,215,0,0.5)] transition-all cursor-pointer disabled:opacity-60"
+                          className="px-5 py-2 bg-amber-400 hover:bg-amber-300 text-black font-sans font-semibold text-xs rounded-lg transition-colors cursor-pointer disabled:opacity-60"
                         >
-                          {submittingTourn ? 'CREATING...' : 'CONFIRM & LAUNCH'}
+                          {submittingTourn ? 'Đang tạo...' : 'Xác nhận & Tạo giải'}
                         </button>
                       </div>
                     </form>
@@ -1189,8 +1186,8 @@ export default function AdminPage() {
                     Tracking <span className="text-white font-bold">{reports.length}</span> disciplinary incident tickets
                   </div>
                   <div className="flex items-center gap-2 font-mono text-xs text-gt-text-dim">
-                    <Activity size={14} className="text-gt-red animate-pulse" />
-                    <span>MODERATION QUEUE LIVE</span>
+                    <Activity size={14} className="text-gt-red" />
+                    <span>Hàng đợi kiểm duyệt</span>
                   </div>
                 </div>
 
@@ -1220,9 +1217,9 @@ export default function AdminPage() {
                           const isPending = r.status === 'PENDING';
                           const typeBadge: Record<string, string> = {
                             TOXICITY: 'border-gt-red/60 bg-gt-red/15 text-gt-red',
-                            CHEATING: 'border-gt-red bg-gt-red/25 text-gt-red font-black animate-pulse',
-                            PROFANITY: 'border-gt-red/60 bg-gt-red/20 text-gt-red font-bold',
-                            SCAM_SPAM: 'border-amber-500/60 bg-amber-500/15 text-amber-300 font-bold',
+                            CHEATING: 'border-gt-red bg-gt-red/20 text-gt-red font-semibold',
+                            PROFANITY: 'border-gt-red/60 bg-gt-red/20 text-gt-red font-semibold',
+                            SCAM_SPAM: 'border-amber-500/60 bg-amber-500/15 text-amber-300 font-semibold',
                             TOS_VIOLATION: 'border-gt-red/60 bg-gt-red/15 text-gt-red',
                             AFK: 'border-gt-yellow/60 bg-gt-yellow/15 text-gt-yellow',
                             GRIEFING: 'border-amber-500/60 bg-amber-500/15 text-amber-400',
@@ -1277,9 +1274,9 @@ export default function AdminPage() {
 
                               <td className="py-3.5 px-3">
                                 {isPending ? (
-                                  <span className="px-2 py-0.5 text-[10px] uppercase font-bold rounded-sm border border-gt-yellow/60 bg-gt-yellow/15 text-gt-yellow animate-pulse flex items-center gap-1 w-fit">
+                                  <span className="px-2 py-0.5 text-[10px] font-mono font-semibold rounded-md border border-gt-yellow/50 bg-gt-yellow/15 text-gt-yellow flex items-center gap-1 w-fit">
                                     <Clock size={11} />
-                                    <span>PENDING REVIEW</span>
+                                    <span>Chờ xử lý</span>
                                   </span>
                                 ) : r.status === 'RESOLVED' ? (
                                   <div>
@@ -1307,17 +1304,17 @@ export default function AdminPage() {
                                     <button
                                       onClick={() => handleAuditReportWithAi(r)}
                                       title="Thẩm định ticket này bằng AI Sentinel"
-                                      className="flex items-center gap-1 px-2.5 py-1 bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/60 font-mono text-[10px] font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(34,211,238,0.2)] active:scale-95"
+                                      className="flex items-center gap-1 px-2.5 py-1 bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/50 font-mono text-[11px] font-medium rounded-md transition-colors cursor-pointer"
                                     >
-                                      <Sparkles size={11} />
-                                      <span>AI AUDIT</span>
+                                      <ScanSearch size={11} />
+                                      <span>AI Audit</span>
                                     </button>
 
                                     <button
                                       onClick={() => handleResolveReport(r.id, 'PENALTY')}
                                       disabled={actingReportId === r.id}
                                       title="Trừ điểm uy tín (-20 điểm)"
-                                      className="flex items-center gap-1 px-2.5 py-1 bg-gt-yellow/15 hover:bg-gt-yellow text-gt-yellow hover:text-black border border-gt-yellow/60 font-mono text-[10px] font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(255,215,0,0.2)] active:scale-95"
+                                      className="flex items-center gap-1 px-2.5 py-1 bg-gt-yellow/15 hover:bg-gt-yellow text-gt-yellow hover:text-black border border-gt-yellow/50 font-mono text-[11px] font-medium rounded-md transition-colors cursor-pointer"
                                     >
                                       <Gavel size={11} />
                                       <span>-20 REP</span>
@@ -1327,10 +1324,10 @@ export default function AdminPage() {
                                       onClick={() => handleResolveReport(r.id, 'BAN')}
                                       disabled={actingReportId === r.id}
                                       title="Khóa / Cấm tài khoản"
-                                      className="flex items-center gap-1 px-2.5 py-1 bg-gt-red/20 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/60 font-mono text-[10px] font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(255,42,77,0.2)] active:scale-95"
+                                      className="flex items-center gap-1 px-2.5 py-1 bg-gt-red/15 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/50 font-mono text-[11px] font-medium rounded-md transition-colors cursor-pointer"
                                     >
                                       <UserX size={11} />
-                                      <span>BAN</span>
+                                      <span>Khóa TK</span>
                                     </button>
 
                                     <button
@@ -1451,10 +1448,10 @@ export default function AdminPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-[#111C2E] border border-gt-cyan/40 rounded-sm font-mono text-xs">
-                  <span className={`w-2 h-2 rounded-full ${aiStatus?.configured ? 'bg-gt-green animate-pulse' : 'bg-yellow-400'}`} />
-                  <span className="text-white font-bold">
-                    {aiStatus ? `${aiStatus.configured ? 'OPENAI ONLINE' : 'SIMULATION MODE'} · ${aiStatus.model}` : 'AI ENGINE ACTIVE'}
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-[#111C2E] border border-[#29384D] rounded-lg font-mono text-xs">
+                  <span className={`w-2 h-2 rounded-full ${aiStatus?.configured ? 'bg-gt-green' : 'bg-yellow-400'}`} />
+                  <span className="text-white font-semibold">
+                    {aiStatus ? `${aiStatus.configured ? 'AI Online' : 'Simulation Mode'} · ${aiStatus.model}` : 'AI Engine Active'}
                   </span>
                 </div>
               </div>
@@ -1548,10 +1545,10 @@ export default function AdminPage() {
                         type="button"
                         onClick={handleExecuteAuditPlayer}
                         disabled={auditingPlayer || !auditJson.trim()}
-                        className="px-4 py-2 bg-gt-orange hover:bg-orange-400 text-black font-orbitron font-bold uppercase text-xs tracking-wider rounded-sm transition-all shadow-[0_0_15px_rgba(255,107,0,0.3)] disabled:opacity-50 cursor-pointer flex items-center gap-2"
+                        className="px-4 py-2 bg-gt-orange hover:bg-orange-400 text-black font-sans font-semibold text-xs rounded-lg transition-colors disabled:opacity-50 cursor-pointer flex items-center gap-2"
                       >
                         {auditingPlayer ? <Loader2 size={15} className="animate-spin" /> : <ScanSearch size={15} />}
-                        {auditingPlayer ? 'AI Đang Thẩm Định...' : '⚡ AI Thẩm Định Hồ Sơ'}
+                        {auditingPlayer ? 'AI Đang Thẩm Định...' : 'AI Thẩm Định Hồ Sơ'}
                       </button>
                     </div>
                   </div>
@@ -1594,12 +1591,12 @@ export default function AdminPage() {
                       {/* Bar */}
                       <div className="w-full bg-gt-border h-2 rounded-full overflow-hidden">
                         <div
-                          className={`h-full transition-all duration-500 ${
+                          className={`h-full transition-colors duration-300 ${
                             auditAnalysis.toxicityScore >= 70
-                              ? 'bg-gt-red shadow-[0_0_10px_rgba(255,0,85,0.7)]'
+                              ? 'bg-gt-red'
                               : auditAnalysis.toxicityScore >= 20
-                              ? 'bg-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.7)]'
-                              : 'bg-gt-green shadow-[0_0_10px_rgba(0,255,163,0.7)]'
+                              ? 'bg-yellow-400'
+                              : 'bg-gt-green'
                           }`}
                           style={{ width: `${Math.min(100, Math.max(5, auditAnalysis.toxicityScore))}%` }}
                         />
@@ -1748,7 +1745,7 @@ export default function AdminPage() {
                       <button
                         type="submit"
                         disabled={adminAiSending || !adminAiInput.trim()}
-                        className="px-4 bg-gt-cyan text-black font-bold uppercase text-xs rounded-sm hover:shadow-[0_0_12px_rgba(34,211,238,0.4)] disabled:opacity-40 cursor-pointer flex items-center justify-center"
+                        className="px-4 bg-gt-cyan text-black font-semibold text-xs rounded-lg hover:bg-cyan-300 transition-colors disabled:opacity-40 cursor-pointer flex items-center justify-center"
                       >
                         {adminAiSending ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                       </button>
@@ -1763,8 +1760,8 @@ export default function AdminPage() {
 
       {/* USER OVERSIGHT MODAL (Task 4) */}
       {editingUser && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-          <div className="relative z-10 w-full max-w-md bg-[#111C2E] border-2 border-gt-cyan p-6 sm:p-8 rounded-sm cyber-cut shadow-[0_0_50px_rgba(34,211,238,0.3)]">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="relative z-10 w-full max-w-md bg-[#111C2E] border border-[#29384D] p-6 sm:p-8 rounded-2xl shadow-2xl">
             <button
               onClick={() => setEditingUser(null)}
               className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-cyan p-1 transition-colors cursor-pointer"
@@ -1842,9 +1839,9 @@ export default function AdminPage() {
                 <button
                   type="submit"
                   disabled={savingUserEdit}
-                  className="px-5 py-2 bg-gradient-to-r from-gt-cyan to-blue-500 text-black font-orbitron text-xs font-black uppercase rounded-sm cyber-cut-sm shadow-[0_0_15px_rgba(34,211,238,0.3)] hover:shadow-[0_0_25px_rgba(34,211,238,0.5)] transition-all cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-gt-cyan hover:bg-cyan-300 text-black font-sans text-xs font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {savingUserEdit ? 'COMMITTING...' : 'SAVE CLEARANCE'}
+                  {savingUserEdit ? 'Đang lưu...' : 'Lưu thay đổi'}
                 </button>
               </div>
             </form>

@@ -143,58 +143,58 @@ export const SquadFinderSection: React.FC = () => {
         <AiSquadRecommendations activeGame={activeGame === 'ALL' ? 'Valorant' : activeGame} />
 
         {/* Header section */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-gt-border/60">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-3 border-b border-[#29384D]/80">
           <div className="flex flex-col gap-1.5">
             <span className="section-label text-gt-cyan">
               Cộng đồng đang tìm đồng đội
             </span>
-            <div className="flex items-center gap-3">
-              <h2 className="font-orbitron text-2xl sm:text-3xl font-extrabold text-white uppercase tracking-wider text-glow-cyan">
-                TÌM ĐỒNG ĐỘI
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="font-heading text-2xl sm:text-3xl font-semibold text-white">
+                Tìm đồng đội
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-gt-cyan/10 border border-gt-cyan/30 text-gt-cyan font-mono text-[11px] font-bold">
+              <span className="px-2.5 py-0.5 rounded-md bg-gt-cyan/10 border border-gt-cyan/30 text-gt-cyan font-mono text-xs font-medium tabular-nums">
                 {players.length} đang tìm đội
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             {user && (
               <Link
                 href="/invites"
-                className="px-3.5 py-2 bg-[#0B1220] hover:bg-gt-cyan/10 border border-gt-border hover:border-gt-cyan/50 text-gt-text hover:text-gt-cyan font-mono text-xs font-bold uppercase tracking-wider rounded-sm transition-all duration-200"
+                className="px-3.5 py-2 bg-[#0B1220] hover:bg-white/[0.04] border border-[#29384D] hover:border-gt-cyan/50 text-gt-text hover:text-gt-cyan font-sans text-xs font-medium rounded-lg transition-colors duration-150"
               >
                 Lời mời đội
               </Link>
             )}
             <button
               onClick={() => setProfileModalOpen(true)}
-              className="px-4 py-2 bg-gt-cyan/10 hover:bg-gt-cyan/20 border border-gt-cyan/40 text-gt-cyan font-mono text-xs font-bold uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(34,211,238,0.2)]"
+              className="px-4 py-2 bg-[#111C2E] hover:bg-gt-cyan/10 border border-[#29384D] hover:border-gt-cyan/60 text-gt-cyan font-sans text-xs font-semibold rounded-lg transition-colors duration-150 flex items-center gap-1.5 cursor-pointer"
             >
               <UserCheck size={14} />
-              <span>HỒ SƠ CỦA TÔI</span>
+              <span>Hồ sơ của tôi</span>
             </button>
 
             <button
               onClick={handleQuickMatch}
               disabled={matchmaking}
-              className="px-4 py-2 bg-gradient-to-r from-gt-cyan to-blue-600 hover:from-gt-cyan/90 hover:to-blue-500 text-black font-orbitron font-extrabold text-xs uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.4)] disabled:opacity-50"
+              className="px-4 py-2 bg-gt-cyan hover:bg-cyan-300 text-black font-sans font-semibold text-xs rounded-lg transition-colors duration-150 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {matchmaking ? (
                 <>
                   <Loader2 size={14} className="animate-spin" />
-                  <span>ĐANG GHÉP...</span>
+                  <span>Đang ghép...</span>
                 </>
               ) : (
                 <>
                   <Zap size={14} />
-                  <span>GHÉP ĐỘI NHANH</span>
+                  <span>Ghép đội nhanh</span>
                 </>
               )}
             </button>
           </div>
         </div>
-        
+
         {/* Game Filters */}
         <div className="flex overflow-x-auto pb-2 scrollbar-none gap-2 items-center">
           {GAMES.map((game) => {
@@ -203,10 +203,10 @@ export const SquadFinderSection: React.FC = () => {
               <button
                 key={game}
                 onClick={() => handleSelectGame(game)}
-                className={`whitespace-nowrap font-mono text-xs uppercase tracking-wider px-4 py-2 transition-all duration-300 border cyber-cut-sm cursor-pointer select-none ${
+                className={`whitespace-nowrap font-sans text-xs font-medium px-3.5 py-2 transition-colors duration-150 border rounded-lg cursor-pointer select-none ${
                   isActive
-                    ? 'bg-gt-cyan text-black border-gt-cyan font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)] scale-105'
-                    : 'bg-[#111C2E] text-gt-text-dim border-gt-border hover:border-gt-cyan/50 hover:text-gt-cyan'
+                    ? 'bg-gt-cyan text-black border-gt-cyan font-semibold'
+                    : 'bg-[#111C2E] text-gt-text-dim border-[#29384D] hover:border-gt-cyan/50 hover:text-white'
                 }`}
               >
                 {game === 'ALL' ? 'Tất cả' : game}
@@ -214,7 +214,7 @@ export const SquadFinderSection: React.FC = () => {
             );
           })}
         </div>
-        
+
         {/* Player Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {isLoading ? (
@@ -236,14 +236,14 @@ export const SquadFinderSection: React.FC = () => {
               );
             })
           ) : (
-            <div className="col-span-full py-16 text-center border border-dashed border-gt-border rounded-sm bg-gt-bg-card">
-              <Gamepad2 size={36} className="mx-auto text-gt-text-dim mb-3 animate-bounce" />
-              <p className="font-mono text-sm text-gt-text-dim uppercase tracking-wider">
+            <div className="col-span-full py-16 text-center border border-dashed border-[#29384D] rounded-xl bg-[#111C2E]">
+              <Gamepad2 size={34} className="mx-auto text-gt-text-dim mb-3" />
+              <p className="text-sm text-gt-text-dim">
                 Không có người chơi đang tìm đội cho {activeGame}.
               </p>
               <button
                 onClick={() => handleSelectGame('ALL')}
-                className="mt-4 px-4 py-1.5 border border-gt-cyan text-gt-cyan font-orbitron text-xs uppercase cursor-pointer"
+                className="mt-4 px-4 py-1.5 rounded-lg border border-gt-cyan/60 text-gt-cyan text-xs font-medium hover:bg-gt-cyan/10 transition-colors cursor-pointer"
               >
                 Xem tất cả game
               </button>
@@ -311,12 +311,12 @@ export const SquadFinderSection: React.FC = () => {
         <div className="mt-4 flex justify-center">
           <Link
             href={isOnSquadFinderPage ? '/voice-lounges' : '/squad-finder'}
-            className="group relative font-orbitron font-extrabold uppercase text-xs tracking-widest text-gt-cyan border border-gt-cyan/80 bg-gt-bg-card/80 px-10 py-4 cyber-cut hover:bg-gt-cyan hover:text-black transition-all duration-300 shadow-[0_0_20px_rgba(34,211,238,0.2)] hover:shadow-[0_0_30px_rgba(34,211,238,0.7)] flex items-center gap-3 active:scale-95 shimmer-effect"
+            className="group font-sans font-semibold text-xs text-gt-cyan border border-gt-cyan/60 bg-[#111C2E] px-8 py-3 rounded-xl hover:bg-gt-cyan hover:text-black transition-colors duration-150 flex items-center gap-2.5 active:scale-[0.98]"
           >
             <span>
               {isOnSquadFinderPage
-                ? 'KHÁM PHÁ TẤT CẢ PHÒNG VOICE'
-                : 'XEM TẤT CẢ NGƯỜI CHƠI & PHÒNG'}
+                ? 'Khám phá tất cả phòng Voice'
+                : 'Xem tất cả người chơi & phòng'}
             </span>
             <ArrowRight size={15} className="group-hover:translate-x-1.5 transition-transform" />
           </Link>

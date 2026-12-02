@@ -93,26 +93,26 @@ export default function ReputationPage() {
         {/* Header */}
         <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="section-label text-gt-orange mb-1 font-mono text-xs uppercase tracking-widest">
-              Đánh giá &amp; Minh bạch cộng đồng
+            <div className="section-label text-gt-orange mb-1">
+              Đánh giá &amp; minh bạch cộng đồng
             </div>
 
-            <h1 className="font-orbitron text-3xl md:text-5xl font-black uppercase text-white tracking-widest flex items-center gap-3">
-              HỆ THỐNG UY TÍN
-              <ShieldCheck size={32} className="text-gt-cyan" />
+            <h1 className="font-heading text-2xl md:text-4xl font-semibold text-white flex items-center gap-3">
+              Hệ thống uy tín
+              <ShieldCheck size={28} strokeWidth={1.6} className="text-gt-cyan" />
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/terms#community"
-              className="font-mono text-xs text-gt-text-dim hover:text-gt-cyan transition-colors uppercase tracking-wider"
+              className="font-mono text-xs text-gt-text-dim hover:text-gt-cyan transition-colors"
             >
               Quy tắc cộng đồng →
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-gt-cyan hover:text-white transition-colors group tracking-wider uppercase"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-gt-cyan hover:text-white transition-colors group"
             >
               <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
               <span>Quay lại trang chủ</span>
@@ -121,7 +121,7 @@ export default function ReputationPage() {
         </div>
 
         {/* Interactive Tabs */}
-        <div className="flex border-b border-gt-border/80 mb-8 overflow-x-auto gap-1">
+        <div className="flex border-b border-[#29384D] mb-8 overflow-x-auto gap-1.5 pb-1">
           {(['Overview', 'Reports', 'Reviews', 'Leaderboard'] as const).map((tab) => {
             const tabLabel =
               tab === 'Overview'
@@ -135,9 +135,9 @@ export default function ReputationPage() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm cursor-pointer whitespace-nowrap ${
+                className={`px-4 sm:px-5 py-2.5 rounded-lg font-sans text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === tab
-                    ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]'
+                    ? 'bg-gt-cyan text-black font-semibold'
                     : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
                 }`}
               >
@@ -148,43 +148,43 @@ export default function ReputationPage() {
         </div>
 
         {/* Stats Bar */}
-        <div className="bg-[#111C2E] border border-gt-border p-6 mb-8 rounded-sm shadow-[0_0_20px_rgba(0,0,0,0.4)]">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 divide-y lg:divide-y-0 lg:divide-x divide-gt-border/60">
+        <div className="bg-[#111C2E] border border-[#29384D] p-6 mb-8 rounded-2xl">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 divide-y lg:divide-y-0 lg:divide-x divide-[#29384D]/70 tabular-nums">
             <div className="pt-2 lg:pt-0">
-              <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-cyan mb-1">
+              <div className="font-heading text-2xl md:text-3xl font-semibold text-gt-cyan mb-1">
                 {metrics ? `${metrics.avgRepScore}` : '0'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Điểm uy tín TB</div>
+              <div className="text-xs text-gt-text-dim">Điểm uy tín TB</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
-              <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-green mb-1">
+              <div className="font-heading text-2xl md:text-3xl font-semibold text-gt-green mb-1">
                 {(metrics?.squadsFormed ?? 0).toLocaleString()}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Đội đã ghép</div>
+              <div className="text-xs text-gt-text-dim">Đội đã ghép</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
-              <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-magenta mb-1">
+              <div className="font-heading text-2xl md:text-3xl font-semibold text-gt-magenta mb-1">
                 {(metrics?.activeNow ?? 0).toLocaleString()}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Đang hoạt động</div>
+              <div className="text-xs text-gt-text-dim">Đang hoạt động</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
-              <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-yellow mb-1">
+              <div className="font-heading text-2xl md:text-3xl font-semibold text-gt-yellow mb-1">
                 {(metrics?.totalSessions ?? 0).toLocaleString()}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Phiên chơi</div>
+              <div className="text-xs text-gt-text-dim">Phiên chơi</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
-              <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-green mb-1">
+              <div className="font-heading text-2xl md:text-3xl font-semibold text-gt-green mb-1">
                 {metrics ? `${metrics.toxicityRate}%` : '0%'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Tỉ lệ vi phạm</div>
+              <div className="text-xs text-gt-text-dim">Tỉ lệ vi phạm</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
-              <div className="font-orbitron text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gt-cyan via-gt-magenta to-gt-yellow mb-1">
+              <div className="font-heading text-2xl md:text-3xl font-semibold text-gt-cyan mb-1">
                 {metrics ? `${metrics.successRate}%` : '0%'}
               </div>
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Hoàn thành tốt</div>
+              <div className="text-xs text-gt-text-dim">Hoàn thành tốt</div>
             </div>
           </div>
         </div>
@@ -400,19 +400,19 @@ export default function ReputationPage() {
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setReportModalOpen(true)}
-                    className="px-2.5 py-1 bg-gt-red/15 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/60 text-[11px] font-mono uppercase tracking-wider rounded-sm cyber-cut-sm transition-all flex items-center gap-1 cursor-pointer"
+                    className="px-3 py-1.5 bg-gt-red/15 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/50 text-xs font-sans font-medium rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <Plus size={12} /> Báo cáo
                   </button>
                   <div className="hidden sm:flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-gt-green animate-pulse"></span>
-                    <span className="font-mono text-xs text-gt-green uppercase tracking-wide font-semibold">Đang theo dõi</span>
+                    <span className="w-2 h-2 rounded-full bg-gt-green"></span>
+                    <span className="font-mono text-xs text-gt-green font-medium">Đang theo dõi</span>
                   </div>
                 </div>
               </div>
 
               {reports.length === 0 ? (
-                <div className="py-8 text-center font-mono text-xs text-gt-text-dim border border-dashed border-gt-border rounded-sm">
+                <div className="py-8 text-center font-mono text-xs text-gt-text-dim border border-dashed border-gt-border rounded-lg">
                   Chưa có báo cáo vi phạm nào.
                 </div>
               ) : (
@@ -434,20 +434,20 @@ export default function ReputationPage() {
             </div>
 
             {/* Recent Reviews */}
-            <div className="bg-[#111C2E] border border-gt-border border-l-4 border-l-gt-magenta p-6 rounded-sm">
+            <div className="bg-[#111C2E] border border-[#29384D] border-l-4 border-l-gt-magenta p-6 rounded-xl">
               <div className="flex justify-between items-start mb-6 pb-2 border-b border-gt-border/60">
                 <div>
-                  <div className="section-label text-gt-magenta mb-1 font-mono text-[10px] uppercase tracking-wide">
+                  <div className="section-label text-gt-magenta mb-1">
                     Phản hồi từ người chơi
                   </div>
-                  <h2 className="font-orbitron text-base font-bold text-white uppercase flex items-center gap-2">
-                    ĐÁNH GIÁ GẦN ĐÂY
+                  <h2 className="font-heading text-base font-semibold text-white flex items-center gap-2">
+                    Đánh giá gần đây
                     <Award size={16} className="text-gt-yellow" />
                   </h2>
                 </div>
                 <button
                   onClick={() => setReviewModalOpen(true)}
-                  className="px-2.5 py-1 bg-gt-magenta/15 hover:bg-gt-magenta text-gt-magenta hover:text-white border border-gt-magenta/60 text-[11px] font-mono uppercase tracking-wider rounded-sm cyber-cut-sm transition-all flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-1.5 bg-gt-magenta/15 hover:bg-gt-magenta text-gt-magenta hover:text-white border border-gt-magenta/50 text-xs font-sans font-medium rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <Plus size={12} /> Đánh giá
                 </button>
@@ -626,9 +626,9 @@ function ReportRow({
   badgeColor: 'red' | 'yellow' | 'cyan';
 }) {
   const badgeColors = {
-    red: 'bg-gt-red/20 text-gt-red border-gt-red/50 shadow-[0_0_8px_rgba(255,42,77,0.3)]',
-    yellow: 'bg-gt-yellow/20 text-gt-yellow border-gt-yellow/50 shadow-[0_0_8px_rgba(255,215,0,0.3)]',
-    cyan: 'bg-gt-cyan/20 text-gt-cyan border-gt-cyan/50 shadow-[0_0_8px_rgba(34,211,238,0.3)]',
+    red: 'bg-gt-red/15 text-gt-red border-gt-red/40',
+    yellow: 'bg-gt-yellow/15 text-gt-yellow border-gt-yellow/40',
+    cyan: 'bg-gt-cyan/15 text-gt-cyan border-gt-cyan/40',
   };
 
   return (

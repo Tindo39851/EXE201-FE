@@ -1,4 +1,5 @@
 import { apiClient, getApiErrorMessage } from '@/services/api-client';
+import type { AuthUser } from '@/types';
 import type { WalletTransaction, PayOSCheckoutData, EWalletProvider, DepositPreset, PaymentStatusResponse } from '../types/wallet.types';
 
 export const USD_TO_VND_RATE = 25400;
@@ -225,6 +226,20 @@ export const walletService = {
       };
     } catch (error: unknown) {
       throw new Error(getApiErrorMessage(error, 'Không thể tạo mã thanh toán Premium. Vui lòng thử lại.'));
+    }
+  },
+
+  async subscribePremiumWithWallet(): Promise<AuthUser> {
+    try {
+      const res = await apiClient.post<AuthUser>('/payment/subscribe-premium');
+      const updatedUser = res.data;
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('user:premium-updated', { detail: updatedUser }));
+        window.dispatchEvent(new CustomEvent('wallet:balance-updated', { detail: updatedUser?.walletBalance }));
+      }
+      return updatedUser;
+    } catch (error: unknown) {
+      throw new Error(getApiErrorMessage(error, 'Không thể thanh toán Premium bằng ví. Vui lòng thử lại.'));
     }
   },
 

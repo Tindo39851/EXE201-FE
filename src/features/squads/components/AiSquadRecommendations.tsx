@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import {
-  Sparkles,
   Bot,
   Lock,
   Crown,
@@ -109,7 +108,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
           'Đề xuất phòng Voice thực tế theo mô tả, bậc rank, chế độ chơi và chỗ trống',
           'Hiển thị đúng số người đang hoạt động và điểm uy tín thật từ hồ sơ chủ phòng',
           'Bộ lọc đồng đội theo phong cách chơi, rank, khu vực, vai trò và ngôn ngữ',
-          'Ưu tiên kết nối phòng voice LiveKit trực tiếp theo tình trạng chỗ trống',
+          'Ưu tiên kết nối phòng voice trực tiếp theo tình trạng chỗ trống',
         ],
       });
     } finally {
@@ -148,44 +147,41 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
         onSuccess={() => fetchRecommendations()}
       />
 
-      <div className="w-full relative bg-gradient-to-b from-[#0B0F19] to-[#0B1220] border border-gt-border/80 rounded-sm p-5 sm:p-6 mb-8 overflow-hidden cyber-cut">
-        {/* Top Gold/Cyan Accent Line */}
-        <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${
-          isUnlocked
-            ? 'from-yellow-400 via-amber-300 to-yellow-500 shadow-[0_0_12px_#FACC15]'
-            : 'from-gt-cyan/60 via-yellow-400 to-gt-magenta/60'
+      <div className="w-full relative bg-[#111C2E] border border-[#29384D] rounded-2xl p-5 sm:p-6 mb-8 overflow-hidden">
+        {/* Top Subtle Accent Line */}
+        <div className={`absolute top-0 left-0 right-0 h-[2px] ${
+          isUnlocked ? 'bg-amber-400/80' : 'bg-gt-cyan/60'
         }`}></div>
 
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gt-border/60">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#29384D]/70">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-yellow-400 font-bold flex items-center gap-1">
-                <Bot size={13} /> GỢI Ý PHÒNG BẰNG AI
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono text-xs text-amber-400 font-medium flex items-center gap-1.5">
+                <Bot size={14} strokeWidth={1.6} /> Gợi ý phòng bằng AI
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 font-mono text-[10px] font-bold">
-                {isUnlocked ? 'ĐÃ MỞ KHÓA PREMIUM' : 'CHỈ DÀNH CHO PREMIUM'}
+              <span className="px-2 py-0.5 rounded-md bg-amber-400/10 border border-amber-400/30 text-amber-300 font-mono text-[11px] font-medium">
+                {isUnlocked ? 'Đã mở khóa Premium' : 'Dành cho Premium'}
               </span>
             </div>
-            <h3 className="font-orbitron text-xl sm:text-2xl font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <span>GỢI Ý PHÒNG VOICE THÔNG MINH</span>
-              <Sparkles size={18} className="text-yellow-400 animate-pulse" />
+            <h3 className="font-heading text-lg sm:text-xl font-semibold text-white">
+              Gợi ý phòng Voice thông minh
             </h3>
           </div>
 
           <div className="flex items-center gap-3">
             {isUnlocked ? (
-              <span className="font-mono text-xs text-yellow-400 flex items-center gap-1.5 px-3 py-1 bg-yellow-400/10 border border-yellow-400/40 rounded-sm">
-                <Crown size={14} /> HỘI VIÊN PREMIUM ĐANG HOẠT ĐỘNG
+              <span className="font-mono text-xs text-amber-300 flex items-center gap-1.5 px-3 py-1.5 bg-amber-400/10 border border-amber-400/35 rounded-lg">
+                <Crown size={14} /> Hội viên Premium đang hoạt động
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => setPremiumModalOpen(true)}
-                className="px-4 py-2 bg-gradient-to-r from-yellow-500 to-amber-400 hover:from-yellow-400 hover:to-amber-300 text-black font-orbitron font-extrabold text-xs uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-300 shadow-[0_0_15px_rgba(250,204,21,0.4)] flex items-center gap-1.5 cursor-pointer active:scale-95"
+                className="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-black font-sans font-semibold text-xs rounded-lg transition-colors duration-150 flex items-center gap-1.5 cursor-pointer active:scale-[0.98]"
               >
                 <Crown size={14} />
-                <span>NÂNG CẤP PREMIUM (49K/THÁNG)</span>
+                <span>Nâng cấp Premium (49k/tháng)</span>
               </button>
             )}
           </div>
@@ -193,18 +189,18 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
 
         <form
           onSubmit={handlePreferenceSearch}
-          className={`mt-5 rounded-sm border p-4 ${
+          className={`mt-5 rounded-xl border p-4 ${
             isUnlocked
-              ? 'border-yellow-400/40 bg-yellow-400/5'
-              : 'border-gt-border bg-black/20 opacity-60'
+              ? 'border-amber-400/35 bg-amber-400/5'
+              : 'border-[#29384D] bg-[#0B1220] opacity-70'
           }`}
         >
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="ai-room-preference" className="flex items-center gap-2 font-orbitron text-xs font-bold text-white uppercase tracking-wider">
-              <Search size={14} className="text-yellow-400" />
+            <label htmlFor="ai-room-preference" className="flex items-center gap-2 font-sans text-xs font-semibold text-white">
+              <Search size={14} className="text-amber-400" />
               Mô tả phòng bạn muốn tìm
             </label>
-            <span className="font-mono text-[10px] text-gt-text-dim">{preference.length}/300</span>
+            <span className="font-mono text-[11px] text-gt-text-dim tabular-nums">{preference.length}/300</span>
           </div>
           <div className="flex flex-col gap-3 md:flex-row">
             <textarea
@@ -215,30 +211,30 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
               rows={2}
               maxLength={300}
               disabled={!isUnlocked || loading}
-              className="min-h-[64px] flex-1 resize-none rounded-sm border border-gt-border bg-[#0B1220] px-3 py-2.5 text-sm text-white outline-none transition focus:border-yellow-400 placeholder:text-gt-text-dim disabled:cursor-not-allowed"
+              className="min-h-[64px] flex-1 resize-none rounded-lg border border-[#29384D] bg-[#0B1220] px-3 py-2.5 text-sm text-white outline-none transition-colors focus:border-amber-400 placeholder:text-gt-text-dim disabled:cursor-not-allowed"
             />
             <div className="flex gap-2 md:flex-col">
               <button
                 type="submit"
                 disabled={!isUnlocked || loading || !preference.trim()}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-sm bg-gradient-to-r from-yellow-500 to-amber-400 px-5 py-2 font-orbitron text-xs font-black text-black transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-amber-400 hover:bg-amber-300 px-5 py-2 font-sans text-xs font-semibold text-black transition-colors disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
                 {loading ? <RefreshCw size={14} className="animate-spin" /> : <Search size={14} />}
-                AI TÌM PHÒNG
+                AI tìm phòng
               </button>
               {appliedPreference && (
                 <button
                   type="button"
                   onClick={clearPreference}
-                  className="inline-flex items-center justify-center gap-1 rounded-sm border border-gt-border px-3 py-2 font-mono text-[10px] text-gt-text-dim transition hover:border-gt-red/60 hover:text-gt-red cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#29384D] px-3 py-2 font-mono text-xs text-gt-text-dim transition-colors hover:border-gt-red/60 hover:text-gt-red cursor-pointer"
                 >
-                  <X size={12} /> XÓA BỘ LỌC
+                  <X size={12} /> Xóa bộ lọc
                 </button>
               )}
             </div>
           </div>
           <div className="mt-2.5 space-y-2">
-            <div className="text-[11px] font-mono text-gt-text-dim">
+            <div className="text-[11px] text-gt-text-dim">
               Gợi ý tham số AI nhận diện: <span className="text-gray-300">Bậc rank · Chế độ chơi · Tính cách phòng · Số chỗ trống</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -253,7 +249,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
                     const next = clean ? `${clean}, ${chip}` : chip;
                     setPreference(next.slice(0, 300));
                   }}
-                  className="px-2.5 py-1 rounded-full border border-yellow-400/30 bg-yellow-400/10 hover:bg-yellow-400/20 text-[10px] font-mono text-yellow-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-2.5 py-1 rounded-md border border-amber-400/25 bg-amber-400/10 hover:bg-amber-400/20 text-[11px] font-mono text-amber-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   + {chip}
                 </button>
@@ -261,7 +257,7 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
             </div>
           </div>
           {appliedPreference && (
-            <p className="mt-2 font-mono text-[10px] text-yellow-300">
+            <p className="mt-2 font-mono text-[11px] text-amber-300">
               AI đang ưu tiên: “{data?.requestedPreference || appliedPreference}”
             </p>
           )}
@@ -269,22 +265,22 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
 
         {/* Content Body */}
         {loading ? (
-          <div className="py-12 text-center font-mono text-xs text-yellow-400 flex items-center justify-center gap-2">
+          <div className="py-12 text-center font-mono text-xs text-amber-400 flex items-center justify-center gap-2">
             <RefreshCw size={14} className="animate-spin" />
-            <span>AI ĐANG QUÉT VÀ ĐÁNH GIÁ CHẤT LƯỢNG CÁC PHÒNG CHƠI...</span>
+            <span>AI đang quét và đánh giá chất lượng các phòng chơi...</span>
           </div>
         ) : isUnlocked && data?.recommendations && data.recommendations.length > 0 ? (
           /* PREMIUM UNLOCKED: REAL AI RECOMMENDATIONS */
           <div className="mt-6 flex flex-col gap-4">
-            <div className="flex items-center justify-between text-xs font-mono text-gt-text-dim flex-wrap gap-2">
-              <span>ĐÃ PHÂN TÍCH {data.analyzedRoomsCount ?? 0} PHÒNG HOẠT ĐỘNG • DỮ LIỆU TRỰC TIẾP TỪ PHÒNG VOICE</span>
-              <span className="text-yellow-400 flex items-center gap-1">
+            <div className="flex items-center justify-between text-xs font-mono text-gt-text-dim flex-wrap gap-2 tabular-nums">
+              <span>Đã phân tích {data.analyzedRoomsCount ?? 0} phòng hoạt động · dữ liệu trực tiếp</span>
+              <span className="text-amber-400 flex items-center gap-1">
                 <CheckCircle2 size={13} /> {data.aiEngine || 'GameTrust Room Matcher'}
               </span>
             </div>
 
             {data.fallbackToOtherGames && data.fallbackNotice && (
-              <div className="px-3 py-2 rounded-sm border border-amber-400/40 bg-amber-400/10 font-mono text-[11px] text-amber-200">
+              <div className="px-3 py-2 rounded-lg border border-amber-400/40 bg-amber-400/10 font-mono text-xs text-amber-200">
                 {data.fallbackNotice}
               </div>
             )}
@@ -293,29 +289,29 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
               {data.recommendations.map((rec) => (
                 <div
                   key={rec.id}
-                  className="relative bg-[#111C2E] border-2 border-yellow-400/60 hover:border-yellow-400 rounded-sm p-4 flex flex-col justify-between gap-3 transition-all duration-300 hover:-translate-y-1 shadow-[0_0_15px_rgba(250,204,21,0.15)] hover:shadow-[0_0_25px_rgba(250,204,21,0.35)] group"
+                  className="relative bg-[#0B1220] border border-[#29384D] hover:border-amber-400/60 rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors duration-150 group"
                 >
                   <div className="flex flex-col gap-2">
                     {/* Verified Room Source Badges */}
                     <div className="flex items-center justify-between gap-1">
-                      <span className="px-2 py-0.5 rounded-full bg-yellow-400/15 border border-yellow-400/50 text-yellow-300 font-mono text-[10px] font-bold flex items-center gap-1">
-                        <Sparkles size={10} />{' '}
+                      <span className="px-2 py-0.5 rounded-md bg-amber-400/10 border border-amber-400/35 text-amber-300 font-mono text-[11px] font-medium flex items-center gap-1">
+                        <Crown size={11} />{' '}
                         {rec.isDefaultRoom
                           ? 'Phòng mặc định'
                           : rec.ownerRepScore != null
                           ? `Uy tín: ${rec.ownerRepScore}`
                           : 'Phòng mới'}
                       </span>
-                      <span className="font-mono text-[10px] text-gt-cyan flex items-center gap-1 bg-gt-cyan/10 px-2 py-0.5 rounded-full border border-gt-cyan/30">
+                      <span className="font-mono text-[11px] text-gt-cyan flex items-center gap-1 bg-gt-cyan/10 px-2 py-0.5 rounded-md border border-gt-cyan/30">
                         <ShieldCheck size={11} /> Dữ liệu thật
                       </span>
                     </div>
 
                     {appliedPreference && (
-                      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-                        <span className="rounded-full border border-gt-cyan/40 bg-gt-cyan/10 px-2 py-0.5 text-gt-cyan">
+                      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                        <span className="rounded-md border border-gt-cyan/40 bg-gt-cyan/10 px-2 py-0.5 text-gt-cyan tabular-nums">
                           {rec.preferenceMatchScore && rec.preferenceMatchScore > 0
-                            ? `KHỚP MÔ TẢ ${rec.preferenceMatchScore}%`
+                            ? `Khớp mô tả ${rec.preferenceMatchScore}%`
                             : 'Gợi ý theo phòng đang mở'}
                         </span>
                         {rec.matchedTraits?.slice(0, 3).map((trait) => (
@@ -368,10 +364,10 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
                   {/* Join Action */}
                   <Link
                     href={`/voice-lounges?joinRoom=${rec.realRoomId || rec.id || 'room-val-1'}`}
-                    className="w-full py-2 bg-gradient-to-r from-yellow-500 to-amber-400 hover:from-yellow-400 hover:to-amber-300 text-black font-orbitron font-extrabold text-xs uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2 bg-amber-400 hover:bg-amber-300 text-black font-sans font-semibold text-xs rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Radio size={13} />
-                    <span>VÀO PHÒNG VOICE NGAY</span>
+                    <span>Vào phòng Voice ngay</span>
                   </Link>
                 </div>
               ))}
@@ -379,19 +375,19 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
           </div>
         ) : isUnlocked ? (
           /* PREMIUM UNLOCKED BUT NO ROOMS YET */
-          <div className="mt-6 p-8 border border-dashed border-yellow-400/40 rounded-sm bg-[#111C2E] text-center flex flex-col items-center justify-center gap-3">
-            <Bot size={36} className="text-yellow-400 animate-pulse" />
-            <h4 className="font-orbitron text-sm font-bold text-white uppercase">
-              {data?.emptyMessage || `CHƯA CÓ PHÒNG VOICE NÀO CHO GAME ${activeGame}`}
+          <div className="mt-6 p-8 border border-dashed border-amber-400/40 rounded-xl bg-[#0B1220] text-center flex flex-col items-center justify-center gap-3">
+            <Bot size={32} className="text-amber-400" />
+            <h4 className="font-heading text-sm font-semibold text-white">
+              {data?.emptyMessage || `Chưa có phòng Voice nào cho game ${activeGame}`}
             </h4>
-            <p className="text-xs text-white/50 max-w-md">
-              AI đã quét {data?.analyzedRoomsCount || 0} phòng. Hãy tạo phòng Voice đầu tiên để hệ thống đánh giá và đề xuất cho cộng đồng!
+            <p className="text-xs text-white/60 max-w-md">
+              AI đã quét {data?.analyzedRoomsCount || 0} phòng. Hãy tạo phòng Voice đầu tiên để hệ thống đánh giá và đề xuất cho cộng đồng.
             </p>
             <Link
               href="/voice-lounges"
-              className="mt-2 px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-amber-400 text-black font-orbitron font-bold text-xs uppercase tracking-wider rounded-sm cyber-cut-sm shadow-[0_0_15px_rgba(250,204,21,0.3)] hover:scale-105 transition-all"
+              className="mt-2 px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-black font-sans font-semibold text-xs rounded-lg transition-colors"
             >
-              TẠO PHÒNG VOICE NGAY
+              Tạo phòng Voice ngay
             </Link>
           </div>
         ) : (
@@ -400,36 +396,36 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
             {/* Blurred Mock Cards in background */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 filter blur-[3px] opacity-35 select-none pointer-events-none">
               {[1, 2, 3].map((idx) => (
-                <div key={idx} className="bg-[#111C2E] border border-gt-border p-4 rounded-sm flex flex-col gap-3">
-                  <div className="h-4 bg-yellow-400/20 rounded w-1/2"></div>
+                <div key={idx} className="bg-[#0B1220] border border-[#29384D] p-4 rounded-xl flex flex-col gap-3">
+                  <div className="h-4 bg-amber-400/20 rounded w-1/2"></div>
                   <div className="h-6 bg-white/20 rounded w-3/4"></div>
                   <div className="h-12 bg-gt-bg-card rounded"></div>
-                  <div className="h-8 bg-yellow-400/40 rounded"></div>
+                  <div className="h-8 bg-amber-400/40 rounded"></div>
                 </div>
               ))}
             </div>
 
             {/* Floating Unlock Overlay */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-black/60 backdrop-blur-sm rounded-sm">
-              <div className="p-3 bg-yellow-400/10 border border-yellow-400/40 rounded-full mb-3 shadow-[0_0_20px_rgba(250,204,21,0.3)]">
-                <Lock size={26} className="text-yellow-400" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-black/60 backdrop-blur-sm rounded-xl">
+              <div className="p-3 bg-amber-400/10 border border-amber-400/35 rounded-full mb-3">
+                <Lock size={24} className="text-amber-400" />
               </div>
 
-              <h4 className="font-orbitron text-lg sm:text-xl font-black text-white uppercase tracking-wider text-glow-yellow mb-1">
-                TÍNH NĂNG AI ĐỘC QUYỀN DÀNH CHO HỘI VIÊN PREMIUM
+              <h4 className="font-heading text-base sm:text-lg font-semibold text-white mb-1">
+                Tính năng AI dành riêng cho hội viên Premium
               </h4>
 
-              <p className="font-rajdhani text-xs sm:text-sm text-gt-text-dim max-w-lg mb-4">
-                Tính năng AI đề xuất phòng chơi theo mô tả mong muốn, bậc rank, chế độ chơi và số người đang hoạt động thực tế.
+              <p className="text-xs sm:text-sm text-gt-text-dim max-w-lg mb-4">
+                Đề xuất phòng chơi theo mô tả mong muốn, bậc rank, chế độ chơi và số người đang hoạt động thực tế.
               </p>
 
               <button
                 type="button"
                 onClick={() => setPremiumModalOpen(true)}
-                className="px-6 py-3 bg-gradient-to-r from-yellow-500 to-amber-400 hover:from-yellow-400 hover:to-amber-300 text-black font-orbitron font-black text-xs sm:text-sm uppercase tracking-wider rounded-sm cyber-cut transition-all duration-300 shadow-[0_0_25px_rgba(250,204,21,0.5)] hover:shadow-[0_0_35px_rgba(250,204,21,0.8)] flex items-center gap-2 cursor-pointer active:scale-95"
+                className="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-black font-sans font-semibold text-xs sm:text-sm rounded-lg transition-colors duration-150 flex items-center gap-2 cursor-pointer active:scale-[0.98]"
               >
-                <Crown size={16} />
-                <span>NÂNG CẤP PREMIUM (49.000 đ/tháng) ĐỂ MỞ KHÓA</span>
+                <Crown size={15} />
+                <span>Nâng cấp Premium (49.000 đ/tháng)</span>
                 <ArrowRight size={14} />
               </button>
             </div>

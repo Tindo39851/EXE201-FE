@@ -7,19 +7,18 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Navbar from '@/components/layout/Navbar';
 import {
   ArrowLeft,
+  ArrowRight,
   QrCode,
   Copy,
   Check,
   Clock,
   Sparkles,
-  ShieldCheck,
   ExternalLink,
   RefreshCw,
   Coins,
   CheckCircle2,
   Home,
   PlusCircle,
-  AlertCircle,
   XCircle,
   Lock,
   LogIn,
@@ -28,7 +27,6 @@ import {
 import { AuthModal } from '@/components/ui/AuthModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { walletService } from '@/features/wallet/services/wallet.service';
-import type { WalletTransaction } from '@/features/wallet/types/wallet.types';
 import { getApiErrorMessage } from '@/services/api-client';
 
 interface PresetItem {
@@ -63,7 +61,6 @@ function WalletContent() {
   const [balance, setBalance] = useState<number>(0);
   const [selectedAmount, setSelectedAmount] = useState<number>(50000);
   const [customAmount, setCustomAmount] = useState<string>('');
-  const [transactions, setTransactions] = useState<WalletTransaction[]>([]);
 
   const [timeLeft, setTimeLeft] = useState<number>(899);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -99,14 +96,11 @@ function WalletContent() {
   const refreshUserData = useCallback(async () => {
     if (!user) return;
     try {
-      const [currentBal, txList] = await Promise.all([
-        walletService.getBalance(),
-        walletService.getTransactions(),
-      ]);
+      const currentBal = await walletService.getBalance();
       setBalance(currentBal);
-      setTransactions(txList);
+      window.dispatchEvent(new CustomEvent('wallet:balance-updated', { detail: currentBal }));
     } catch (error) {
-      showToast('error', getApiErrorMessage(error, 'Không thể tải số dư hoặc lịch sử giao dịch.'));
+      showToast('error', getApiErrorMessage(error, 'Không thể tải số dư ví.'));
     }
   }, [showToast, user]);
 
@@ -151,7 +145,6 @@ function WalletContent() {
     if (!user) {
       const resetTimer = window.setTimeout(() => {
         setBalance(0);
-        setTransactions([]);
         setOrderCode(null);
         setQrUrl('');
         setQrFallbackUsed(false);
@@ -176,12 +169,9 @@ function WalletContent() {
         const timer = window.setTimeout(async () => {
           try {
             const res = await walletService.checkPaymentStatus(code);
-            const [updatedBal, updatedTx] = await Promise.all([
-              walletService.getBalance(),
-              walletService.getTransactions(),
-            ]);
+            const updatedBal = await walletService.getBalance();
             setBalance(updatedBal);
-            setTransactions(updatedTx);
+            window.dispatchEvent(new CustomEvent('wallet:balance-updated', { detail: updatedBal }));
             setSuccessOrderDetails({
               orderCode: code,
               amount: res.amountVnd || 0,
@@ -219,12 +209,9 @@ function WalletContent() {
         const res = await walletService.checkPaymentStatus(orderCode);
         if (res.isPaid) {
           clearInterval(pollInterval);
-          const [updatedBal, updatedTx] = await Promise.all([
-            walletService.getBalance(),
-            walletService.getTransactions(),
-          ]);
+          const updatedBal = await walletService.getBalance();
           setBalance(updatedBal);
-          setTransactions(updatedTx);
+          window.dispatchEvent(new CustomEvent('wallet:balance-updated', { detail: updatedBal }));
           setSuccessOrderDetails({
             orderCode,
             amount: res.amountVnd || selectedAmount,
@@ -325,12 +312,9 @@ function WalletContent() {
     setIsPolling(true);
     try {
       const res = await walletService.checkPaymentStatus(orderCode);
-      const [updatedBal, updatedTx] = await Promise.all([
-        walletService.getBalance(),
-        walletService.getTransactions(),
-      ]);
+      const updatedBal = await walletService.getBalance();
       setBalance(updatedBal);
-      setTransactions(updatedTx);
+      window.dispatchEvent(new CustomEvent('wallet:balance-updated', { detail: updatedBal }));
 
       if (res.isPaid) {
         setSuccessOrderDetails({
@@ -354,12 +338,9 @@ function WalletContent() {
     setIsPolling(true);
     try {
       const res = await walletService.checkByRef(manualRef.trim());
-      const [updatedBal, updatedTx] = await Promise.all([
-        walletService.getBalance(),
-        walletService.getTransactions(),
-      ]);
+      const updatedBal = await walletService.getBalance();
       setBalance(updatedBal);
-      setTransactions(updatedTx);
+      window.dispatchEvent(new CustomEvent('wallet:balance-updated', { detail: updatedBal }));
 
       if (res.isPaid) {
         setSuccessOrderDetails({
@@ -452,7 +433,7 @@ function WalletContent() {
         />
 
         <main className="flex-1 flex items-center justify-center px-4 pt-24 pb-16">
-          <div className="w-full max-w-lg rounded-3xl border border-gt-cyan/30 bg-[#111C2E] p-8 sm:p-10 text-center space-y-6 shadow-[0_0_50px_rgba(34,211,238,0.12)]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#29384D] bg-[#111C2E] p-8 sm:p-10 text-center space-y-6">
             <div className="mx-auto w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-amber-400">
               <Lock className="w-8 h-8" />
             </div>
@@ -517,7 +498,7 @@ function WalletContent() {
       {toast && (
         <div
           role="alert"
-          className={`fixed top-20 right-6 z-50 max-w-md px-5 py-3.5 rounded-xl border shadow-2xl flex items-center gap-3 text-sm font-medium ${
+          className={`fixed top-20 left-3 right-3 sm:left-auto sm:right-6 z-50 sm:max-w-md px-4 sm:px-5 py-3.5 rounded-xl border shadow-2xl flex items-center gap-3 text-sm font-medium ${
             toast.type === 'error'
               ? 'bg-rose-950/95 border-rose-500/70 text-rose-200'
               : toast.type === 'success'
@@ -537,7 +518,7 @@ function WalletContent() {
       <main className="pt-24 pb-20 px-4 md:px-8 max-w-7xl mx-auto space-y-8">
         {showSuccessScreen ? (
           <div className="max-w-2xl mx-auto my-8">
-            <div className="bg-[#111C2E] border border-emerald-500/60 rounded-3xl p-8 sm:p-12 shadow-[0_0_50px_rgba(16,185,129,0.2)] text-center relative overflow-hidden">
+            <div className="bg-[#111C2E] border border-emerald-500/40 rounded-2xl p-8 sm:p-10 text-center relative overflow-hidden">
               <div className="mx-auto w-20 h-20 mb-6 rounded-full bg-emerald-500/10 border-2 border-emerald-400 flex items-center justify-center">
                 <CheckCircle2 className="w-11 h-11 text-emerald-400" />
               </div>
@@ -603,7 +584,7 @@ function WalletContent() {
           </div>
         ) : (
           <>
-            <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <Link
                 href="/profile"
                 className="inline-flex items-center gap-2 text-xs font-medium text-gray-400 hover:text-gt-cyan transition-colors group"
@@ -611,43 +592,17 @@ function WalletContent() {
                 <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform text-gt-cyan" />
                 <span>Quay lại hồ sơ</span>
               </Link>
+
+              <Link
+                href="/settings?tab=transactions"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-gt-cyan hover:text-white transition-colors group"
+              >
+                <span>Lịch sử giao dịch</span>
+                <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+              </Link>
             </div>
 
-            {/* Header & Current Balance */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
-              <div>
-                <div className="text-xs font-semibold text-gt-cyan uppercase tracking-wider mb-1">
-                  Ví điện tử GameTrust
-                </div>
-                <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-                  Nạp tiền vào ví
-                </h1>
-              </div>
-
-              <div className="bg-[#111C2E] border border-yellow-500/35 rounded-2xl px-6 py-4 flex flex-col justify-center min-w-[240px]">
-                <span className="text-xs font-medium text-gray-400 mb-1">
-                  Số dư khả dụng
-                </span>
-                <div className="font-bold text-3xl text-yellow-400 tabular-nums">
-                  {balance.toLocaleString('vi-VN')} <span className="text-lg text-yellow-500">đ</span>
-                </div>
-              </div>
-            </div>
-
-            {/* PayOS is the only supported payment method. */}
-            <div className="p-5 rounded-2xl border bg-[#111C2E] border-gt-cyan shadow-[0_0_20px_rgba(34,211,238,0.16)] flex items-center gap-4">
-              <div className="p-3 rounded-xl border bg-gt-cyan/15 border-gt-cyan text-gt-cyan">
-                <QrCode className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="font-bold text-sm text-white">Chuyển khoản ngân hàng qua PayOS</div>
-                <div className="text-xs text-gray-400 mt-0.5">
-                  Quét mã VietQR bằng ứng dụng ngân hàng để thanh toán
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
                 {/* Left Column: Deposit Amount & Breakdown */}
                 <div className="lg:col-span-6 space-y-6">
                   <div className="space-y-3">
@@ -667,10 +622,10 @@ function WalletContent() {
                             key={preset.label}
                             type="button"
                             onClick={() => handleSelectPreset(preset.value)}
-                            className={`py-3.5 px-3 rounded-xl border transition-all cursor-pointer text-center flex flex-col items-center justify-center ${
+                            className={`py-3.5 px-3 rounded-xl border transition-colors cursor-pointer text-center flex flex-col items-center justify-center ${
                               isSelected
-                                ? 'bg-[#111C2E] border-gt-cyan text-gt-cyan shadow-[0_0_16px_rgba(34,211,238,0.22)]'
-                                : 'bg-[#111C2E]/60 border-gray-800 text-white hover:border-gray-700 hover:bg-[#111C2E]'
+                                ? 'bg-[#111C2E] border-gt-cyan text-gt-cyan'
+                                : 'bg-[#111C2E]/60 border-[#29384D] text-white hover:border-[#384C68] hover:bg-[#111C2E]'
                             }`}
                           >
                             <span className="font-bold text-xl tabular-nums">{preset.label}</span>
@@ -700,7 +655,7 @@ function WalletContent() {
                         placeholder="VD: 50k, 150000..."
                         value={customAmount}
                         onChange={handleCustomAmountChange}
-                        className="w-full bg-[#111C2E] border border-gray-800 focus:border-gt-cyan rounded-xl py-3 pl-4 pr-36 text-white text-base font-semibold tabular-nums outline-none transition-colors"
+                        className="w-full bg-[#111C2E] border border-gray-800 focus:border-gt-cyan rounded-xl py-3 pl-4 pr-28 sm:pr-36 text-white text-base font-semibold tabular-nums outline-none transition-colors"
                       />
                       <div className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gt-cyan font-semibold tabular-nums">
                         {customAmount
@@ -734,16 +689,6 @@ function WalletContent() {
                       <span className="font-bold text-xl text-yellow-400 tabular-nums">
                         {balanceAfter.toLocaleString('vi-VN')} đ
                       </span>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-gt-cyan/5 border border-gt-cyan/20 flex items-start gap-3">
-                    <ShieldCheck className="w-5 h-5 text-gt-cyan shrink-0 mt-0.5" />
-                    <div className="text-xs text-gray-300 space-y-1 leading-relaxed">
-                      <span className="text-gt-cyan font-semibold block">
-                        Tự động đối soát 24/7 qua PayOS VietQR
-                      </span>
-                      Quét mã bằng ứng dụng ngân hàng bất kỳ (MBBank, Vietcombank, Techcombank, BIDV...). Vui lòng giữ nguyên nội dung chuyển khoản để hệ thống cộng tiền tự động.
                     </div>
                   </div>
                 </div>
@@ -916,149 +861,6 @@ function WalletContent() {
 
                   </div>
                 </div>
-            </div>
-
-            {/* Recent Transactions History Table */}
-            <div className="space-y-4 pt-6">
-              <div className="flex items-center justify-between pb-2 border-b border-gray-800/80">
-                <div className="flex items-center gap-3">
-                  <span className="w-2 h-2 rounded-full bg-gt-cyan" />
-                  <h2 className="font-bold text-base text-white">
-                    Lịch sử giao dịch gần đây
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void refreshUserData()}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-gt-cyan transition-colors cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Cập nhật</span>
-                </button>
-              </div>
-
-              <div className="bg-[#111C2E] border border-gray-800/80 rounded-2xl overflow-hidden shadow-xl">
-                {transactions.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[780px] text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-gray-800/80 bg-[#0B1220] text-xs font-semibold text-gray-400">
-                          <th className="py-3.5 px-5">Ngày giờ</th>
-                          <th className="py-3.5 px-5">Mã giao dịch</th>
-                          <th className="py-3.5 px-5">Hình thức</th>
-                          <th className="py-3.5 px-5">Nội dung</th>
-                          <th className="py-3.5 px-5 text-right">Số tiền</th>
-                          <th className="py-3.5 px-5 text-right">Trạng thái</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-800/60 text-sm">
-                        {transactions.map((tx) => {
-                          const isDebit = tx.direction === 'DEBIT';
-                          const upperMethod = (tx.method || 'QR').toUpperCase();
-
-                          return (
-                            <tr
-                              key={tx.id}
-                              className="hover:bg-white/[0.02] transition-colors"
-                            >
-                              <td className="py-3.5 px-5 whitespace-nowrap tabular-nums">
-                                <div className="text-gray-200 font-medium">{tx.date}</div>
-                                <div className="text-xs text-gray-500">{tx.time}</div>
-                              </td>
-
-                              <td className="py-3.5 px-5 text-white font-semibold tabular-nums whitespace-nowrap">
-                                {tx.transactionId}
-                              </td>
-
-                              <td className="py-3.5 px-5 whitespace-nowrap">
-                                <span
-                                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
-                                    upperMethod === 'WALLET'
-                                      ? 'bg-indigo-950/50 text-indigo-300 border-indigo-500/35'
-                                      : upperMethod === 'CARD'
-                                      ? 'bg-sky-950/50 text-sky-300 border-sky-500/35'
-                                      : 'bg-emerald-950/40 text-emerald-300 border-emerald-500/35'
-                                  }`}
-                                >
-                                  {tx.provider || (upperMethod === 'QR' ? 'VietQR' : tx.method)}
-                                </span>
-                              </td>
-
-                              <td
-                                title={tx.note || ''}
-                                className="py-3.5 px-5 text-gray-300 max-w-[260px] truncate"
-                              >
-                                {tx.note || '—'}
-                              </td>
-
-                              <td
-                                className={`py-3.5 px-5 text-right font-bold tabular-nums whitespace-nowrap ${
-                                  isDebit ? 'text-rose-400' : 'text-emerald-400'
-                                }`}
-                              >
-                                {isDebit ? '-' : '+'}
-                                {tx.amount.toLocaleString('vi-VN')} đ
-                              </td>
-
-                              <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                                <div className="inline-flex items-center justify-end gap-2">
-                                  <span
-                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
-                                      tx.status === 'Success'
-                                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                                        : tx.status === 'Pending'
-                                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                                        : tx.status === 'Cancelled'
-                                        ? 'bg-slate-500/15 border-slate-500/40 text-slate-300'
-                                        : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
-                                    }`}
-                                  >
-                                    {tx.status === 'Success' ? (
-                                      <CheckCircle2 className="w-3.5 h-3.5" />
-                                    ) : tx.status === 'Pending' ? (
-                                      <Clock className="w-3.5 h-3.5" />
-                                    ) : (
-                                      <XCircle className="w-3.5 h-3.5" />
-                                    )}
-                                    {tx.status === 'Success'
-                                      ? 'Thành công'
-                                      : tx.status === 'Pending'
-                                      ? 'Đang xử lý'
-                                      : tx.status === 'Cancelled'
-                                      ? 'Đã hủy'
-                                      : 'Thất bại'}
-                                  </span>
-
-                                  {tx.status === 'Pending' && tx.orderCode ? (
-                                    <button
-                                      type="button"
-                                      disabled={cancellingOrderCode === tx.orderCode}
-                                      onClick={() => void handleCancelOrder(tx.orderCode!)}
-                                      className="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer disabled:opacity-40"
-                                    >
-                                      Hủy
-                                    </button>
-                                  ) : null}
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="py-12 px-6 text-center space-y-2">
-                    <AlertCircle className="w-8 h-8 text-gray-600 mx-auto" />
-                    <div className="text-sm font-semibold text-gray-300">
-                      Chưa có lịch sử giao dịch
-                    </div>
-                    <div className="text-xs text-gray-500">
-                      Các giao dịch nạp tiền hoặc thanh toán gói Premium sẽ hiển thị tại đây.
-                    </div>
-                  </div>
-                )}
-              </div>
             </div>
           </>
         )}

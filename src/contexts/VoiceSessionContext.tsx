@@ -11,7 +11,16 @@ import {
   useRoomContext,
   useTrackToggle,
 } from '@livekit/components-react';
-import { ConnectionState, Participant, ParticipantEvent, RoomEvent, Track, TrackPublication } from 'livekit-client';
+import {
+  ConnectionState,
+  LocalAudioTrack,
+  Participant,
+  ParticipantEvent,
+  RemoteTrack,
+  RoomEvent,
+  Track,
+  TrackPublication,
+} from 'livekit-client';
 import { useAppState } from '@/contexts/AppStateContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { voiceService } from '@/features/voice-lounges/services/voice.service';
@@ -29,6 +38,18 @@ import {
 
 const OUTPUT_VOLUME_KEY = 'gametrust_voice_output_volume';
 
+export interface VoiceConnectionStats {
+  lastPingMs: number | null;
+  averagePingMs: number | null;
+  outboundPacketLossRate: number | null;
+}
+
+const EMPTY_VOICE_STATS: VoiceConnectionStats = {
+  lastPingMs: null,
+  averagePingMs: null,
+  outboundPacketLossRate: null,
+};
+
 export interface VoiceSessionContextType {
   connectedRoom: VoiceRoom | null;
   credentials: VoiceJoinCredentials | null;
@@ -40,6 +61,7 @@ export interface VoiceSessionContextType {
   isDeafened: boolean;
   outputVolume: number;
   sfxEnabled: boolean;
+  voiceStats: VoiceConnectionStats;
   participants: Participant[];
   isRoomMinimized: boolean;
   setIsRoomMinimized: (val: boolean) => void;
@@ -110,10 +132,22 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
   const { localParticipant } = useLocalParticipant();
   const microphone = useTrackToggle({ source: Track.Source.Microphone });
   const [microphoneEventMuted, setMicrophoneEventMuted] = useState(false);
+  const [scopedVoiceStats, setScopedVoiceStats] = useState<{
+    sessionId: number;
+    roomId: string;
+    stats: VoiceConnectionStats;
+  }>({
+    sessionId: 0,
+    roomId: connectedRoom.id,
+    stats: EMPTY_VOICE_STATS,
+  });
 
   const connectedAtRef = useRef<number | null>(null);
   const sfxEnabledRef = useRef(sfxEnabled);
   const isDeafenedRef = useRef(isDeafened);
+  const pingSamplesRef = useRef<number[]>([]);
+  const prevPacketCountsRef = useRef<{ sent: number; lost: number } | null>(null);
+  const pollSessionIdRef = useRef(0);
 
   useEffect(() => {
     sfxEnabledRef.current = sfxEnabled;
@@ -179,6 +213,199 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
     };
   }, [localParticipant]);
 
+  useEffect(() => {
+    const currentSessionId = pollSessionIdRef.current + 1;
+    pollSessionIdRef.current = currentSessionId;
+    let cancelled = false;
+
+    pingSamplesRef.current = [];
+    prevPacketCountsRef.current = null;
+
+    const resetTimer = window.setTimeout(() => {
+      if (!cancelled && pollSessionIdRef.current === currentSessionId) {
+        setScopedVoiceStats({
+          sessionId: currentSessionId,
+          roomId: connectedRoom.id,
+          stats: EMPTY_VOICE_STATS,
+        });
+      }
+    }, 0);
+
+    if (connectionState !== ConnectionState.Connected) {
+      return () => {
+        cancelled = true;
+        window.clearTimeout(resetTimer);
+      };
+    }
+
+    const extractRttFromReport = (report?: RTCStatsReport): number | null => {
+      if (!report) return null;
+      let fallbackRtt: number | null = null;
+      report.forEach((stat) => {
+        if (stat.type === 'candidate-pair') {
+          const pair = stat as RTCIceCandidatePairStats & {
+            nominated?: boolean;
+            state?: string;
+            currentRoundTripTime?: number;
+          };
+          if (
+            typeof pair.currentRoundTripTime === 'number' &&
+            Number.isFinite(pair.currentRoundTripTime) &&
+            pair.currentRoundTripTime >= 0
+          ) {
+            const ms = Math.round(pair.currentRoundTripTime * 1000);
+            if (pair.nominated || pair.state === 'succeeded') {
+              fallbackRtt = ms;
+            } else if (fallbackRtt === null) {
+              fallbackRtt = ms;
+            }
+          }
+        }
+      });
+      return fallbackRtt;
+    };
+
+    const isStaleSession = () => cancelled || pollSessionIdRef.current !== currentSessionId;
+
+    const pollVoiceStats = async () => {
+      if (isStaleSession()) return;
+      try {
+        let rttMs: number | null = null;
+        let lossPct: number | null = null;
+        let polledAnySource = false;
+
+        const micPub = localParticipant?.getTrackPublication(Track.Source.Microphone);
+        const localTrack = micPub?.track instanceof LocalAudioTrack ? micPub.track : undefined;
+
+        if (localTrack) {
+          polledAnySource = true;
+          const senderStats = await localTrack.getSenderStats();
+          if (isStaleSession()) return;
+
+          if (
+            senderStats &&
+            typeof senderStats.roundTripTime === 'number' &&
+            Number.isFinite(senderStats.roundTripTime) &&
+            senderStats.roundTripTime >= 0
+          ) {
+            rttMs = Math.round(senderStats.roundTripTime * 1000);
+          }
+
+          if (senderStats && typeof senderStats.packetsSent === 'number') {
+            const sent = senderStats.packetsSent;
+            const lost = Math.max(0, senderStats.packetsLost ?? 0);
+            const prev = prevPacketCountsRef.current;
+
+            if (prev) {
+              const deltaSent = Math.max(0, sent - prev.sent);
+              const deltaLost = Math.max(0, lost - prev.lost);
+              if (deltaSent + deltaLost > 0) {
+                lossPct = (deltaLost / (deltaSent + deltaLost)) * 100;
+              } else {
+                lossPct = 0;
+              }
+            } else if (sent + lost > 0) {
+              lossPct = (lost / (sent + lost)) * 100;
+            } else {
+              lossPct = 0;
+            }
+
+            lossPct = Math.max(0, Math.min(100, Math.round(lossPct * 10) / 10));
+            prevPacketCountsRef.current = { sent, lost };
+          }
+
+          if (rttMs === null) {
+            const report = await localTrack.getRTCStatsReport();
+            if (isStaleSession()) return;
+            rttMs = extractRttFromReport(report);
+          }
+        }
+
+        if (rttMs === null && room) {
+          for (const participant of room.remoteParticipants.values()) {
+            if (isStaleSession()) return;
+            const audioPub = participant.getTrackPublication(Track.Source.Microphone);
+            const remoteTrack = audioPub?.track;
+            if (remoteTrack && remoteTrack instanceof RemoteTrack) {
+              polledAnySource = true;
+              const report = await remoteTrack.getRTCStatsReport();
+              if (isStaleSession()) return;
+              const candidateRtt = extractRttFromReport(report);
+              if (candidateRtt !== null) {
+                rttMs = candidateRtt;
+                break;
+              }
+            }
+          }
+        }
+
+        if (isStaleSession()) return;
+
+        if (rttMs !== null) {
+          const nextSamples = [...pingSamplesRef.current, rttMs].slice(-10);
+          pingSamplesRef.current = nextSamples;
+          const avg = Math.round(
+            nextSamples.reduce((sum, val) => sum + val, 0) / nextSamples.length
+          );
+          setScopedVoiceStats((prev) => {
+            const sameSession =
+              prev.sessionId === currentSessionId && prev.roomId === connectedRoom.id;
+            return {
+              sessionId: currentSessionId,
+              roomId: connectedRoom.id,
+              stats: {
+                lastPingMs: rttMs,
+                averagePingMs: avg,
+                outboundPacketLossRate:
+                  lossPct ?? (sameSession ? prev.stats.outboundPacketLossRate : null) ?? 0,
+              },
+            };
+          });
+        } else if (polledAnySource || lossPct !== null) {
+          setScopedVoiceStats((prev) => {
+            const sameSession =
+              prev.sessionId === currentSessionId && prev.roomId === connectedRoom.id;
+            return {
+              sessionId: currentSessionId,
+              roomId: connectedRoom.id,
+              stats: {
+                lastPingMs: sameSession ? prev.stats.lastPingMs : null,
+                averagePingMs: sameSession ? prev.stats.averagePingMs : null,
+                outboundPacketLossRate:
+                  lossPct ?? (sameSession ? prev.stats.outboundPacketLossRate : null) ?? 0,
+              },
+            };
+          });
+        }
+      } catch {
+        // Ignore transient stats errors while track or peer connection is transitioning
+      }
+    };
+
+    const initialTimer = window.setTimeout(() => {
+      void pollVoiceStats();
+    }, 350);
+    const intervalId = window.setInterval(() => {
+      void pollVoiceStats();
+    }, 2000);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(resetTimer);
+      window.clearTimeout(initialTimer);
+      window.clearInterval(intervalId);
+    };
+  }, [connectionState, connectedRoom.id, localParticipant, room]);
+
+  const voiceStats = useMemo<VoiceConnectionStats>(
+    () =>
+      connectionState === ConnectionState.Connected &&
+      scopedVoiceStats.roomId === connectedRoom.id
+        ? scopedVoiceStats.stats
+        : EMPTY_VOICE_STATS,
+    [connectionState, connectedRoom.id, scopedVoiceStats]
+  );
+
   const isMuted = !microphone.enabled || microphoneEventMuted;
 
   const toggleMute = useCallback(async () => {
@@ -210,6 +437,7 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
       isDeafened,
       outputVolume,
       sfxEnabled,
+      voiceStats,
       participants,
       isRoomMinimized,
       setIsRoomMinimized,
@@ -233,6 +461,7 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
       isDeafened,
       outputVolume,
       sfxEnabled,
+      voiceStats,
       participants,
       isRoomMinimized,
       setIsRoomMinimized,
@@ -388,7 +617,7 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   }, [leaveRoom]);
 
   const handleLiveKitError = useCallback((err: Error) => {
-    setConnectionError(err.message || 'Mất kết nối với LiveKit server.');
+    setConnectionError(err.message || 'Mất kết nối với máy chủ phòng Voice.');
   }, []);
 
   const handleMediaDeviceFailure = useCallback((_e: unknown, kind?: string) => {
@@ -448,6 +677,7 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     isDeafened: false,
     outputVolume,
     sfxEnabled,
+    voiceStats: EMPTY_VOICE_STATS,
     participants: [],
     isRoomMinimized: false,
     setIsRoomMinimized: () => {},

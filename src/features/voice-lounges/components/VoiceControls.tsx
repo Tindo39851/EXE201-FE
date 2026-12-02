@@ -1,48 +1,47 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   ChevronDown,
   Headphones,
   Mic,
   MicOff,
+  Minimize2,
+  MonitorUp,
+  MoreHorizontal,
   PhoneOff,
-  Settings,
   SlidersHorizontal,
+  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { useMediaDeviceSelect } from '@livekit/components-react';
 import { useVoiceSession } from '@/contexts/VoiceSessionContext';
-import type { VoiceRoom } from '../types/voice.types';
 
 interface VoiceControlsProps {
-  room: VoiceRoom;
   isMuted: boolean;
   isDeafened: boolean;
-  connectionState: string;
   controlError?: string | null;
   onToggleMute: () => void;
   onToggleDeafen: () => void;
+  onMinimizeRoom?: () => void;
   onLeaveRoom: () => void;
 }
 
 const METER_SEGMENTS = 18;
 
 export const VoiceControls: React.FC<VoiceControlsProps> = ({
-  room,
   isMuted,
   isDeafened,
-  connectionState,
   controlError,
   onToggleMute,
   onToggleDeafen,
+  onMinimizeRoom,
   onLeaveRoom,
 }) => {
   const { outputVolume, setOutputVolume, sfxEnabled, setSfxEnabled } = useVoiceSession();
-  const [isDeviceMenuOpen, setIsDeviceMenuOpen] = useState(false);
-  const deviceMenuRef = useRef<HTMLDivElement>(null);
+  const [openMenu, setOpenMenu] = useState<'devices' | 'more' | null>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
 
   const {
     devices: inputDevices,
@@ -149,17 +148,17 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
   }, [stopMicTest]);
 
   useEffect(() => {
-    if (!isDeviceMenuOpen) return;
+    if (!openMenu) return;
     const handlePointerDown = (event: MouseEvent) => {
-      if (deviceMenuRef.current && !deviceMenuRef.current.contains(event.target as Node)) {
+      if (dockRef.current && !dockRef.current.contains(event.target as Node)) {
         stopMicTest();
-        setIsDeviceMenuOpen(false);
+        setOpenMenu(null);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         stopMicTest();
-        setIsDeviceMenuOpen(false);
+        setOpenMenu(null);
       }
     };
     document.addEventListener('mousedown', handlePointerDown);
@@ -168,44 +167,292 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isDeviceMenuOpen, stopMicTest]);
+  }, [openMenu, stopMicTest]);
 
   const activeSegments = Math.round((micLevel / 100) * METER_SEGMENTS);
+  const isDeviceMenuOpen = openMenu === 'devices';
+  const isMoreMenuOpen = openMenu === 'more';
 
   return (
-    <div className="bg-[#111C2E] border-t border-gray-800/80 px-6 py-3 flex items-center justify-between gap-4">
-      {/* Left: Connection State & Room Info */}
-      <div className="min-w-0">
-        <div className="text-[10px] font-mono uppercase tracking-wider text-gray-500">
-          ĐANG TRONG PHÒNG
-        </div>
-        <div className="font-orbitron font-semibold text-white text-xs tracking-wide truncate">
-          {room.name}
-        </div>
-        <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 mt-0.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#10b981]" />
-          <span>{connectionState === 'connected' ? 'ĐÃ KẾT NỐI' : connectionState.toUpperCase()}</span>
-        </div>
-        {controlError && <p className="mt-1 text-[10px] text-rose-400">{controlError}</p>}
-      </div>
-
-      {/* Right: Audio / Voice Action Buttons */}
-      <div className="flex items-center gap-3 shrink-0">
-        {/* Mic Toggle */}
-        <button
-          type="button"
-          onClick={onToggleMute}
-          aria-pressed={isMuted}
-          aria-label={isMuted ? 'Bật micro' : 'Tắt micro'}
-          title={isMuted ? 'Bật micro' : 'Tắt micro'}
-          className={`p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
-            isMuted
-              ? 'bg-rose-950/60 border-rose-500/60 text-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.3)]'
-              : 'bg-[#18263B] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
-          }`}
+    <div ref={dockRef} className="relative flex flex-col items-center gap-2">
+      {controlError && (
+        <div
+          role="alert"
+          className="px-3 py-1 rounded-full border border-rose-500/40 bg-rose-950/90 text-[11px] font-mono text-rose-300 shadow-lg max-w-xs sm:max-w-md truncate"
         >
-          {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-        </button>
+          {controlError}
+        </div>
+      )}
+
+      {/* Audio Devices & Mic Test Popover */}
+      {isDeviceMenuOpen && (
+        <div
+          role="dialog"
+          aria-label="Cài đặt âm thanh nhanh"
+          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-gt-cyan/40 bg-[#111C2E] shadow-[0_14px_44px_rgba(0,0,0,0.92)] overflow-hidden"
+        >
+          {/* Popover Header */}
+          <div className="px-4 py-2.5 border-b border-gray-800 bg-[#0F1522] flex items-center justify-between">
+            <span className="text-xs font-orbitron font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-gt-cyan" />
+              Cài đặt Âm thanh
+            </span>
+            <span className="text-[10px] font-mono text-gray-400">Âm thanh HD</span>
+          </div>
+
+          <div className="p-4 space-y-4 font-mono text-xs max-h-[65vh] overflow-y-auto">
+            {/* Input Device */}
+            <div className="space-y-1.5">
+              <label className="block text-[10px] uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+                <Mic className="w-3 h-3 text-gt-cyan" />
+                Thiết bị Micro đầu vào
+              </label>
+              <select
+                value={activeInputId || ''}
+                onChange={(e) => {
+                  stopMicTest();
+                  void setActiveInputDevice(e.target.value);
+                }}
+                className="w-full rounded-lg border border-gray-700 bg-[#0B1220] px-2.5 py-2 text-xs text-white outline-none focus:border-gt-cyan"
+              >
+                {inputDevices.length === 0 ? (
+                  <option value="">Mặc định hệ thống</option>
+                ) : (
+                  inputDevices.map((d, idx) => (
+                    <option key={d.deviceId || `in_${idx}`} value={d.deviceId}>
+                      {d.label || `Micro ${idx + 1}`}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+
+            {/* Mic Input Level Meter */}
+            <div className="space-y-2 rounded-lg border border-gray-800 bg-[#0B1220] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] uppercase tracking-wider text-gray-300">
+                  Kiểm tra mức Micro
+                </span>
+                <button
+                  type="button"
+                  onClick={() => (isTestingMic ? stopMicTest() : void startMicTest())}
+                  className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase transition cursor-pointer ${
+                    isTestingMic
+                      ? 'bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500/30'
+                      : 'bg-gt-cyan/20 border border-gt-cyan/50 text-gt-cyan hover:bg-gt-cyan/30'
+                  }`}
+                >
+                  {isTestingMic ? 'Dừng kiểm tra' : 'Kiểm tra mic'}
+                </button>
+              </div>
+
+              <div
+                className="grid gap-1 h-3 items-center"
+                style={{ gridTemplateColumns: `repeat(${METER_SEGMENTS}, minmax(0, 1fr))` }}
+                aria-label={`Mức tín hiệu mic ${micLevel}%`}
+              >
+                {Array.from({ length: METER_SEGMENTS }, (_, idx) => {
+                  const active = isTestingMic && idx < activeSegments;
+                  const barColor =
+                    idx >= 14
+                      ? 'bg-rose-400'
+                      : idx >= 10
+                      ? 'bg-amber-400'
+                      : 'bg-emerald-400';
+                  return (
+                    <span
+                      key={idx}
+                      className={`h-full rounded-[2px] transition-colors duration-75 ${
+                        active ? barColor : 'bg-gray-800'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              {micTestError && (
+                <p role="alert" className="text-[10px] text-rose-400">
+                  {micTestError}
+                </p>
+              )}
+            </div>
+
+            {/* Output Device */}
+            <div className="space-y-1.5">
+              <label className="block text-[10px] uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+                <Headphones className="w-3 h-3 text-gt-cyan" />
+                Thiết bị Loa / Tai nghe
+              </label>
+              {outputDevices.length > 0 ? (
+                <select
+                  value={activeOutputId || ''}
+                  onChange={(e) => void setActiveOutputDevice(e.target.value)}
+                  className="w-full rounded-lg border border-gray-700 bg-[#0B1220] px-2.5 py-2 text-xs text-white outline-none focus:border-gt-cyan"
+                >
+                  {outputDevices.map((d, idx) => (
+                    <option key={d.deviceId || `out_${idx}`} value={d.deviceId}>
+                      {d.label || `Loa / Tai nghe ${idx + 1}`}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="px-2.5 py-2 rounded-lg border border-gray-800 bg-[#0B1220] text-[11px] text-gray-400">
+                  Dùng thiết bị đầu ra mặc định của trình duyệt
+                </div>
+              )}
+            </div>
+
+            {/* Output Volume Slider */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-gray-400">
+                <span>Âm lượng phòng</span>
+                <span className="text-gt-cyan font-bold tabular-nums">{Math.round(outputVolume * 100)}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(outputVolume * 100)}
+                onChange={(e) => setOutputVolume(Number(e.target.value) / 100)}
+                className="w-full accent-gt-cyan cursor-pointer"
+              />
+            </div>
+
+            {/* Quick Toggles */}
+            <div className="space-y-2 pt-2 border-t border-gray-800/80">
+              <label className="flex items-center justify-between gap-2 text-xs text-gray-200 cursor-pointer">
+                <span>Tắt tiếng toàn phòng (Deafen)</span>
+                <input
+                  type="checkbox"
+                  checked={isDeafened}
+                  onChange={onToggleDeafen}
+                  className="accent-gt-cyan"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 text-xs text-gray-200 cursor-pointer">
+                <span>Âm thanh vào / rời phòng (SFX)</span>
+                <input
+                  type="checkbox"
+                  checked={sfxEnabled}
+                  onChange={(e) => setSfxEnabled(e.target.checked)}
+                  className="accent-gt-cyan"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Three-Dots Extra Voice Mode Settings Popover */}
+      {isMoreMenuOpen && (
+        <div
+          role="dialog"
+          aria-label="Tùy chọn chế độ Voice"
+          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-gray-700 bg-[#111C2E] shadow-[0_14px_44px_rgba(0,0,0,0.92)] overflow-hidden"
+        >
+          <div className="px-4 py-2.5 border-b border-gray-800 bg-[#0F1522] flex items-center justify-between">
+            <span className="text-xs font-orbitron font-bold text-white uppercase tracking-wider">
+              Tùy chọn Voice
+            </span>
+            <span className="text-[10px] font-mono text-gt-cyan">Chế độ phòng</span>
+          </div>
+
+          <div className="p-3 space-y-2 font-mono text-xs">
+            <label className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#0B1220] border border-gray-800/80 text-gray-200 cursor-pointer">
+              <span>Âm thanh vào / rời phòng (SFX)</span>
+              <input
+                type="checkbox"
+                checked={sfxEnabled}
+                onChange={(e) => setSfxEnabled(e.target.checked)}
+                className="accent-gt-cyan"
+              />
+            </label>
+
+            {onMinimizeRoom && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenMenu(null);
+                  onMinimizeRoom();
+                }}
+                className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#0B1220] border border-gray-800/80 text-gray-200 hover:border-gt-cyan/50 hover:text-gt-cyan transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <Minimize2 className="w-3.5 h-3.5" />
+                  Thu nhỏ phòng voice
+                </span>
+              </button>
+            )}
+
+            <div className="pt-2 border-t border-gray-800/80 space-y-1.5">
+              <div className="px-1 text-[10px] uppercase tracking-wider text-gray-500">
+                Tính năng mở rộng (Sắp ra mắt)
+              </div>
+              <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#0B1220]/60 text-gray-500">
+                <span className="flex items-center gap-2">
+                  <MonitorUp className="w-3.5 h-3.5" />
+                  Chia sẻ màn hình
+                </span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">
+                  Sắp có
+                </span>
+              </div>
+              <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#0B1220]/60 text-gray-500">
+                <span className="flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Khử ồn AI
+                </span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">
+                  Sắp có
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Standalone Floating Discord-style Control Dock */}
+      <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl border border-gray-800/90 bg-[#111C2E]/95 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.75)]">
+        {/* Mic + Audio Device Chevron Split Group */}
+        <div className="inline-flex items-center rounded-xl overflow-hidden border border-gray-700/80 bg-[#18263B]">
+          <button
+            type="button"
+            onClick={onToggleMute}
+            aria-pressed={isMuted}
+            aria-label={isMuted ? 'Bật micro' : 'Tắt micro'}
+            title={isMuted ? 'Bật micro' : 'Tắt micro'}
+            className={`p-2.5 sm:p-3 transition-colors active:scale-95 cursor-pointer ${
+              isMuted
+                ? 'bg-rose-950/75 text-rose-400 hover:bg-rose-900/75'
+                : 'text-gray-200 hover:bg-white/[0.06] hover:text-white'
+            }`}
+          >
+            {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (isDeviceMenuOpen) {
+                stopMicTest();
+                setOpenMenu(null);
+              } else {
+                setOpenMenu('devices');
+              }
+            }}
+            aria-expanded={isDeviceMenuOpen}
+            aria-label="Cài đặt âm thanh & thiết bị"
+            title="Cài đặt âm thanh & thiết bị"
+            className={`px-2 py-2.5 sm:py-3 border-l border-gray-700/80 transition-colors cursor-pointer ${
+              isDeviceMenuOpen
+                ? 'bg-cyan-950/60 text-gt-cyan'
+                : 'text-gray-300 hover:bg-white/[0.06] hover:text-white'
+            }`}
+          >
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${isDeviceMenuOpen ? 'rotate-180' : ''}`}
+            />
+          </button>
+        </div>
 
         {/* Deafen / Speaker Toggle */}
         <button
@@ -214,219 +461,41 @@ export const VoiceControls: React.FC<VoiceControlsProps> = ({
           aria-pressed={isDeafened}
           aria-label={isDeafened ? 'Bật âm thanh phòng' : 'Tắt âm thanh phòng'}
           title={isDeafened ? 'Bật âm thanh phòng' : 'Tắt âm thanh phòng'}
-          className={`p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
+          className={`p-2.5 sm:p-3 rounded-xl border transition-colors active:scale-95 cursor-pointer ${
             isDeafened
-              ? 'bg-rose-950/60 border-rose-500/60 text-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.3)]'
-              : 'bg-[#18263B] border-gray-800 hover:border-gray-700 text-gray-200 hover:text-white'
+              ? 'bg-rose-950/70 border-rose-500/60 text-rose-400'
+              : 'bg-[#18263B] border-gray-700/80 hover:bg-white/[0.06] text-gray-200 hover:text-white'
           }`}
         >
           {isDeafened ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
 
-        {/* Discord-style Audio Settings Popover */}
-        <div ref={deviceMenuRef} className="relative">
-          <button
-            type="button"
-            onClick={() => {
-              if (isDeviceMenuOpen) {
-                stopMicTest();
-              }
-              setIsDeviceMenuOpen((prev) => !prev);
-            }}
-            aria-expanded={isDeviceMenuOpen}
-            aria-label="Cài đặt âm thanh & thiết bị"
-            title="Cài đặt âm thanh & thiết bị"
-            className={`p-3 rounded-xl border transition-all duration-200 active:scale-95 cursor-pointer ${
-              isDeviceMenuOpen
-                ? 'bg-cyan-950/50 border-gt-cyan/60 text-gt-cyan'
-                : 'bg-[#18263B] border-gray-800 hover:border-gt-cyan/50 text-gray-200 hover:text-white'
-            }`}
-          >
-            <ChevronDown
-              className={`w-4 h-4 transition-transform duration-200 ${isDeviceMenuOpen ? 'rotate-180' : ''}`}
-            />
-          </button>
+        {/* Three-Dots Extra Voice Mode Settings */}
+        <button
+          type="button"
+          onClick={() => {
+            stopMicTest();
+            setOpenMenu((prev) => (prev === 'more' ? null : 'more'));
+          }}
+          aria-expanded={isMoreMenuOpen}
+          aria-label="Tùy chọn chế độ Voice"
+          title="Tùy chọn chế độ Voice"
+          className={`p-2.5 sm:p-3 rounded-xl border transition-colors active:scale-95 cursor-pointer ${
+            isMoreMenuOpen
+              ? 'bg-cyan-950/60 border-gt-cyan/60 text-gt-cyan'
+              : 'bg-[#18263B] border-gray-700/80 hover:bg-white/[0.06] text-gray-200 hover:text-white'
+          }`}
+        >
+          <MoreHorizontal className="w-4 h-4" />
+        </button>
 
-          {isDeviceMenuOpen && (
-            <div
-              role="dialog"
-              aria-label="Cài đặt âm thanh nhanh"
-              className="absolute bottom-full right-0 mb-2 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-xl border border-gt-cyan/40 bg-[#111C2E] shadow-[0_14px_44px_rgba(0,0,0,0.92)] overflow-hidden"
-            >
-              {/* Popover Header */}
-              <div className="px-4 py-2.5 border-b border-gray-800 bg-[#0F1522] flex items-center justify-between">
-                <span className="text-xs font-orbitron font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-gt-cyan" />
-                  Cài đặt Âm thanh
-                </span>
-                <span className="text-[10px] font-mono text-gray-400">LiveKit Audio</span>
-              </div>
-
-              <div className="p-4 space-y-4 font-mono text-xs max-h-[70vh] overflow-y-auto">
-                {/* Input Device */}
-                <div className="space-y-1.5">
-                  <label className="block text-[10px] uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-                    <Mic className="w-3 h-3 text-gt-cyan" />
-                    Thiết bị Micro đầu vào
-                  </label>
-                  <select
-                    value={activeInputId || ''}
-                    onChange={(e) => {
-                      stopMicTest();
-                      void setActiveInputDevice(e.target.value);
-                    }}
-                    className="w-full rounded-lg border border-gray-700 bg-[#0B1220] px-2.5 py-2 text-xs text-white outline-none focus:border-gt-cyan"
-                  >
-                    {inputDevices.length === 0 ? (
-                      <option value="">Mặc định hệ thống</option>
-                    ) : (
-                      inputDevices.map((d, idx) => (
-                        <option key={d.deviceId || `in_${idx}`} value={d.deviceId}>
-                          {d.label || `Micro ${idx + 1}`}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                </div>
-
-                {/* Mic Input Level Meter */}
-                <div className="space-y-2 rounded-lg border border-gray-800 bg-[#0B1220] p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] uppercase tracking-wider text-gray-300">
-                      Kiểm tra mức Micro
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => (isTestingMic ? stopMicTest() : void startMicTest())}
-                      className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase transition cursor-pointer ${
-                        isTestingMic
-                          ? 'bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500/30'
-                          : 'bg-gt-cyan/20 border border-gt-cyan/50 text-gt-cyan hover:bg-gt-cyan/30'
-                      }`}
-                    >
-                      {isTestingMic ? 'Dừng kiểm tra' : 'Kiểm tra mic'}
-                    </button>
-                  </div>
-
-                  <div
-                    className="grid gap-1 h-3 items-center"
-                    style={{ gridTemplateColumns: `repeat(${METER_SEGMENTS}, minmax(0, 1fr))` }}
-                    aria-label={`Mức tín hiệu mic ${micLevel}%`}
-                  >
-                    {Array.from({ length: METER_SEGMENTS }, (_, idx) => {
-                      const active = isTestingMic && idx < activeSegments;
-                      const barColor =
-                        idx >= 14
-                          ? 'bg-rose-400'
-                          : idx >= 10
-                          ? 'bg-amber-400'
-                          : 'bg-emerald-400';
-                      return (
-                        <span
-                          key={idx}
-                          className={`h-full rounded-[2px] transition-colors duration-75 ${
-                            active ? barColor : 'bg-gray-800'
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-                  {micTestError && (
-                    <p role="alert" className="text-[10px] text-rose-400">
-                      {micTestError}
-                    </p>
-                  )}
-                </div>
-
-                {/* Output Device */}
-                <div className="space-y-1.5">
-                  <label className="block text-[10px] uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-                    <Headphones className="w-3 h-3 text-gt-cyan" />
-                    Thiết bị Loa / Tai nghe
-                  </label>
-                  {outputDevices.length > 0 ? (
-                    <select
-                      value={activeOutputId || ''}
-                      onChange={(e) => void setActiveOutputDevice(e.target.value)}
-                      className="w-full rounded-lg border border-gray-700 bg-[#0B1220] px-2.5 py-2 text-xs text-white outline-none focus:border-gt-cyan"
-                    >
-                      {outputDevices.map((d, idx) => (
-                        <option key={d.deviceId || `out_${idx}`} value={d.deviceId}>
-                          {d.label || `Loa / Tai nghe ${idx + 1}`}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <div className="px-2.5 py-2 rounded-lg border border-gray-800 bg-[#0B1220] text-[11px] text-gray-400">
-                      Dùng thiết bị đầu ra mặc định của trình duyệt
-                    </div>
-                  )}
-                </div>
-
-                {/* Output Volume Slider */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-gray-400">
-                    <span>Âm lượng phòng</span>
-                    <span className="text-gt-cyan font-bold">{Math.round(outputVolume * 100)}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={Math.round(outputVolume * 100)}
-                    onChange={(e) => setOutputVolume(Number(e.target.value) / 100)}
-                    className="w-full accent-gt-cyan cursor-pointer"
-                  />
-                </div>
-
-                {/* Quick Toggles */}
-                <div className="space-y-2 pt-1 border-t border-gray-800/80">
-                  <label className="flex items-center justify-between gap-2 text-xs text-gray-200 cursor-pointer">
-                    <span>Tắt tiếng toàn phòng (Deafen)</span>
-                    <input
-                      type="checkbox"
-                      checked={isDeafened}
-                      onChange={onToggleDeafen}
-                      className="accent-gt-cyan"
-                    />
-                  </label>
-                  <label className="flex items-center justify-between gap-2 text-xs text-gray-200 cursor-pointer">
-                    <span>Âm thanh vào / rời phòng (SFX)</span>
-                    <input
-                      type="checkbox"
-                      checked={sfxEnabled}
-                      onChange={(e) => setSfxEnabled(e.target.checked)}
-                      className="accent-gt-cyan"
-                    />
-                  </label>
-                </div>
-
-                {/* Footer Link to Full Settings */}
-                <div className="pt-2 border-t border-gray-800 flex justify-between items-center">
-                  <Link
-                    href="/settings"
-                    onClick={() => {
-                      stopMicTest();
-                      setIsDeviceMenuOpen(false);
-                    }}
-                    className="inline-flex items-center gap-1.5 text-[11px] text-gt-cyan hover:text-white transition-colors"
-                  >
-                    <Settings className="w-3.5 h-3.5" />
-                    Cài đặt hệ thống →
-                  </Link>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Disconnect Button */}
+        {/* Disconnect Red Button */}
         <button
           type="button"
           onClick={onLeaveRoom}
           aria-label="Rời phòng voice"
           title="Rời phòng voice"
-          className="p-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white shadow-[0_0_20px_rgba(225,29,72,0.4)] hover:shadow-[0_0_25px_rgba(225,29,72,0.6)] transition-all duration-200 active:scale-95 ml-1 cursor-pointer"
+          className="px-3.5 py-2.5 sm:py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white transition-colors active:scale-95 ml-0.5 cursor-pointer"
         >
           <PhoneOff className="w-4 h-4" />
         </button>

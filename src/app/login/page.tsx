@@ -11,7 +11,7 @@ const isSafeInternalPath = (value: string | null): value is string =>
 
 const advantages = [
   { icon: Users, text: 'Tìm đồng đội theo game, rank và vai trò' },
-  { icon: Headphones, text: 'Phòng voice realtime với LiveKit' },
+  { icon: Headphones, text: 'Phòng voice HD siêu mượt, độ trễ cực thấp' },
   { icon: BrainCircuit, text: 'AI Coach và gợi ý phòng cho Premium' },
   { icon: Swords, text: 'Giải đấu cộng đồng và hệ thống uy tín' },
 ];
@@ -75,19 +75,15 @@ function LoginScreen() {
         </div>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
-          <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-gt-green" /> MongoDB Atlas</span>
-          <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-gt-green" /> LiveKit Voice</span>
-          <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-gt-green" /> AI Powered</span>
+          <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-gt-green" /> Uy tín minh bạch · Chống toxic</span>
+          <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-gt-green" /> Voice HD độ trễ thấp</span>
+          <span className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-gt-green" /> Trợ lý chiến thuật AI</span>
         </div>
       </section>
 
       <section className="relative flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:px-10 xl:px-16">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(0,240,255,0.06),transparent_35%)]" />
         <div className="relative w-full max-w-md">
-          <div className="mb-5 text-center lg:text-left">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gt-cyan">Cổng truy cập GameTrust</p>
-            <p className="mt-1 text-sm text-slate-400">Xác thực tài khoản để tiếp tục.</p>
-          </div>
           <AuthModal
             key={defaultMode}
             isOpen

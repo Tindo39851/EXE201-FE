@@ -16,18 +16,20 @@ export default function Footer() {
                 alt="GameTrust Logo"
                 width={616}
                 height={368}
-                className="h-8 w-auto object-contain drop-shadow-[0_0_10px_rgba(0,239,254,0.4)]"
+                className="h-8 w-auto object-contain"
               />
-              <span className="font-heading text-lg font-bold text-white tracking-wider">GAMETRUST</span>
+              <span className="font-heading text-base font-semibold text-white tracking-wide">
+                GameTrust
+              </span>
             </div>
             <p className="text-gt-text-dim text-xs leading-relaxed">
-              Nền tảng kết nối game thủ uy tín, phòng Voice &amp; giải đấu cộng đồng.
+              Nền tảng kết nối game thủ uy tín, phòng Voice và giải đấu cộng đồng.
             </p>
           </div>
 
           {/* Links */}
           <div>
-            <h4 className="font-bold text-xs text-gt-cyan mb-4 uppercase tracking-wider">Tính năng</h4>
+            <h4 className="font-semibold text-xs text-white mb-4">Tính năng</h4>
             <ul className="space-y-2 text-xs text-gt-text-dim">
               <li><Link href="/squad-finder" className="hover:text-gt-cyan transition-colors">Tìm đồng đội</Link></li>
               <li><Link href="/voice-lounges" className="hover:text-gt-cyan transition-colors">Phòng Voice</Link></li>
@@ -37,17 +39,17 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-bold text-xs text-gt-cyan mb-4 uppercase tracking-wider">Tựa game hỗ trợ</h4>
+            <h4 className="font-semibold text-xs text-white mb-4">Tựa game hỗ trợ</h4>
             <ul className="space-y-2 text-xs text-gt-text-dim">
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Liên Quân Mobile</li>
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Free Fire</li>
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Valorant</li>
-              <li className="hover:text-gt-cyan cursor-pointer transition-colors">Liên Minh Huyền Thoại</li>
+              <li><Link href="/voice-lounges?game=lien-quan" className="hover:text-gt-cyan transition-colors">Liên Quân Mobile</Link></li>
+              <li><Link href="/voice-lounges?game=free-fire" className="hover:text-gt-cyan transition-colors">Free Fire</Link></li>
+              <li><Link href="/voice-lounges?game=valorant" className="hover:text-gt-cyan transition-colors">Valorant</Link></li>
+              <li><Link href="/voice-lounges?game=league-of-legends" className="hover:text-gt-cyan transition-colors">Liên Minh Huyền Thoại</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-bold text-xs text-gt-cyan mb-4 uppercase tracking-wider">Hỗ trợ</h4>
+            <h4 className="font-semibold text-xs text-white mb-4">Hỗ trợ</h4>
             <ul className="space-y-2 text-xs text-gt-text-dim">
               <li><Link href="/social-feed" className="hover:text-gt-cyan transition-colors">Bảng tin cộng đồng</Link></li>
               <li><Link href="/ai-chat" className="hover:text-gt-cyan transition-colors">Trợ lý AI Coach</Link></li>
@@ -70,8 +72,8 @@ export default function Footer() {
             <Link href="/terms#community" className="hover:text-gt-cyan transition-colors">An toàn cộng đồng</Link>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-gt-green animate-pulse"></div>
-            <span className="text-xs text-gt-green">Hệ thống hoạt động ổn định</span>
+            <div className="w-2 h-2 rounded-full bg-gt-green"></div>
+            <span className="text-xs text-gt-text-dim">Hệ thống ổn định</span>
           </div>
         </div>
       </div>

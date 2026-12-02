@@ -195,6 +195,7 @@ export default function ProfilePage() {
         username={user.username}
         currentAvatarUrl={user.avatarUrl}
         currentDecoration={user.avatarDecoration}
+        isPremium={Boolean(user.isPremium)}
         onClose={() => setAvatarModalOpen(false)}
         onSave={async (payload) => {
           await updateProfile(payload);
@@ -247,6 +248,7 @@ export default function ProfilePage() {
                       username={user.username}
                       avatarUrl={user.avatarUrl}
                       avatarDecoration={user.avatarDecoration}
+                      isPremium={Boolean(user.isPremium)}
                       size="xl"
                       shape="rounded"
                       className={

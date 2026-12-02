@@ -6,6 +6,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import {
   ArrowLeft,
+  Bot,
   CreditCard,
   FileText,
   Gavel,
@@ -19,6 +20,7 @@ const SECTIONS = [
   { id: 'tos', label: 'Điều khoản sử dụng' },
   { id: 'community', label: 'Quy tắc cộng đồng & Uy tín' },
   { id: 'voice', label: 'Phòng Voice & Nội dung' },
+  { id: 'ai-coach', label: 'Điều khoản sử dụng AI Coach' },
   { id: 'payment', label: 'Ví & Gói Premium' },
   { id: 'privacy', label: 'Chính sách bảo mật' },
   { id: 'liability', label: 'Trách nhiệm & Khiếu nại' },
@@ -123,10 +125,27 @@ export default function TermsPage() {
               </ul>
             </section>
 
+            <section id="ai-coach" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
+              <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
+                <Bot size={18} className="text-gt-cyan" />
+                4. Điều khoản sử dụng AI Coach &amp; Dữ liệu AI
+              </h2>
+              <p className="text-sm text-gray-300 leading-relaxed">
+                AI Coach là trợ lý huấn luyện chuyên biệt cho game thủ trên GameTrust. Khi sử dụng tính năng này, bạn đồng ý với các nguyên tắc sau:
+              </p>
+              <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-300">
+                <li><strong>Phạm vi hỗ trợ:</strong> AI Coach chỉ giải đáp chiến thuật, lộ trình leo rank, chọn tướng/vai trò, phân tích ảnh gameplay (bảng điểm, đội hình, minimap) và gợi ý phòng Voice/giải đấu GameTrust. Mọi yêu cầu về cheat/hack, key bản quyền hoặc nội dung ngoài phạm vi đều bị từ chối.</li>
+                <li><strong>Hạn mức công bằng:</strong> Tài khoản Premium được sử dụng tối đa 100 lượt hỏi/ngày (tối đa 6 lượt/phút), tự động làm mới vào 00:00 UTC hằng ngày.</li>
+                <li><strong>Quyền kiểm soát dữ liệu &amp; Tuỳ chỉnh:</strong> Bạn có toàn quyền bật hoặc tắt quyền AI đọc hồ sơ tìm đội, phòng Voice, giải đấu hoặc tìm kiếm meta web trong bảng Tùy chỉnh AI Coach. Trường <em>Custom System Prompt</em> chỉ dùng để điều chỉnh phong cách trả lời, không thể vượt qua rào chắn an toàn hệ thống.</li>
+                <li><strong>Dữ liệu hình ảnh:</strong> Ảnh bạn đính kèm chỉ dùng để phân tích ngay trong phiên trò chuyện và không lưu thô trên bộ nhớ trình duyệt. Tuyệt đối không tải lên ảnh chứa mật khẩu, thông tin ngân hàng hoặc giấy tờ tùy thân.</li>
+                <li><strong>Miễn trừ trách nhiệm:</strong> Phân tích từ AI chỉ mang tính tham khảo huấn luyện, không thay thế quyết định kiểm duyệt hoặc xử phạt chính thức của quản trị viên.</li>
+              </ul>
+            </section>
+
             <section id="payment" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <CreditCard size={18} className="text-amber-400" />
-                4. Ví GameTrust, Gói Premium &amp; Thanh toán PayOS
+                5. Ví GameTrust, Gói Premium &amp; Thanh toán PayOS
               </h2>
               <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-300">
                 <li>Giao dịch nạp tiền vào Ví GameTrust được xử lý trực tiếp qua cổng thanh toán QR PayOS và chỉ cộng số dư sau khi webhook/xác nhận thanh toán hợp lệ.</li>
@@ -138,10 +157,10 @@ export default function TermsPage() {
             <section id="privacy" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <Lock size={18} className="text-gt-cyan" />
-                5. Chính sách bảo mật &amp; Quyền riêng tư
+                6. Chính sách bảo mật &amp; Quyền riêng tư
               </h2>
               <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-300">
-                <li>Mật khẩu người dùng được mã hóa một chiều bằng BCrypt; GameTrust không bao giờ lưu hoặc hỏi mật khẩu thô của bạn.</li>
+                <li>Mật khẩu người dùng được mã hóa một chiều chuẩn bảo mật cao; GameTrust không bao giờ lưu hoặc hỏi mật khẩu thô của bạn.</li>
                 <li>Thông tin công khai chỉ bao gồm tên hiển thị, ảnh đại diện, điểm uy tín và hồ sơ tìm đội bạn tự nguyện công bố. Email cá nhân được giữ kín cho mục đích xác thực và khôi phục OTP.</li>
                 <li>Bạn có thể thay đổi ảnh đại diện, tắt trạng thái tìm đội (`Đang ẩn`) hoặc đổi mật khẩu bất cứ lúc nào trong trang Cài đặt.</li>
               </ul>
@@ -150,7 +169,7 @@ export default function TermsPage() {
             <section id="liability" className="bg-[#111C2E] border border-gt-border rounded-xl p-6 space-y-3 scroll-mt-24">
               <h2 className="font-orbitron text-lg font-bold text-white uppercase flex items-center gap-2">
                 <Gavel size={18} className="text-amber-400" />
-                6. Giới hạn trách nhiệm &amp; Tiếp nhận khiếu nại
+                7. Giới hạn trách nhiệm &amp; Tiếp nhận khiếu nại
               </h2>
               <p className="text-sm text-gray-300 leading-relaxed">
                 GameTrust cung cấp hạ tầng kết nối game thủ, phòng Voice và giải đấu cộng đồng. Nền tảng không chịu trách nhiệm đối với các giao dịch riêng tư bên ngoài hệ thống giữa người chơi với nhau.

@@ -13,7 +13,7 @@ export default function VoiceLoungesPage() {
       <main className="pt-20 pb-16 flex-1 w-full">
         <Suspense fallback={
           <div className="max-w-7xl mx-auto px-4 py-20 text-center font-mono text-sm text-gt-cyan">
-            CONNECTING TO LIVEKIT VOICE SECTOR...
+            Đang kết nối khu vực Phòng Voice...
           </div>
         }>
           <VoiceLoungesSection />

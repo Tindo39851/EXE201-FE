@@ -18,7 +18,6 @@ import {
   Plus,
   Radio,
   Search,
-  Settings,
   Table2,
   Users,
   X,
@@ -314,14 +313,6 @@ export const VoiceLoungesSection: React.FC = () => {
                 <Users className="w-3.5 h-3.5 shrink-0 text-sky-400" />
                 {!isRailCollapsed && <span className="truncate">Tìm đồng đội</span>}
               </Link>
-              <Link
-                href="/settings"
-                title="Cài đặt hệ thống"
-                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-300 hover:bg-white/[0.04] hover:text-gt-cyan transition"
-              >
-                <Settings className="w-3.5 h-3.5 shrink-0 text-gray-400" />
-                {!isRailCollapsed && <span className="truncate">Cài đặt hệ thống</span>}
-              </Link>
             </div>
 
             {/* Free-Only Subtle Sponsor / Premium Upgrade Card */}
@@ -368,32 +359,32 @@ export const VoiceLoungesSection: React.FC = () => {
       {activeGameId === 'all' ? (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono text-gray-500 uppercase tracking-widest mb-1">
+            <div className="flex items-center gap-2 text-xs font-mono text-gray-400 mb-1">
               <span>Trang chủ</span>
               <span>/</span>
               <span className="text-gt-cyan">Phòng Voice</span>
             </div>
             <div className="flex items-baseline gap-3 flex-wrap">
-              <h1 className="font-orbitron font-extrabold text-2xl lg:text-3xl text-white tracking-wider">
-                PHÒNG VOICE
+              <h1 className="font-heading font-semibold text-2xl lg:text-3xl text-white">
+                Phòng Voice
               </h1>
-              <span className="text-xs font-mono text-gray-400 tracking-wider">
+              <span className="text-xs font-mono text-gray-400 tabular-nums">
                 {rawRoomsCount} phòng đang mở
               </span>
             </div>
           </div>
 
           {/* Live Players Online Counter */}
-          <div className="flex items-center gap-2 self-start sm:self-auto bg-[#111C2E]/80 border border-gray-800 px-3.5 py-1.5 rounded-full text-xs font-mono text-emerald-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
-            <span className="font-bold">{totalPlayersOnline}</span>
+          <div className="flex items-center gap-2 self-start sm:self-auto bg-[#111C2E] border border-[#29384D] px-3.5 py-1.5 rounded-full text-xs font-mono text-emerald-400 tabular-nums">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="font-semibold">{totalPlayersOnline}</span>
             <span className="text-gray-400">người đang voice</span>
           </div>
         </div>
       ) : (
         <div
           data-keep-dark={selectedGameBanner ? 'true' : undefined}
-          className="relative overflow-hidden rounded-2xl border border-gt-cyan/30 bg-[#111C2E] p-5 sm:p-6 mb-7 shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+          className="relative overflow-hidden rounded-2xl border border-[#29384D] bg-[#111C2E] p-5 sm:p-6 mb-7"
         >
           {selectedGameBanner && (
             <>
@@ -402,17 +393,17 @@ export const VoiceLoungesSection: React.FC = () => {
                 alt={selectedGame?.name ?? activeGameId}
                 fill
                 sizes="(max-width: 1280px) 100vw, 1280px"
-                className="object-cover object-center opacity-25 scale-105 pointer-events-none select-none"
+                className="object-cover object-center opacity-85 pointer-events-none select-none"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1220]/95 via-[#0B1220]/82 to-[#0B1220]/75 pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/92 via-transparent to-[#0B1220]/55 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1220]/72 via-[#0B1220]/30 to-[#0B1220]/15 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B1220]/60 via-transparent to-[#0B1220]/15 pointer-events-none" />
             </>
           )}
 
           <div className="relative z-10 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-mono text-gray-400 uppercase tracking-widest mb-1">
+              <div className="drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">
+                <div className="flex items-center gap-2 text-xs font-mono text-gray-200 mb-1">
                   <span>Trang chủ</span>
                   <span>/</span>
                   <button
@@ -426,26 +417,26 @@ export const VoiceLoungesSection: React.FC = () => {
                     Phòng Voice
                   </button>
                   <span>/</span>
-                  <span className="text-gt-cyan">{selectedGame?.name ?? activeGameId}</span>
+                  <span className="text-cyan-300 font-semibold">{selectedGame?.name ?? activeGameId}</span>
                 </div>
                 <div className="flex items-baseline gap-3 flex-wrap">
-                  <h1 className="font-orbitron font-extrabold text-2xl lg:text-3xl text-white tracking-wider">
-                    {selectedGame?.name ?? 'PHÒNG VOICE'}
+                  <h1 className="font-heading font-semibold text-2xl lg:text-3xl text-white">
+                    {selectedGame?.name ?? 'Phòng Voice'}
                   </h1>
-                  <span className="text-xs font-mono text-gray-300 tracking-wider">
+                  <span className="text-xs font-mono text-gray-200 tabular-nums">
                     {rawRoomsCount} phòng đang mở
                   </span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 self-start sm:self-auto bg-[#0B1220]/90 border border-gray-700/80 px-3.5 py-1.5 rounded-full text-xs font-mono text-emerald-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
-                <span className="font-bold">{totalPlayersOnline}</span>
-                <span className="text-gray-300">người đang voice</span>
+              <div className="flex items-center gap-2 self-start sm:self-auto bg-[#0B1220]/70 backdrop-blur-sm border border-white/15 px-3.5 py-1.5 rounded-full text-xs font-mono text-emerald-400 tabular-nums">
+                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <span className="font-semibold">{totalPlayersOnline}</span>
+                <span className="text-gray-200">người đang voice</span>
               </div>
             </div>
 
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-4 border-t border-white/10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-4 border-t border-white/15">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
@@ -453,18 +444,18 @@ export const VoiceLoungesSection: React.FC = () => {
                     setSearchQuery('');
                     setActiveGameId('all');
                   }}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0B1220]/90 border border-gray-700 hover:border-gt-cyan text-xs font-semibold text-gray-100 hover:text-gt-cyan transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0B1220]/70 backdrop-blur-sm border border-white/20 hover:border-cyan-400 text-xs font-semibold text-white hover:text-cyan-300 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   Chọn game khác
                 </button>
 
-                <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[#0B1220]/85 border border-gray-700/80">
+                <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[#0B1220]/70 backdrop-blur-sm border border-white/15">
                   <span className="text-sm font-bold text-white">
                     {selectedGame?.name ?? activeGameId}
                   </span>
-                  <span className="text-gray-600">•</span>
-                  <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-medium">
+                  <span className="text-gray-500">•</span>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-medium tabular-nums">
                     <Users className="w-3.5 h-3.5" />
                     {selectedGame?.onlineCount ?? 0} đang voice
                   </span>
@@ -473,21 +464,21 @@ export const VoiceLoungesSection: React.FC = () => {
 
               <div className="flex flex-wrap items-center gap-3">
                 <div className="relative flex-1 sm:flex-initial sm:w-64">
-                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-gray-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
                     placeholder="Tìm phòng, rank, tag..."
                     aria-label="Tìm kiếm phòng"
-                    className="w-full bg-[#0B1220]/95 border border-gray-700 focus:border-gt-cyan rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-400 outline-none transition-colors"
+                    className="w-full bg-[#0B1220]/75 backdrop-blur-sm border border-white/20 focus:border-cyan-400 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-300 outline-none transition-colors"
                   />
                 </div>
 
                 <div
                   role="group"
                   aria-label="Chế độ hiển thị phòng"
-                  className="inline-flex items-center p-1 rounded-xl bg-[#0B1220]/95 border border-gray-700"
+                  className="inline-flex items-center p-1 rounded-xl bg-[#0B1220]/75 backdrop-blur-sm border border-white/20"
                 >
                   <button
                     type="button"
@@ -520,7 +511,7 @@ export const VoiceLoungesSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsCreateModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gt-cyan text-gt-bg hover:bg-cyan-300 text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(34,211,238,0.28)] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gt-cyan text-black hover:bg-cyan-300 text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Tạo phòng
@@ -533,14 +524,14 @@ export const VoiceLoungesSection: React.FC = () => {
 
       {/* Active Voice Session Banner when Minimized */}
       {activeJoinedRoom && (
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-gt-cyan/50 bg-[#111C2E]/90 px-5 py-3 shadow-[0_0_15px_rgba(34,211,238,0.15)]">
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-gt-cyan/40 bg-[#111C2E] px-5 py-3">
           <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
             <div>
-              <div className="text-[10px] font-mono text-emerald-400 font-bold tracking-wider uppercase">
-                ĐANG KẾT NỐI VOICE CHAT
+              <div className="text-[11px] font-mono text-emerald-400 font-medium">
+                Đang kết nối Voice Chat
               </div>
-              <div className="font-orbitron font-bold text-white text-sm">
+              <div className="font-heading font-semibold text-white text-sm">
                 {activeJoinedRoom.name}{' '}
                 <span className="text-xs font-mono text-gray-400 font-normal">({activeJoinedRoom.gameName})</span>
               </div>
@@ -550,7 +541,7 @@ export const VoiceLoungesSection: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsRoomMinimized(false)}
-              className="px-4 py-2 rounded-xl border border-gt-cyan bg-gt-cyan/20 text-gt-cyan hover:bg-gt-cyan hover:text-black text-xs font-mono font-bold tracking-wider uppercase transition-all"
+              className="px-4 py-2 rounded-lg border border-gt-cyan/60 bg-gt-cyan/15 text-gt-cyan hover:bg-gt-cyan hover:text-black text-xs font-sans font-semibold transition-colors cursor-pointer"
             >
               Mở lại phòng
             </button>
@@ -559,7 +550,7 @@ export const VoiceLoungesSection: React.FC = () => {
                 consumedJoinRoomId = null;
                 void leaveRoom();
               }}
-              className="px-4 py-2 rounded-xl border border-rose-500/50 bg-rose-950/30 text-rose-300 hover:bg-rose-600 hover:text-white text-xs font-mono font-bold tracking-wider uppercase transition-all cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-rose-500/40 bg-rose-950/30 text-rose-300 hover:bg-rose-600 hover:text-white text-xs font-sans font-semibold transition-colors cursor-pointer"
             >
               Rời phòng
             </button>
@@ -619,7 +610,7 @@ export const VoiceLoungesSection: React.FC = () => {
           onClick={closePasswordModal}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-gt-cyan/50 bg-[#111C2E] p-6 shadow-[0_0_40px_rgba(34,211,238,0.18)] space-y-4"
+            className="w-full max-w-md rounded-2xl border border-[#29384D] bg-[#111C2E] p-6 shadow-2xl space-y-4"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">

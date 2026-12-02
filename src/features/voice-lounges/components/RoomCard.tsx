@@ -65,9 +65,9 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
 
   // Determine progress bar color
   const getProgressBarColor = () => {
-    if (isFull) return 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]';
-    if (fillPercentage >= 75) return 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]';
-    return 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.4)]';
+    if (isFull) return 'bg-rose-500';
+    if (fillPercentage >= 75) return 'bg-amber-400';
+    return 'bg-amber-400';
   };
 
   // Build slot items up to room capacity (clamped to max 8 for clean card display)
@@ -80,11 +80,11 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
   const displayRank = room.rankRequirement || room.tag;
 
   return (
-    <div className="group relative bg-[#111C2E]/90 border border-gray-800/80 hover:border-gt-cyan/50 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.6)] flex flex-col justify-between">
+    <div className="group relative bg-[#111C2E] border border-[#29384D] hover:border-[#384C68] rounded-xl p-5 transition-colors duration-150 flex flex-col justify-between">
       {/* Top Header: Title, Member Counter & Ping */}
       <div>
         <div className="flex items-start justify-between gap-3 mb-2.5">
-          <h3 className="font-orbitron font-semibold text-white text-base tracking-wide truncate group-hover:text-gt-cyan transition-colors min-w-0">
+          <h3 className="font-heading font-semibold text-white text-base truncate group-hover:text-gt-cyan transition-colors min-w-0">
             {room.name}
           </h3>
           <div className="flex items-center gap-2 shrink-0">
@@ -94,13 +94,13 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
                   ? 'bg-rose-950/40 border-rose-500/40 text-rose-300'
                   : fillPercentage >= 75
                   ? 'bg-amber-950/40 border-amber-500/40 text-amber-300'
-                  : 'bg-[#0B1220] border-gray-800 text-gray-200'
+                  : 'bg-[#0B1220] border-[#29384D] text-gray-200'
               }`}
             >
               <Users className="w-3 h-3 text-gt-cyan" />
               {room.onlineCount}/{room.capacity}
             </span>
-            <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-400">
+            <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-400 tabular-nums">
               <Wifi className="w-3.5 h-3.5" />
               <span>{room.ping}ms</span>
             </div>
@@ -109,18 +109,18 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
 
         {/* Badges: Tag, Play Mode & Visibility */}
         <div className="flex items-center gap-2 mb-6 flex-wrap">
-          <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border ${getTagStyle(displayRank)}`}>
+          <span className={`text-[11px] font-mono px-2 py-0.5 rounded-md border ${getTagStyle(displayRank)}`}>
             {displayRank}
           </span>
           {room.playMode && (
-            <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded border ${getTagStyle(room.playMode)}`}>
+            <span className={`text-[11px] font-mono px-2 py-0.5 rounded-md border ${getTagStyle(room.playMode)}`}>
               {room.playMode}
             </span>
           )}
           <div className="flex items-center gap-1.5 text-[11px] font-mono text-gray-400">
             <span
               className={`w-1.5 h-1.5 rounded-full ${
-                room.visibility === 'Public' ? 'bg-emerald-400 shadow-[0_0_6px_#10b981]' : 'bg-amber-400'
+                room.visibility === 'Public' ? 'bg-emerald-400' : 'bg-amber-400'
               }`}
             />
             <span>
@@ -184,10 +184,10 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
                   title={member.username}
                 >
                   <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center font-orbitron font-bold text-xs transition-transform duration-200 group-hover:scale-105 ${
+                    className={`w-9 h-9 rounded-full flex items-center justify-center font-mono font-semibold text-xs ${
                       isHost
-                        ? 'border-2 border-amber-400 text-amber-400 bg-amber-950/20 shadow-[0_0_10px_rgba(251,191,36,0.3)]'
-                        : 'border border-gray-700 bg-gray-900/90 text-cyan-300'
+                        ? 'border-2 border-amber-400 text-amber-400 bg-amber-950/20'
+                        : 'border border-[#29384D] bg-[#0B1220] text-cyan-300'
                     }`}
                   >
                     {member.avatarLetter || member.username[0].toUpperCase()}
@@ -232,25 +232,25 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
         {isFull ? (
           <button
             disabled
-            className="px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-gray-800/60 text-gray-500 cursor-not-allowed border border-gray-700/30"
+            className="px-3.5 py-1.5 rounded-lg font-sans font-semibold text-xs bg-gray-800/60 text-gray-500 cursor-not-allowed border border-gray-700/30"
           >
-            ĐÃ ĐẦY
+            Đã đầy
           </button>
         ) : lockedForUser ? (
           <button
             disabled
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-amber-950/40 text-amber-300/70 cursor-not-allowed border border-amber-500/30"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-sans font-semibold text-xs bg-amber-950/40 text-amber-300/70 cursor-not-allowed border border-amber-500/30"
           >
             <Lock className="w-3 h-3" />
-            ĐÃ KHÓA
+            Đã khóa
           </button>
         ) : (
           <button
             onClick={() => onJoin(room)}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg font-orbitron font-bold text-[11px] tracking-wider uppercase bg-cyan-950/40 text-gt-cyan border border-gt-cyan/40 hover:bg-gt-cyan hover:text-gt-bg hover:shadow-[0_0_15px_rgba(34,211,238,0.4)] transition-all duration-200 active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-sans font-semibold text-xs bg-cyan-950/40 text-gt-cyan border border-gt-cyan/50 hover:bg-gt-cyan hover:text-black transition-colors duration-150 active:scale-[0.98] cursor-pointer"
           >
             {room.hasPassword && !canBypassLock && <KeyRound className="w-3 h-3" />}
-            {room.hasPassword && !canBypassLock ? 'NHẬP MẬT KHẨU' : 'VÀO PHÒNG'}
+            {room.hasPassword && !canBypassLock ? 'Nhập mật khẩu' : 'Vào phòng'}
           </button>
         )}
       </div>

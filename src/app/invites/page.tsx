@@ -130,22 +130,22 @@ export default function InvitesPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <div className="section-label text-gt-cyan mb-1">Ghép đội &amp; Thông báo</div>
-            <h1 className="font-orbitron text-3xl md:text-4xl font-black uppercase text-white tracking-wider flex items-center gap-3">
-              QUẢN LÝ LỜI MỜI ĐỘI
-              <Users size={28} className="text-gt-cyan" />
+            <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-white flex items-center gap-2.5">
+              Quản lý lời mời đội
+              <Users size={24} strokeWidth={1.6} className="text-gt-cyan" />
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/squad-finder"
-              className="px-3.5 py-1.5 rounded-sm bg-gt-cyan/15 border border-gt-cyan/50 text-gt-cyan hover:bg-gt-cyan hover:text-black font-mono text-xs font-bold uppercase transition-colors"
+              className="px-3.5 py-1.5 rounded-lg bg-gt-cyan/15 border border-gt-cyan/40 text-gt-cyan hover:bg-gt-cyan hover:text-black font-sans text-xs font-semibold transition-colors"
             >
               Tìm đồng đội →
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-gt-cyan hover:text-white transition-colors group tracking-wider uppercase"
+              className="inline-flex items-center gap-1.5 font-mono text-xs text-gt-cyan hover:text-white transition-colors group"
             >
               <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
               <span>Quay lại trang chủ</span>
@@ -156,18 +156,18 @@ export default function InvitesPage() {
         {authLoading ? (
           <div className="py-16 text-center font-mono text-xs text-gt-cyan">Đang kiểm tra tài khoản...</div>
         ) : !user ? (
-          <div className="bg-[#111C2E] border border-gt-border rounded-xl p-10 text-center space-y-3">
-            <Shield size={32} className="mx-auto text-gt-red" />
-            <h2 className="font-orbitron text-lg font-bold text-white uppercase">Chưa đăng nhập</h2>
-            <p className="font-mono text-xs text-gt-text-dim max-w-md mx-auto">
+          <div className="bg-[#111C2E] border border-[#29384D] rounded-2xl p-10 text-center space-y-3">
+            <Shield size={28} className="mx-auto text-gt-red" />
+            <h2 className="font-heading text-lg font-semibold text-white">Chưa đăng nhập</h2>
+            <p className="text-xs text-gt-text-dim max-w-md mx-auto">
               Vui lòng đăng nhập ở thanh điều hướng phía trên để xem và quản lý lời mời ghép đội của bạn.
             </p>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Tabs + Refresh */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gt-border/80">
-              <div className="flex overflow-x-auto gap-1">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#29384D] pb-1.5">
+              <div className="flex flex-wrap sm:flex-nowrap gap-1.5">
                 {([
                   { id: 'received' as InviteTab, label: 'Lời mời nhận được', count: receivedPending.length, icon: <Inbox size={14} /> },
                   { id: 'sent' as InviteTab, label: 'Lời mời đã gửi', count: sentPending.length, icon: <Send size={14} /> },
@@ -177,15 +177,19 @@ export default function InvitesPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-4 py-3 font-mono text-xs uppercase tracking-wider transition-all cyber-cut-sm cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                    className={`px-3.5 py-2 font-sans text-xs font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap flex items-center gap-2 ${
                       activeTab === tab.id
-                        ? 'bg-gt-cyan text-black font-bold shadow-[0_0_15px_rgba(34,211,238,0.4)]'
+                        ? 'bg-gt-cyan text-black font-semibold'
                         : 'text-gt-text-dim hover:text-white hover:bg-gt-bg-card-hover'
                     }`}
                   >
                     {tab.icon}
                     <span>{tab.label}</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-black/30">
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[11px] font-mono tabular-nums ${
+                        activeTab === tab.id ? 'bg-black/20' : 'bg-white/10'
+                      }`}
+                    >
                       {tab.count}
                     </span>
                   </button>
@@ -196,7 +200,7 @@ export default function InvitesPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => void fetchInvites()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 mb-1 rounded-sm border border-gt-border text-xs font-mono text-gt-text-dim hover:text-gt-cyan hover:border-gt-cyan transition cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#29384D] text-xs font-mono text-gt-text-dim hover:text-gt-cyan hover:border-gt-cyan/50 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
                 Làm mới
@@ -204,19 +208,19 @@ export default function InvitesPage() {
             </div>
 
             {errorMsg && (
-              <div role="alert" className="p-3 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-300 font-mono text-xs">
+              <div role="alert" className="p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-400 text-xs">
                 {errorMsg}
               </div>
             )}
 
-            <div className="bg-[#111C2E] border border-gt-border rounded-xl p-5">
+            <div className="bg-[#111C2E] border border-[#29384D] rounded-2xl p-4 sm:p-5">
               {loading ? (
-                <div className="py-12 text-center font-mono text-xs text-gt-cyan">
+                <div className="min-h-[240px] flex items-center justify-center font-mono text-xs text-gt-cyan">
                   Đang tải danh sách lời mời...
                 </div>
               ) : displayedList.length === 0 ? (
-                <div className="py-12 text-center font-mono text-xs text-gt-text-dim space-y-2">
-                  <Users size={30} className="mx-auto text-gt-text-dim/40" />
+                <div className="min-h-[240px] flex flex-col items-center justify-center text-center text-xs text-gt-text-dim space-y-2.5">
+                  <Users size={28} className="text-gt-text-dim/50" />
                   <p>
                     {activeTab === 'received'
                       ? 'Bạn chưa có lời mời ghép đội nào đang chờ.'
@@ -226,7 +230,7 @@ export default function InvitesPage() {
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="max-h-[420px] sm:max-h-[480px] overflow-y-auto pr-1 space-y-3">
                   {displayedList.map((invite) => {
                     const isSender = Boolean(invite.invitedBy?.toLowerCase() === user.username.toLowerCase());
                     const isPending = invite.status === 'PENDING';
@@ -236,40 +240,40 @@ export default function InvitesPage() {
                     return (
                       <div
                         key={invite.id}
-                        className="p-4 rounded-lg bg-[#0B1220] border border-gt-border hover:border-gt-cyan/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs transition-colors"
+                        className="p-4 rounded-xl bg-[#0B1220] border border-[#29384D] hover:border-gt-cyan/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-colors"
                       >
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             {isSender ? (
-                              <span className="text-gray-300">
-                                Bạn đã mời <strong className="font-orbitron text-white uppercase">{targetName}</strong>
+                              <span className="text-gt-text-dim">
+                                Bạn đã mời <strong className="font-heading text-white font-semibold">{targetName}</strong>
                               </span>
                             ) : (
-                              <span className="text-gray-300">
-                                <strong className="font-orbitron text-white uppercase">
+                              <span className="text-gt-text-dim">
+                                <strong className="font-heading text-white font-semibold">
                                   {invite.invitedBy || 'Đội trưởng'}
                                 </strong>{' '}
                                 mời bạn vào đội
                               </span>
                             )}
-                            <span className={`px-2 py-0.5 rounded-sm border text-[10px] font-bold uppercase ${badge.className}`}>
+                            <span className={`px-2 py-0.5 rounded-md border text-[11px] font-mono font-medium ${badge.className}`}>
                               {badge.label}
                             </span>
                           </div>
                           {invite.roomId && (
-                            <div className="text-[11px] text-gt-text-dim">
+                            <div className="text-[11px] font-mono text-gt-text-dim">
                               Phòng Voice: <span className="text-gt-cyan">{invite.roomId}</span>
                             </div>
                           )}
                         </div>
 
                         {isPending && !isSender ? (
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
                             <button
                               type="button"
                               disabled={actingId === invite.id}
                               onClick={() => void handleRespond(invite.id, true, false)}
-                              className="px-3.5 py-2 rounded-sm bg-gt-green/20 hover:bg-gt-green text-gt-green hover:text-black border border-gt-green font-orbitron text-[11px] font-bold uppercase flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                              className="px-3.5 py-2 rounded-lg bg-gt-green/15 hover:bg-gt-green/25 text-gt-green border border-gt-green/50 font-sans text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Check size={13} />
                               Chấp nhận &amp; Vào phòng
@@ -278,7 +282,7 @@ export default function InvitesPage() {
                               type="button"
                               disabled={actingId === invite.id}
                               onClick={() => void handleRespond(invite.id, false, false)}
-                              className="px-3 py-2 rounded-sm bg-gt-red/15 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red font-orbitron text-[11px] font-bold uppercase flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                              className="px-3 py-2 rounded-lg bg-gt-red/15 hover:bg-gt-red/25 text-gt-red border border-gt-red/50 font-sans text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Ban size={13} />
                               Từ chối
@@ -289,19 +293,19 @@ export default function InvitesPage() {
                             type="button"
                             disabled={actingId === invite.id}
                             onClick={() => void handleRespond(invite.id, false, true)}
-                            className="px-3.5 py-2 rounded-sm bg-gray-900 hover:bg-gt-red/20 text-gray-300 hover:text-rose-300 border border-gray-700 hover:border-rose-500/50 text-[11px] font-semibold transition cursor-pointer disabled:opacity-50 shrink-0"
+                            className="px-3.5 py-2 rounded-lg bg-[#111C2E] hover:bg-gt-red/15 text-gt-text hover:text-gt-red border border-[#29384D] hover:border-gt-red/50 text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 shrink-0 self-start sm:self-auto"
                           >
                             Hủy lời mời
                           </button>
                         ) : invite.status === 'ACCEPTED' && invite.roomId ? (
                           <Link
                             href={`/voice-lounges?joinRoom=${encodeURIComponent(invite.roomId)}`}
-                            className="px-3.5 py-1.5 rounded-sm border border-gt-cyan/40 text-gt-cyan hover:bg-gt-cyan/10 text-[11px] font-bold uppercase shrink-0"
+                            className="px-3.5 py-1.5 rounded-lg border border-gt-cyan/40 text-gt-cyan hover:bg-gt-cyan/10 text-xs font-semibold shrink-0 self-start sm:self-auto transition-colors"
                           >
                             Vào phòng Voice →
                           </Link>
                         ) : (
-                          <span className="text-[11px] text-gt-text-dim italic shrink-0">Đã xử lý</span>
+                          <span className="text-[11px] font-mono text-gt-text-dim shrink-0">Đã xử lý</span>
                         )}
                       </div>
                     );

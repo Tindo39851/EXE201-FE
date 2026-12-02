@@ -2,7 +2,7 @@ import React from 'react';
 
 const stats = [
   { label: 'THÀNH VIÊN ĐĂNG KÝ', value: 'CỘNG ĐỒNG VIỆT', color: 'text-gt-cyan' },
-  { label: 'PHÒNG VOICE LIVEKIT', value: 'HOẠT ĐỘNG 24/7', color: 'text-gt-green' },
+  { label: 'PHÒNG VOICE HD', value: 'HOẠT ĐỘNG 24/7', color: 'text-gt-green' },
   { label: 'TỰA GAME HỖ TRỢ', value: 'VALORANT · LMHT · LIÊN QUÂN · FREE FIRE', color: 'text-gt-yellow' },
   { label: 'ĐÁNH GIÁ UY TÍN', value: 'MINH BẠCH', color: 'text-gt-cyan' },
   { label: 'NẠP VÍ VIETQR', value: 'PAYOS 24/7', color: 'text-gt-green' },

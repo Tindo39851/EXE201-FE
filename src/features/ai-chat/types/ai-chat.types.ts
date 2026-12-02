@@ -1,8 +1,24 @@
 export type AiChatRole = 'user' | 'assistant';
 
+export type AiResponseLength = 'short' | 'balanced' | 'detailed';
+
+export type AiTone = 'friendly' | 'strict_coach' | 'concise_tactical' | 'casual_fun';
+
+export interface AiChatPreferences {
+  customSystemPrompt: string;
+  responseLength: AiResponseLength;
+  tone: AiTone;
+  allowProfileRead: boolean;
+  allowVoiceRoomsRead: boolean;
+  allowTournamentsRead: boolean;
+  allowWebSearch: boolean;
+}
+
 export interface AiChatMessage {
   role: AiChatRole;
   content: string;
+  imageDataUrl?: string;
+  hadImage?: boolean;
   recommendations?: AiRoomRecommendation[];
 }
 

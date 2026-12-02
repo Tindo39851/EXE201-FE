@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -12,6 +12,7 @@ import {
   Pencil,
   Unlock,
   Users,
+  Wifi,
   X,
 } from 'lucide-react';
 import { ConnectionState, Participant } from 'livekit-client';
@@ -70,6 +71,7 @@ const ConnectedRoomView: React.FC<{
     isMuted,
     isDeafened,
     mediaError,
+    voiceStats,
     setIsRoomMinimized,
     toggleMute,
     toggleDeafen,
@@ -86,6 +88,10 @@ const ConnectedRoomView: React.FC<{
     refreshRoom,
   } = useVoiceRoom(initialRoom.id);
   const [isChatOpen, setIsChatOpen] = useState(true);
+  const [isPingHovered, setIsPingHovered] = useState(false);
+  const [isPingPinned, setIsPingPinned] = useState(false);
+  const isPingPopoverOpen = isPingHovered || isPingPinned;
+  const pingPopoverRef = useRef<HTMLDivElement>(null);
   const [isTogglingLock, setIsTogglingLock] = useState(false);
   const [isRenamingRoom, setIsRenamingRoom] = useState(false);
   const [renameDraft, setRenameDraft] = useState('');
@@ -151,6 +157,43 @@ const ConnectedRoomView: React.FC<{
     [canManageRoom, currentRoom, isSavingRename, onRoomRenamed, refreshRoom, renameDraft, setActiveJoinedRoom]
   );
 
+  useEffect(() => {
+    if (!isPingPopoverOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (pingPopoverRef.current && !pingPopoverRef.current.contains(event.target as Node)) {
+        setIsPingPinned(false);
+        setIsPingHovered(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsPingPinned(false);
+        setIsPingHovered(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isPingPopoverOpen]);
+
+  const isVoiceConnected = connectionState === ConnectionState.Connected;
+  const pingColorClass = !isVoiceConnected
+    ? 'border-amber-500/40 bg-amber-950/40 text-amber-300'
+    : voiceStats.lastPingMs !== null && voiceStats.lastPingMs > 150
+    ? 'border-rose-500/45 bg-rose-950/45 text-rose-300'
+    : voiceStats.lastPingMs !== null && voiceStats.lastPingMs >= 80
+    ? 'border-amber-500/45 bg-amber-950/45 text-amber-300'
+    : 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300';
+
+  const pingLabel = !isVoiceConnected
+    ? '...'
+    : voiceStats.lastPingMs !== null
+    ? `${voiceStats.lastPingMs} ms`
+    : '-- ms';
+
   const memberCount = members.length;
   const memberDensity: PlayerSlotDensity =
     memberCount <= 1
@@ -190,15 +233,61 @@ const ConnectedRoomView: React.FC<{
       }`}
     >
       {/* Room Header */}
-      <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-800/80 bg-[#111C2E] flex-wrap">
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-gray-800/80 bg-[#111C2E] flex-wrap">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <span
-            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-              connectionState === ConnectionState.Connected
-                ? 'bg-emerald-400 shadow-[0_0_8px_#10b981]'
-                : 'bg-amber-400'
-            }`}
-          />
+          {/* Live Ping Counter Badge + Discord Stats Popover */}
+          <div
+            ref={pingPopoverRef}
+            className="relative"
+            onMouseEnter={() => setIsPingHovered(true)}
+            onMouseLeave={() => setIsPingHovered(false)}
+          >
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                setIsPingPinned((prev) => !prev);
+              }}
+              aria-expanded={isPingPopoverOpen}
+              aria-pressed={isPingPinned}
+              aria-label="Chi tiết độ trễ kết nối voice"
+              title="Chi tiết Ping & mất gói"
+              className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border font-mono text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${pingColorClass}`}
+            >
+              <Wifi className="w-3.5 h-3.5 shrink-0" />
+              <span>{pingLabel}</span>
+            </button>
+
+            {isPingPopoverOpen && (
+              <div
+                role="dialog"
+                aria-label="Thống kê kết nối voice"
+                onMouseDown={(event) => event.stopPropagation()}
+                className="absolute left-0 top-full mt-2 z-50 min-w-[236px] rounded-xl border border-gray-700 bg-[#0B1220] p-3 text-xs font-mono shadow-2xl space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-3 text-gray-300">
+                  <span>Average ping:</span>
+                  <span className="font-bold text-white tabular-nums">
+                    {voiceStats.averagePingMs !== null ? `${voiceStats.averagePingMs} ms` : '-- ms'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-gray-300">
+                  <span>Last ping:</span>
+                  <span className="font-bold text-white tabular-nums">
+                    {voiceStats.lastPingMs !== null ? `${voiceStats.lastPingMs} ms` : '-- ms'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-gray-300">
+                  <span>Outbound packet loss rate:</span>
+                  <span className="font-bold text-white tabular-nums">
+                    {voiceStats.outboundPacketLossRate !== null
+                      ? `${voiceStats.outboundPacketLossRate.toFixed(1)}%`
+                      : '0.0%'}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
           {isRenamingRoom ? (
             <form onSubmit={(e) => void handleRenameSubmit(e)} className="flex items-center gap-1.5">
               <input
@@ -323,46 +412,54 @@ const ConnectedRoomView: React.FC<{
         </div>
       </div>
 
-      {/* Main Content Area: Player Slots & Room Chat */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-        <div className="flex-1 p-4 sm:p-6 lg:p-8 flex items-center justify-center overflow-y-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/10 via-[#0B1220] to-[#0B1220]">
-          {memberCount === 0 ? (
-            <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
-              <LoaderCircle className="w-4 h-4 animate-spin text-gt-cyan" />
-              <span>Đang đồng bộ thành viên...</span>
+      {/* Main Content Area: Voice Users Stage (+ Standalone Floating Dock) & Full-Height Room Chat */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        <div className="relative flex-1 flex flex-col min-w-0 min-h-[260px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-950/10 via-[#0B1220] to-[#0B1220]">
+          <div className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 flex items-center justify-center overflow-y-auto">
+            {memberCount === 0 ? (
+              <div className="flex items-center gap-2 text-xs font-mono text-gray-400">
+                <LoaderCircle className="w-4 h-4 animate-spin text-gt-cyan" />
+                <span>Đang đồng bộ thành viên...</span>
+              </div>
+            ) : (
+              <div className={gridClassName}>
+                {members.map(member => (
+                  <PlayerSlot key={member.id} member={member} density={memberDensity} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Standalone Floating Voice Controls (Discord-style centered dock in Voice area) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-5 z-20 flex justify-center px-3">
+            <div className="pointer-events-auto">
+              <VoiceControls
+                isMuted={isMuted}
+                isDeafened={isDeafened}
+                controlError={mediaError || roomSyncError || lockActionError}
+                onToggleMute={() => void toggleMute()}
+                onToggleDeafen={toggleDeafen}
+                onMinimizeRoom={() => setIsRoomMinimized(true)}
+                onLeaveRoom={() => void handleLeave()}
+              />
             </div>
-          ) : (
-            <div className={gridClassName}>
-              {members.map(member => (
-                <PlayerSlot key={member.id} member={member} density={memberDensity} />
-              ))}
-            </div>
-          )}
+          </div>
         </div>
+
         {isChatOpen && (
-          <RoomChat
-            messages={messages}
-            currentUserId={user?.id}
-            canModerateMessages={canManageRoom}
-            onSendMessage={sendMessage}
-            onEditMessage={editMessage}
-            onDeleteMessage={deleteMessage}
-            onCollapse={() => setIsChatOpen(false)}
-          />
+          <div className="h-[44%] md:h-full shrink-0 flex">
+            <RoomChat
+              messages={messages}
+              currentUserId={user?.id}
+              canModerateMessages={canManageRoom}
+              onSendMessage={sendMessage}
+              onEditMessage={editMessage}
+              onDeleteMessage={deleteMessage}
+              onCollapse={() => setIsChatOpen(false)}
+            />
+          </div>
         )}
       </div>
-
-      {/* Bottom Voice Controls */}
-      <VoiceControls
-        room={currentRoom}
-        isMuted={isMuted}
-        isDeafened={isDeafened}
-        connectionState={connectionState}
-        controlError={mediaError || roomSyncError || lockActionError}
-        onToggleMute={() => void toggleMute()}
-        onToggleDeafen={toggleDeafen}
-        onLeaveRoom={() => void handleLeave()}
-      />
     </div>
   );
 };
