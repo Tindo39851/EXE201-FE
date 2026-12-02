@@ -70,6 +70,7 @@ export interface ChatMessage {
   content: string;
   imageUrl?: string | null;
   createdAt: string;
+  editedAt?: string | null;
   isSystem?: boolean;
 }
 

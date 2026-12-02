@@ -22,6 +22,8 @@ export interface AdminTournament {
 export interface AdminReport {
   id: string;
   type: string;
+  targetType?: string;
+  source?: string;
   user: string;
   reason?: string;
   status: 'PENDING' | 'RESOLVED' | 'DISMISSED';
@@ -40,6 +42,19 @@ export interface AdminClan {
   tier?: string;
   rating?: number;
   region?: string;
+}
+
+export interface AdminFeedback {
+  id: string;
+  userId?: string;
+  username: string;
+  category: 'BUG' | 'FEATURE' | 'UX' | 'OTHER';
+  title: string;
+  description: string;
+  pageUrl?: string;
+  status: 'OPEN' | 'IN_REVIEW' | 'RESOLVED' | 'DISMISSED';
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export const adminService = {
@@ -103,6 +118,16 @@ export const adminService = {
 
   async updateUserRole(userId: string, role: string): Promise<AdminUser> {
     const response = await apiClient.patch<AdminUser>(`/admin/users/${userId}/role`, { role });
+    return response.data;
+  },
+
+  async getFeedback(): Promise<AdminFeedback[]> {
+    const response = await apiClient.get<AdminFeedback[]>('/admin/feedback');
+    return response.data || [];
+  },
+
+  async updateFeedbackStatus(id: string, status: AdminFeedback['status']): Promise<AdminFeedback> {
+    const response = await apiClient.patch<AdminFeedback>(`/admin/feedback/${id}/status`, { status });
     return response.data;
   },
 };

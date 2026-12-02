@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { X, Bell, Users, Check, Ban, Radio } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { squadService } from '@/features/squads/services/squad.service';
 import type { SquadInvite } from '@/features/squads/types/squad.types';
 import { getApiErrorMessage } from '@/services/api-client';
@@ -79,6 +81,7 @@ export const InboxModal: React.FC<InboxModalProps> = ({
       setInvites(prev =>
         prev.map(inv => (inv.id === id ? { ...inv, status: nextStatus } : inv))
       );
+      window.dispatchEvent(new CustomEvent('invites:updated'));
       if (accept && res.roomId) {
         onClose();
         router.push(`/voice-lounges?joinRoom=${encodeURIComponent(res.roomId)}`);
@@ -89,6 +92,8 @@ export const InboxModal: React.FC<InboxModalProps> = ({
       setActingId(null);
     }
   };
+
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 
@@ -111,7 +116,7 @@ export const InboxModal: React.FC<InboxModalProps> = ({
           </div>
           <div>
             <div className="section-label text-gt-cyan text-[10px] font-mono uppercase">
-              THÔNG BÁO // LỜI MỜI ĐỘI
+              Thông báo đội hình
             </div>
             <h2 className="font-orbitron text-lg font-black text-white uppercase tracking-wider flex items-center gap-2">
               HỘP THƯ &amp; LỜI MỜI
@@ -231,6 +236,17 @@ export const InboxModal: React.FC<InboxModalProps> = ({
             })}
           </div>
         )}
+
+        <div className="mt-4 pt-3 border-t border-gt-border/70 flex items-center justify-between gap-2 font-mono text-xs">
+          <span className="text-[11px] text-gt-text-dim">Xem toàn bộ nhận/gửi &amp; lịch sử</span>
+          <Link
+            href="/invites"
+            onClick={onClose}
+            className="text-gt-cyan hover:text-white font-bold uppercase transition-colors"
+          >
+            Quản lý tất cả lời mời →
+          </Link>
+        </div>
       </div>
     </div>
   );

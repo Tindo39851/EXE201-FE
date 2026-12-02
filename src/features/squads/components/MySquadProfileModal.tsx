@@ -1,8 +1,22 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { X, UserCheck, Mic, Sparkles, Check, Loader2, Gamepad2, Award, MapPin } from 'lucide-react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import {
+  X,
+  UserCheck,
+  Mic,
+  Sparkles,
+  Check,
+  Loader2,
+  Gamepad2,
+  Award,
+  MapPin,
+  Search,
+  ChevronDown,
+  Plus,
+} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { squadService } from '../services/squad.service';
 import type { PlayerProfile } from '../types/squad.types';
 
@@ -27,34 +41,213 @@ const GAME_ROLES: Record<string, string[]> = {
 };
 
 const GAME_RANKS: Record<string, string[]> = {
-  Valorant: ['Sắt', 'Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Siêu Việt', 'Bất Tử', 'Tỏa Sáng'],
-  'League of Legends': ['Sắt', 'Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Lục Bảo', 'Kim Cương', 'Cao Thủ', 'Đại Cao Thủ', 'Thách Đấu'],
-  'Liên Quân': ['Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Tinh Anh', 'Cao Thủ', 'Đại Cao Thủ', 'Chiến Tướng', 'Chiến Thần', 'Thách Đấu'],
-  'Free Fire': ['Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Huyền Thoại', 'Huyền Thoại Tinh Anh', 'Cao Thủ', 'Thách Đấu'],
+  Valorant: ['Chưa xếp hạng', 'Sắt', 'Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Siêu Việt', 'Bất Tử', 'Tỏa Sáng'],
+  'League of Legends': ['Chưa xếp hạng', 'Sắt', 'Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Lục Bảo', 'Kim Cương', 'Cao Thủ', 'Đại Cao Thủ', 'Thách Đấu'],
+  'Liên Quân': ['Chưa xếp hạng', 'Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Tinh Anh', 'Cao Thủ', 'Đại Cao Thủ', 'Chiến Tướng', 'Chiến Thần', 'Thách Đấu'],
+  'Free Fire': ['Chưa xếp hạng', 'Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Huyền Thoại', 'Huyền Thoại Tinh Anh', 'Cao Thủ', 'Thách Đấu'],
 };
 
-const VIETNAM_CITIES = [
+const VIETNAM_PROVINCES_AND_CITIES = [
   'TP. Hồ Chí Minh',
   'Hà Nội',
   'Đà Nẵng',
   'Hải Phòng',
   'Cần Thơ',
-  'Bình Dương',
-  'Đồng Nai',
-  'Thừa Thiên Huế',
-  'Khánh Hòa (Nha Trang)',
-  'Lâm Đồng (Đà Lạt)',
+  'An Giang',
   'Bà Rịa - Vũng Tàu',
-  'Nghệ An',
-  'Thanh Hóa',
-  'Quảng Ninh',
+  'Bắc Giang',
+  'Bắc Kạn',
+  'Bạc Liêu',
   'Bắc Ninh',
-  'Hải Dương',
-  'Thái Nguyên',
+  'Bến Tre',
+  'Bình Định',
+  'Bình Dương',
+  'Bình Phước',
+  'Bình Thuận',
+  'Cà Mau',
+  'Cao Bằng',
   'Đắk Lắk',
+  'Đắk Nông',
+  'Điện Biên',
+  'Đồng Nai',
+  'Đồng Tháp',
+  'Gia Lai',
+  'Hà Giang',
+  'Hà Nam',
+  'Hà Tĩnh',
+  'Hải Dương',
+  'Hậu Giang',
+  'Hòa Bình',
+  'Hưng Yên',
+  'Khánh Hòa',
   'Kiên Giang',
+  'Kon Tum',
+  'Lai Châu',
+  'Lâm Đồng',
+  'Lạng Sơn',
+  'Lào Cai',
+  'Long An',
+  'Nam Định',
+  'Nghệ An',
+  'Ninh Bình',
+  'Ninh Thuận',
+  'Phú Thọ',
+  'Phú Yên',
+  'Quảng Bình',
+  'Quảng Nam',
+  'Quảng Ngãi',
+  'Quảng Ninh',
+  'Quảng Trị',
+  'Sóc Trăng',
+  'Sơn La',
+  'Tây Ninh',
+  'Thái Bình',
+  'Thái Nguyên',
+  'Thanh Hóa',
+  'Thừa Thiên Huế',
+  'Tiền Giang',
+  'Trà Vinh',
+  'Tuyên Quang',
+  'Vĩnh Long',
+  'Vĩnh Phúc',
+  'Yên Bái',
   'Khác (Việt Nam)',
 ];
+
+function normalizeSearchText(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
+}
+
+interface SearchableComboboxProps {
+  value: string;
+  options: string[];
+  onChange: (value: string) => void;
+  placeholder: string;
+  searchPlaceholder: string;
+  icon?: React.ReactNode;
+}
+
+const SearchableCombobox: React.FC<SearchableComboboxProps> = ({
+  value,
+  options,
+  onChange,
+  placeholder,
+  searchPlaceholder,
+  icon,
+}) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const filtered = useMemo(() => {
+    const q = normalizeSearchText(query);
+    if (!q) return options;
+    return options.filter((opt) => normalizeSearchText(opt).includes(q));
+  }, [options, query]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 0);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.clearTimeout(focusTimer);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => {
+          setQuery('');
+          setOpen((prev) => !prev);
+        }}
+        className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 hover:border-gt-cyan/60 focus:border-gt-cyan text-white text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer"
+      >
+        <span className="flex items-center gap-2 truncate">
+          {icon}
+          <span className="truncate">{value || placeholder}</span>
+        </span>
+        <ChevronDown className={`w-4 h-4 text-gray-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 mt-1.5 z-50 rounded-xl border border-gt-cyan/40 bg-[#0B0F17] shadow-2xl overflow-hidden">
+          <div className="p-2 border-b border-gray-800 bg-[#080B12]">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && filtered.length > 0) {
+                    e.preventDefault();
+                    onChange(filtered[0]);
+                    setOpen(false);
+                  }
+                }}
+                placeholder={searchPlaceholder}
+                className="w-full bg-[#121824] border border-gray-800 focus:border-gt-cyan rounded-lg pl-8 pr-2.5 py-1.5 text-xs text-white placeholder-gray-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="max-h-52 overflow-y-auto p-1 custom-scrollbar">
+            {filtered.length === 0 ? (
+              <div className="px-3 py-4 text-center text-xs text-gray-500">
+                Không tìm thấy kết quả phù hợp.
+              </div>
+            ) : (
+              filtered.map((opt) => {
+                const isSelected = opt.toLowerCase() === value.toLowerCase();
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => {
+                      onChange(opt);
+                      setOpen(false);
+                    }}
+                    className={`w-full px-3 py-2 rounded-lg text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-gt-cyan/20 text-gt-cyan font-semibold'
+                        : 'text-gray-200 hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    <span className="truncate">{opt}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
   isOpen,
@@ -68,6 +261,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [game, setGame] = useState('Valorant');
+  const [secondaryGames, setSecondaryGames] = useState<string[]>([]);
   const [rank, setRank] = useState('Kim Cương');
   const [selectedRoles, setSelectedRoles] = useState<string[]>(['Duelist']);
   const [region, setRegion] = useState('TP. Hồ Chí Minh');
@@ -84,7 +278,15 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
       squadService.getMyProfile()
         .then((profile: PlayerProfile) => {
           if (profile) {
-            if (profile.game) setGame(profile.game);
+            const loadedGame = profile.game || 'Valorant';
+            setGame(loadedGame);
+            setSecondaryGames(
+              Array.isArray(profile.secondaryGames)
+                ? profile.secondaryGames.filter(
+                    (g) => g.toLowerCase() !== loadedGame.toLowerCase()
+                  )
+                : []
+            );
             if (profile.rank) setRank(profile.rank);
             if (profile.roles && profile.roles.length > 0) setSelectedRoles(profile.roles);
             if (profile.timezone) setRegion(profile.timezone);
@@ -101,16 +303,42 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
     return () => window.clearTimeout(timeout);
   }, [isOpen, user]);
 
+  useBodyScrollLock(isOpen);
+
   if (!isOpen) return null;
+
+  const gameOptions = AVAILABLE_GAMES.some((g) => g.toLowerCase() === game.toLowerCase())
+    ? AVAILABLE_GAMES
+    : [game, ...AVAILABLE_GAMES];
+  const secondaryGameChoices = AVAILABLE_GAMES.filter(
+    (g) => g.toLowerCase() !== game.toLowerCase()
+  );
 
   const currentRoleOptions = GAME_ROLES[game] || GAME_ROLES['Valorant'];
   const baseRankOptions = GAME_RANKS[game] || GAME_RANKS['Valorant'];
   const currentRankOptions = rank && !baseRankOptions.includes(rank)
     ? [rank, ...baseRankOptions]
     : baseRankOptions;
-  const cityOptions = region && !VIETNAM_CITIES.includes(region)
-    ? [region, ...VIETNAM_CITIES]
-    : VIETNAM_CITIES;
+  const cityOptions = region && !VIETNAM_PROVINCES_AND_CITIES.includes(region)
+    ? [region, ...VIETNAM_PROVINCES_AND_CITIES]
+    : VIETNAM_PROVINCES_AND_CITIES;
+
+  const handlePrimaryGameChange = (newGame: string) => {
+    setGame(newGame);
+    setSecondaryGames((prev) => prev.filter((g) => g.toLowerCase() !== newGame.toLowerCase()));
+    const newRoles = GAME_ROLES[newGame] || ['Flex'];
+    setSelectedRoles([newRoles[0]]);
+    const newRanks = GAME_RANKS[newGame] || GAME_RANKS['Valorant'];
+    if (!newRanks.includes(rank)) {
+      setRank(newRanks.includes('Kim Cương') ? 'Kim Cương' : newRanks[0]);
+    }
+  };
+
+  const toggleSecondaryGame = (g: string) => {
+    setSecondaryGames((prev) =>
+      prev.includes(g) ? prev.filter((item) => item !== g) : [...prev, g].slice(0, 6)
+    );
+  };
 
   const toggleRole = (r: string) => {
     if (selectedRoles.includes(r)) {
@@ -136,6 +364,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
     try {
       await squadService.updateMyProfile({
         game,
+        secondaryGames,
         rank,
         roles: selectedRoles,
         region,
@@ -148,7 +377,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
       setTimeout(() => {
         if (onProfileSaved) onProfileSaved();
         onClose();
-      }, 1000);
+      }, 900);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Lỗi khi cập nhật hồ sơ';
       setErrorMsg(msg);
@@ -178,18 +407,20 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                 HỒ SƠ SQUAD CỦA BẠN
                 {user?.isPremium && (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                    👑 VIP
+                    VIP
                   </span>
                 )}
               </h3>
               <p className="text-xs text-white/50">
-                Hiển thị trên Squad Finder để đồng đội tìm thấy và gửi lời mời
+                Hiển thị trên Tìm Đồng Đội để người chơi khác mời bạn vào phòng
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors"
+            aria-label="Đóng"
+            className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/50 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -204,33 +435,41 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleSave} className="space-y-4">
-              {/* Game selection */}
+              {/* Primary Game (Extensible Searchable Selector) */}
               <div>
                 <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2 flex items-center gap-2">
-                  <Gamepad2 className="w-4 h-4 text-gt-cyan" /> Tựa Game Chuyên Nghiệp
+                  <Gamepad2 className="w-4 h-4 text-gt-cyan" /> Tựa Game Chính (Chuyên Sâu)
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {AVAILABLE_GAMES.map((g) => {
-                    const isSelected = game.toLowerCase() === g.toLowerCase();
+                <SearchableCombobox
+                  value={game}
+                  options={gameOptions}
+                  onChange={handlePrimaryGameChange}
+                  placeholder="Chọn tựa game chính..."
+                  searchPlaceholder="Gõ tên tựa game..."
+                  icon={<Gamepad2 className="w-4 h-4 text-gt-cyan shrink-0" />}
+                />
+              </div>
+
+              {/* Secondary Games (Multi-select chips) */}
+              <div>
+                <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2">
+                  Các Tựa Game Khác Chơi Tốt (Chọn nhiều)
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {secondaryGameChoices.map((g) => {
+                    const isSelected = secondaryGames.includes(g);
                     return (
                       <button
                         key={g}
                         type="button"
-                        onClick={() => {
-                          setGame(g);
-                          const newRoles = GAME_ROLES[g] || ['Flex'];
-                          setSelectedRoles([newRoles[0]]);
-                          const newRanks = GAME_RANKS[g] || GAME_RANKS['Valorant'];
-                          if (!newRanks.includes(rank)) {
-                            setRank(newRanks.includes('Kim Cương') ? 'Kim Cương' : newRanks[0]);
-                          }
-                        }}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all text-center ${
+                        onClick={() => toggleSecondaryGame(g)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
                           isSelected
-                            ? 'bg-gt-cyan/20 border-gt-cyan text-white shadow-[0_0_15px_rgba(0,240,255,0.25)] font-bold'
-                            : 'bg-black/30 border-white/10 text-white/60 hover:border-white/30 hover:text-white'
+                            ? 'bg-gt-cyan/20 border-gt-cyan text-gt-cyan font-bold'
+                            : 'bg-black/30 border-white/10 text-white/60 hover:border-white/25 hover:text-white'
                         }`}
                       >
+                        {isSelected ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3 opacity-60" />}
                         {g}
                       </button>
                     );
@@ -238,7 +477,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                 </div>
               </div>
 
-              {/* Rank & Region / City */}
+              {/* Rank & Searchable City Combobox */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2 flex items-center gap-2">
@@ -258,19 +497,16 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2 flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-gt-magenta" /> Khu Vực / Thành Phố
+                    <MapPin className="w-4 h-4 text-gt-magenta" /> Tỉnh / Thành Phố
                   </label>
-                  <select
+                  <SearchableCombobox
                     value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#0B0F17] border border-white/10 text-white text-sm focus:outline-none focus:border-gt-cyan transition-colors cursor-pointer"
-                  >
-                    {cityOptions.map((city) => (
-                      <option key={city} value={city} className="bg-[#0B0F17] text-white">
-                        {city}
-                      </option>
-                    ))}
-                  </select>
+                    options={cityOptions}
+                    onChange={setRegion}
+                    placeholder="Chọn tỉnh / thành phố..."
+                    searchPlaceholder="Gõ tên tỉnh thành (VD: Ha Noi, Da Nang)..."
+                    icon={<MapPin className="w-4 h-4 text-gt-magenta shrink-0" />}
+                  />
                 </div>
               </div>
 
@@ -287,7 +523,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                         key={r}
                         type="button"
                         onClick={() => toggleRole(r)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
                           isSelected
                             ? 'bg-gt-magenta/20 border-gt-magenta text-gt-magenta font-bold shadow-[0_0_10px_rgba(255,0,128,0.2)]'
                             : 'bg-black/30 border-white/10 text-white/60 hover:border-white/20 hover:text-white'
@@ -328,7 +564,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                   />
                   <div>
                     <div className="text-xs font-bold text-white">Trạng Thái Tìm Đội (LFG)</div>
-                    <div className="text-[10px] text-white/50">Bật để xuất hiện trên Radar tìm đồng đội</div>
+                    <div className="text-[10px] text-white/50">Bật để xuất hiện trên Tìm Đồng Đội</div>
                   </div>
                 </label>
               </div>
@@ -336,7 +572,7 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
               {/* Bio description */}
               <div>
                 <label className="block text-xs font-bold text-white/70 uppercase tracking-wider mb-2">
-                  Lời Giới Thiệu / Phong Cách Bắn
+                  Lời Giới Thiệu / Phong Cách Chơi
                 </label>
                 <textarea
                   value={bio}
@@ -366,14 +602,14 @@ export const MySquadProfileModal: React.FC<MySquadProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 py-3 rounded-xl border border-white/10 text-white/70 hover:text-white hover:bg-white/5 text-sm font-semibold transition-colors"
+                  className="flex-1 py-3 rounded-xl border border-white/10 text-white/70 hover:text-white hover:bg-white/5 text-sm font-semibold transition-colors cursor-pointer"
                 >
                   Đóng
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-[2] py-3 rounded-xl bg-gradient-to-r from-gt-cyan to-blue-600 hover:from-gt-cyan/90 hover:to-blue-500 text-black font-black text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 font-orbitron"
+                  className="flex-[2] py-3 rounded-xl bg-gradient-to-r from-gt-cyan to-blue-600 hover:from-gt-cyan/90 hover:to-blue-500 text-black font-black text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] transition-all flex items-center justify-center gap-2 disabled:opacity-50 font-orbitron cursor-pointer"
                 >
                   {saving ? (
                     <>

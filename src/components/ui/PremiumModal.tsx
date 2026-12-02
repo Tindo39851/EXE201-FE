@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { X, Crown, Sparkles, ShieldCheck, Zap, Bot, ArrowRight, Wallet, AlertCircle, Loader2 } from 'lucide-react';
 import { apiClient, getApiErrorMessage } from '@/services/api-client';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { walletService } from '@/features/wallet/services/wallet.service';
 
 interface PremiumModalProps {
@@ -33,6 +34,8 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
     }, 0);
     return () => window.clearTimeout(timeout);
   }, [isOpen]);
+
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 
@@ -96,7 +99,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
             NÂNG CẤP PREMIUM
           </h2>
           <p className="font-rajdhani text-sm text-gt-text-dim max-w-sm">
-            Mở khóa gợi ý phòng Voice thông minh, trợ lý AI Coach không giới hạn và huy hiệu Gold VIP nổi bật.
+            Mở khóa gợi ý phòng Voice thông minh, trợ lý AI Coach (100 lượt/ngày) và huy hiệu Gold VIP nổi bật.
           </p>
         </div>
 
@@ -138,7 +141,7 @@ export const PremiumModal: React.FC<PremiumModalProps> = ({
                     Ưu Tiên Tìm Đồng Đội &amp; AI Coach
                   </span>
                   <span className="font-rajdhani text-xs text-gt-text-dim">
-                    Sử dụng đầy đủ AI Coach đa tựa game và ưu tiên hiển thị trong danh sách tìm đội.
+                    Sử dụng AI Coach đa tựa game tối đa 100 lượt hỏi/ngày (tối đa 6 lượt/phút, tự làm mới mỗi ngày) và ưu tiên hiển thị trong danh sách tìm đội.
                   </span>
                 </div>
               </div>

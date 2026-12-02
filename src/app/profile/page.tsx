@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,42 +8,50 @@ import { tournamentService } from '@/features/tournaments/services/tournament.se
 import { walletService } from '@/features/wallet/services/wallet.service';
 import { squadService } from '@/features/squads/services/squad.service';
 import { MySquadProfileModal } from '@/features/squads/components/MySquadProfileModal';
+import { UserAvatar } from '@/components/ui/UserAvatar';
+import { AvatarEditorModal } from '@/components/ui/AvatarEditorModal';
+import { AVATAR_PRESETS, isAvatarImageUrl } from '@/lib/avatar';
 import type { TournamentRegistration } from '@/features/tournaments/types/tournament.types';
 import type { PlayerProfile } from '@/features/squads/types/squad.types';
 import {
   ArrowLeft,
-  Shield,
-  Trophy,
-  Mail,
   Award,
-  Sparkles,
+  Camera,
   CheckCircle,
   Clock,
-  Crown,
-  Gamepad2,
-  MapPin,
-  Mic,
-  UserCheck,
+  Frame,
+  Pencil,
+  Shield,
+  Trash2,
+  Trophy,
 } from 'lucide-react';
 
-const AVATAR_PRESETS = [
-  'bg-gt-cyan/20 border-gt-cyan text-gt-cyan',
-  'bg-gt-magenta/20 border-gt-magenta text-gt-magenta',
-  'bg-gt-yellow/20 border-gt-yellow text-gt-yellow',
-  'bg-gt-green/20 border-gt-green text-gt-green',
-  'bg-gt-purple/20 border-gt-purple text-gt-purple',
+const HEATMAP_PATTERN = [
+  0, 1, 0, 2, 1, 2, 0,
+  1, 0, 2, 2, 0, 1, 2,
+  0, 2, 1, 0, 2, 2, 1,
+  1, 0, 0, 2, 1, 0, 0,
 ];
+
+const SLOT_STYLE = {
+  backgroundImage:
+    'repeating-linear-gradient(135deg, transparent 0 10px, rgba(34, 211, 238, 0.025) 10px 20px)',
+};
 
 export default function ProfilePage() {
   const { user, loading, updateProfile } = useAuth();
   const [tournaments, setTournaments] = useState<TournamentRegistration[]>([]);
   const [loadingTournaments, setLoadingTournaments] = useState(true);
-  const [selectedPreset, setSelectedPreset] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [squadProfile, setSquadProfile] = useState<PlayerProfile | null>(null);
   const [squadModalOpen, setSquadModalOpen] = useState(false);
+
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [avatarModalTab, setAvatarModalTab] = useState<'avatar' | 'decoration'>('avatar');
+  const avatarMenuRef = useRef<HTMLDivElement>(null);
 
   const refreshSquadProfile = useCallback(async () => {
     if (!user) return;
@@ -88,22 +96,45 @@ export default function ProfilePage() {
     return () => window.clearTimeout(timer);
   }, [user, refreshSquadProfile]);
 
-  const handleSaveAvatar = async (preset: string) => {
-    setSelectedPreset(preset);
+  useEffect(() => {
+    if (!avatarMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (avatarMenuRef.current && !avatarMenuRef.current.contains(e.target as Node)) {
+        setAvatarMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAvatarMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [avatarMenuOpen]);
+
+  const handleSavePreset = async (presetClass: string) => {
     setSaving(true);
     setSaveSuccess(false);
     try {
-      await updateProfile(preset);
+      await updateProfile({ avatarUrl: presetClass });
       setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 2000);
+      window.setTimeout(() => setSaveSuccess(false), 2000);
     } finally {
       setSaving(false);
     }
   };
 
+  const openAvatarEditor = (tab: 'avatar' | 'decoration') => {
+    setAvatarMenuOpen(false);
+    setAvatarModalTab(tab);
+    setAvatarModalOpen(true);
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gt-bg text-gt-text flex flex-col font-rajdhani">
+      <div className="min-h-screen bg-[#070A12] text-gt-text flex flex-col font-rajdhani">
         <Navbar />
         <div className="flex-1 flex items-center justify-center font-mono text-sm text-gt-cyan">
           Đang tải hồ sơ cá nhân...
@@ -114,7 +145,7 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gt-bg text-gt-text flex flex-col font-rajdhani">
+      <div className="min-h-screen bg-[#070A12] text-gt-text flex flex-col font-rajdhani">
         <Navbar />
         <main className="flex-1 flex flex-col items-center justify-center p-6 text-center">
           <div className="w-16 h-16 rounded-sm bg-gt-red/20 border border-gt-red flex items-center justify-center text-gt-red mb-4 cyber-cut">
@@ -137,289 +168,611 @@ export default function ProfilePage() {
     );
   }
 
-  const activePreset = selectedPreset ?? user.avatarUrl ?? AVATAR_PRESETS[0];
+  const displayBalance = walletBalance !== null ? walletBalance : (user.walletBalance ?? 0);
+  const repScore = Math.max(0, Math.min(100, user.reputationScore ?? 100));
+  const hasRank = Boolean(squadProfile?.rank && squadProfile.rank !== 'Chưa xếp hạng');
+  const activePreset = user.avatarUrl || AVATAR_PRESETS[0].className;
+  const hasCustomImage = isAvatarImageUrl(user.avatarUrl);
+  const rolesList = squadProfile?.roles?.length ? squadProfile.roles : ['Flex'];
 
   return (
-    <div className="min-h-screen bg-gt-bg text-gt-text font-rajdhani selection:bg-gt-cyan selection:text-black">
+    <div
+      className="min-h-screen text-[#E6ECF7] font-rajdhani selection:bg-gt-cyan selection:text-black"
+      style={{
+        background:
+          'radial-gradient(800px 300px at 50% 0%, rgba(34, 211, 238, 0.10), transparent), #070A12',
+      }}
+    >
       <Navbar />
+
       <MySquadProfileModal
         isOpen={squadModalOpen}
         onClose={() => setSquadModalOpen(false)}
         onProfileSaved={() => void refreshSquadProfile()}
       />
 
-      <main className="pt-24 pb-20 px-4 md:px-8 max-w-6xl mx-auto space-y-8">
-        {/* Header Breadcrumb */}
-        <div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-gt-cyan hover:text-white transition-colors mb-4 group tracking-wider uppercase"
-          >
-            <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-            <span>Quay lại trang chủ</span>
-          </Link>
+      <AvatarEditorModal
+        isOpen={avatarModalOpen}
+        initialTab={avatarModalTab}
+        username={user.username}
+        currentAvatarUrl={user.avatarUrl}
+        currentDecoration={user.avatarDecoration}
+        onClose={() => setAvatarModalOpen(false)}
+        onSave={async (payload) => {
+          await updateProfile(payload);
+          setSaveSuccess(true);
+          window.setTimeout(() => setSaveSuccess(false), 2000);
+        }}
+      />
 
-          <div className="section-label text-gt-cyan mb-1 font-mono text-xs uppercase tracking-widest">
-            Tài khoản thành viên
+      <main className="pt-24 pb-16 px-4 sm:px-6 lg:px-10 max-w-[1440px] mx-auto space-y-5">
+        {/* Top Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-400">
+              — Tài khoản thành viên
+            </div>
+            <h1 className="font-orbitron text-3xl md:text-4xl font-black uppercase text-white tracking-[0.06em] mt-1.5">
+              HỒ SƠ CÁ NHÂN
+            </h1>
           </div>
 
-          <h1 className="font-orbitron text-3xl md:text-5xl font-black uppercase text-white tracking-widest flex items-center gap-3">
-            HỒ SƠ CÁ NHÂN
-            <Sparkles size={28} className="text-gt-cyan" />
-          </h1>
+          <div>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#8B97AD] hover:text-cyan-400 transition-colors group"
+            >
+              <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+              <span>Quay lại trang chủ</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Profile Card & Avatar Customizer */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Main User Card */}
-          <div className="lg:col-span-2 bg-[#0D121B] border border-gt-border p-6 sm:p-8 rounded-sm cyber-cut relative shadow-[0_0_30px_rgba(0,0,0,0.5)]">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 pb-6 border-b border-gt-border/60">
-              {/* Avatar Box */}
-              <div
-                className={`w-20 h-20 sm:w-24 sm:h-24 rounded-sm border-2 flex items-center justify-center font-orbitron font-extrabold text-3xl sm:text-4xl shadow-[0_0_20px_rgba(0,240,255,0.2)] cyber-cut transition-all ${
-                  activePreset
-                }`}
-              >
-                {user.username.charAt(0).toUpperCase()}
-              </div>
+        {/* 3-Column Bento Grid 2D */}
+        <div className="grid grid-cols-1 xl:grid-cols-[330px_1fr_330px] gap-5 items-stretch">
+          {/* LEFT COLUMN */}
+          <div className="flex flex-col gap-4">
+            {/* User Identity & Wallet Panel */}
+            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5 flex flex-col gap-3.5">
+              <div className="flex items-center gap-4">
+                {/* Interactive Discord-style Avatar */}
+                <div className="relative shrink-0" ref={avatarMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setAvatarMenuOpen((prev) => !prev)}
+                    aria-haspopup="menu"
+                    aria-expanded={avatarMenuOpen}
+                    title="Chỉnh sửa ảnh đại diện & khung viền"
+                    className="relative group block rounded-xl cursor-pointer focus:outline-none"
+                  >
+                    <UserAvatar
+                      username={user.username}
+                      avatarUrl={user.avatarUrl}
+                      avatarDecoration={user.avatarDecoration}
+                      size="xl"
+                      shape="rounded"
+                      className={
+                        user.isPremium && !user.avatarDecoration
+                          ? 'shadow-[0_0_26px_rgba(251,191,36,0.22)]'
+                          : ''
+                      }
+                    />
+                    <span className="absolute inset-0 rounded-xl bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-1 text-[10px] font-mono uppercase text-white">
+                      <Camera size={18} className="text-cyan-400" />
+                      Đổi
+                    </span>
+                  </button>
 
-              {/* User Meta */}
-              <div className="space-y-1 flex-1">
-                <div className="flex items-center gap-3 flex-wrap">
-                  <h2 className="font-orbitron text-2xl sm:text-3xl font-black text-white uppercase tracking-wider">
-                    {user.username}
-                  </h2>
-                  {user.isPremium ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-yellow-400/15 border border-yellow-400/80 text-yellow-300 font-orbitron text-xs uppercase font-black rounded-sm shadow-[0_0_12px_rgba(250,204,21,0.35)]">
-                      <Crown size={13} className="text-yellow-400" />
-                      PREMIUM
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-0.5 bg-gt-cyan/15 border border-gt-cyan/50 text-gt-cyan font-mono text-xs uppercase font-bold rounded-sm">
-                      {user.role}
-                    </span>
+                  {avatarMenuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute left-0 top-[92px] z-30 w-52 rounded-xl bg-[#0A0F1C] border border-[#243049] shadow-[0_12px_32px_rgba(0,0,0,0.75)] py-1.5 font-mono text-xs"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => openAvatarEditor('avatar')}
+                        className="w-full px-3.5 py-2 text-left text-gray-200 hover:bg-cyan-400/10 hover:text-cyan-300 flex items-center gap-2 cursor-pointer"
+                      >
+                        <Camera size={14} className="text-cyan-400" />
+                        Đổi ảnh đại diện
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => openAvatarEditor('decoration')}
+                        className="w-full px-3.5 py-2 text-left text-gray-200 hover:bg-cyan-400/10 hover:text-cyan-300 flex items-center gap-2 cursor-pointer"
+                      >
+                        <Frame size={14} className="text-amber-400" />
+                        Đổi khung viền
+                      </button>
+                      {hasCustomImage && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setAvatarMenuOpen(false);
+                            void updateProfile({ removeAvatar: true });
+                          }}
+                          className="w-full px-3.5 py-2 text-left text-rose-300 hover:bg-rose-500/10 flex items-center gap-2 border-t border-[#172036] mt-1 pt-2 cursor-pointer"
+                        >
+                          <Trash2 size={14} />
+                          Xóa ảnh đại diện
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
 
-                <div className="font-mono text-xs text-gt-text-dim flex items-center gap-2">
-                  <Mail size={13} />
-                  <span>{user.email}</span>
-                </div>
-
-                <div className="font-mono text-xs text-gt-yellow flex items-center gap-2 pt-1 font-bold">
-                  <Award size={14} />
-                  <span>ĐIỂM UY TÍN: {user.reputationScore ?? 100} / 100</span>
-                </div>
-
-                <div className="pt-2 flex flex-wrap items-center gap-2.5">
-                  <Link
-                    href="/wallet"
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/50 hover:border-yellow-400 text-yellow-400 font-orbitron text-xs font-bold uppercase rounded-sm cyber-cut-sm shadow-[0_0_12px_rgba(234,179,8,0.2)] transition-all"
+                {/* Username & Status */}
+                <div className="min-w-0 flex-1">
+                  <div className="font-orbitron text-lg font-black text-white leading-tight break-all uppercase">
+                    {user.username}
+                  </div>
+                  <div
+                    className={`font-mono text-[10px] uppercase tracking-[0.14em] mt-1.5 ${
+                      user.isPremium ? 'text-amber-400' : 'text-cyan-400'
+                    }`}
                   >
-                    <span>⚡ NẠP TIỀN / VÍ ({walletBalance !== null ? walletBalance.toLocaleString('vi-VN') : (user.walletBalance ?? 0).toLocaleString('vi-VN')} đ)</span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setSquadModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-gt-cyan/15 hover:bg-gt-cyan/25 border border-gt-cyan/50 text-gt-cyan font-orbitron text-xs font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer"
-                  >
-                    <UserCheck size={14} />
-                    <span>Chỉnh sửa Hồ sơ Squad</span>
-                  </button>
+                    {user.isPremium
+                      ? 'Premium · Thành viên'
+                      : user.role === 'ADMIN'
+                      ? 'Quản trị viên'
+                      : 'Thành viên'}
+                  </div>
+                  <div className="font-mono text-[11px] text-[#8B97AD] truncate mt-1">
+                    {user.email}
+                  </div>
                 </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                    Điểm uy tín
+                  </span>
+                  <b className="block text-[17px] font-bold text-cyan-400 mt-1 tabular-nums">
+                    {repScore} / 100
+                  </b>
+                </div>
+                <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                    Ví
+                  </span>
+                  <b className="block text-[17px] font-bold text-amber-400 mt-1 tabular-nums truncate">
+                    {displayBalance.toLocaleString('vi-VN')} đ
+                  </b>
+                </div>
+              </div>
+
+              <Link
+                href="/wallet"
+                className="h-11 rounded-[10px] border border-amber-400 text-amber-400 hover:bg-amber-400/10 font-orbitron font-bold text-xs tracking-[0.04em] uppercase flex items-center justify-center transition-colors"
+              >
+                Nạp tiền / Ví
+              </Link>
             </div>
 
-            {/* Avatar Theme Picker */}
-            <div className="pt-6 space-y-3">
-              <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider flex justify-between items-center">
-                <span>CHỌN MÀU KHUNG ẢNH ĐẠI DIỆN</span>
-                {saveSuccess && (
-                  <span className="text-gt-green flex items-center gap-1 font-bold animate-fadeIn">
-                    <CheckCircle size={12} /> ĐÃ LƯU HỒ SƠ
+            {/* Avatar Frame Color Picker */}
+            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  Màu khung ảnh đại diện
+                </span>
+                {saveSuccess ? (
+                  <span className="text-emerald-400 font-mono text-[10px] flex items-center gap-1 font-bold">
+                    <CheckCircle size={11} /> Đã lưu
                   </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openAvatarEditor('avatar')}
+                    className="font-mono text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer"
+                  >
+                    Tải ảnh &amp; Khung →
+                  </button>
                 )}
               </div>
 
-              <div className="flex gap-3 flex-wrap">
-                {AVATAR_PRESETS.map((preset, idx) => (
-                  <button
-                    key={idx}
-                    disabled={saving}
-                    onClick={() => handleSaveAvatar(preset)}
-                    className={`w-10 h-10 rounded-sm border-2 transition-all cursor-pointer flex items-center justify-center font-orbitron font-bold text-sm ${preset} ${
-                      activePreset === preset ? 'scale-110 ring-2 ring-white' : 'opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    {user.username.charAt(0).toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Trust Standing Panel */}
-          <div className="bg-[#0D121B] border border-gt-border p-6 rounded-sm space-y-4">
-            <div className="section-label text-gt-green text-[10px] font-mono uppercase">
-              Trạng thái // Đã xác thực
-            </div>
-            <h3 className="font-orbitron text-lg font-bold text-white uppercase">
-              ĐỘ UY TÍN CỘNG ĐỒNG
-            </h3>
-            <div className="space-y-3 font-mono text-xs text-gt-text-dim">
-              <div className="flex justify-between pb-2 border-b border-gt-border/40">
-                <span>Tình trạng tài khoản</span>
-                <span className="text-gt-green font-bold">Tốt</span>
-              </div>
-              <div className="flex justify-between pb-2 border-b border-gt-border/40">
-                <span>Số lần vi phạm</span>
-                <span className="text-white font-bold">0 lần</span>
-              </div>
-              <div className="flex justify-between pb-2 border-b border-gt-border/40">
-                <span>Điểm uy tín</span>
-                <span className="text-gt-cyan font-bold">{user.reputationScore ?? 100} / 100</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Giao tiếp Mic</span>
-                <span className="text-gt-magenta font-bold">Văn minh</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* My Squad Profile Card */}
-        <div className="bg-[#0D121B] border border-gt-border p-6 sm:p-8 rounded-sm space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-gt-border/60">
-            <div>
-              <div className="section-label text-gt-cyan text-[10px] font-mono uppercase">
-                HỒ SƠ TÌM ĐỘI // SQUAD FINDER
-              </div>
-              <h2 className="font-orbitron text-xl font-black text-white uppercase tracking-wider flex items-center gap-2">
-                HỒ SƠ SQUAD CỦA BẠN
-                <Gamepad2 size={18} className="text-gt-cyan" />
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSquadModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-gt-cyan/15 hover:bg-gt-cyan text-gt-cyan hover:text-black border border-gt-cyan/60 font-orbitron text-xs font-bold uppercase tracking-wider transition-all cursor-pointer self-start sm:self-auto"
-            >
-              <UserCheck size={14} />
-              <span>Chỉnh sửa Hồ sơ Squad</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-            <div className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm space-y-1">
-              <div className="text-gt-text-dim font-mono uppercase text-[10px]">Tựa game chính</div>
-              <div className="text-white font-bold text-sm">{squadProfile?.game || 'Valorant'}</div>
-            </div>
-            <div className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm space-y-1">
-              <div className="text-gt-text-dim font-mono uppercase text-[10px]">Bậc xếp hạng</div>
-              <div className="text-amber-300 font-bold text-sm">{squadProfile?.rank || 'Chưa thiết lập'}</div>
-            </div>
-            <div className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm space-y-1">
-              <div className="text-gt-text-dim font-mono uppercase text-[10px] flex items-center gap-1">
-                <MapPin size={11} className="text-gt-magenta" /> Khu vực / Thành phố
-              </div>
-              <div className="text-white font-bold text-sm">{squadProfile?.timezone || 'TP. Hồ Chí Minh'}</div>
-            </div>
-            <div className="bg-[#080D15] border border-gt-border p-3.5 rounded-sm space-y-1">
-              <div className="text-gt-text-dim font-mono uppercase text-[10px] flex items-center gap-1">
-                <Mic size={11} className="text-emerald-400" /> Mic &amp; Trạng thái
-              </div>
-              <div className="text-emerald-300 font-bold text-sm">
-                {squadProfile?.micAvailable !== false ? 'Có mic' : 'Không mic'} ·{' '}
-                {squadProfile?.status === 'LFG' ? 'Đang tìm đội' : 'Đang ẩn'}
-              </div>
-            </div>
-          </div>
-
-          {(squadProfile?.roles?.length || squadProfile?.description) && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 text-xs">
-              {squadProfile?.roles && squadProfile.roles.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-gt-text-dim font-mono mr-1">Vai trò:</span>
-                  {squadProfile.roles.map(role => (
-                    <span
-                      key={role}
-                      className="px-2.5 py-0.5 rounded bg-gt-magenta/15 border border-gt-magenta/40 text-pink-300 font-medium"
+              <div className="flex gap-2.5 flex-wrap">
+                {AVATAR_PRESETS.map((preset) => {
+                  const isActive = activePreset === preset.className;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      disabled={saving}
+                      title={preset.label}
+                      onClick={() => void handleSavePreset(preset.className)}
+                      style={{
+                        ...preset.swatchStyle,
+                        ...(isActive
+                          ? { boxShadow: `0 0 0 2px #070a12, 0 0 0 4px ${preset.swatchStyle.borderColor}` }
+                          : {}),
+                      }}
+                      className="w-9 h-9 rounded-[7px] border flex items-center justify-center font-orbitron font-bold text-xs transition-transform hover:scale-105 cursor-pointer disabled:opacity-60"
                     >
-                      {role}
+                      {user.username.charAt(0).toUpperCase()}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Badges & Achievements Placeholder Slot */}
+            <div
+              style={SLOT_STYLE}
+              className="flex-1 min-h-[120px] border border-dashed border-[#2A3652] rounded-xl flex flex-col items-center justify-center gap-2.5 px-4 py-5 text-[#5D6B86]"
+            >
+              <Award size={26} strokeWidth={1.6} />
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
+                Huy hiệu &amp; thành tích · Sắp ra mắt
+              </span>
+            </div>
+          </div>
+
+          {/* CENTER COLUMN */}
+          <div className="flex flex-col gap-4 min-w-0">
+            {/* Hero Panel: My Squad Profile */}
+            <div
+              className="border border-[#1C263B] rounded-xl p-5"
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(34, 211, 238, 0.07), transparent 50%), #0D1322',
+              }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-400">
+                    — Hồ sơ tìm đồng đội
+                  </div>
+                  <h2 className="font-orbitron text-xl font-black text-white uppercase tracking-wide mt-1.5">
+                    HỒ SƠ SQUAD CỦA BẠN
+                  </h2>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setSquadModalOpen(true)}
+                    aria-label="Chỉnh sửa hồ sơ squad"
+                    title="Chỉnh sửa hồ sơ squad"
+                    className="w-11 h-11 rounded-[10px] bg-[#0D1322] border border-[#243049] hover:border-cyan-400 text-cyan-400 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <Pencil size={17} />
+                  </button>
+                  <Link
+                    href="/squad-finder"
+                    className="h-11 px-5 rounded-[10px] bg-cyan-400 hover:bg-cyan-300 text-[#04121A] font-orbitron font-bold text-xs tracking-[0.04em] uppercase flex items-center justify-center shadow-[0_0_22px_rgba(34,211,238,0.28)] transition-all"
+                  >
+                    Tìm đội ngay
+                  </Link>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4">
+                {/* Rank Block */}
+                <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3 py-5 flex flex-col items-center justify-center text-center gap-2">
+                  <svg
+                    width="76"
+                    height="76"
+                    viewBox="0 0 96 96"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M48 6l36 21v42L48 90 12 69V27z"
+                      stroke="#fbbf24"
+                      strokeWidth="2.5"
+                      strokeDasharray={hasRank ? undefined : '6 6'}
+                    />
+                    {hasRank ? (
+                      <path
+                        d="M48 26l14 22-14 22-14-22 14-22z"
+                        stroke="#fbbf24"
+                        strokeWidth="3"
+                        fill="rgba(251,191,36,0.16)"
+                      />
+                    ) : (
+                      <path
+                        d="M48 34v28M34 48h28"
+                        stroke="#fbbf24"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                      />
+                    )}
+                  </svg>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                    Bậc xếp hạng
+                  </div>
+                  <div className="text-lg font-bold text-amber-400">
+                    {squadProfile?.rank || 'Chưa xếp hạng'}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSquadModalOpen(true)}
+                    className="h-8 px-3.5 rounded-lg border border-amber-400 text-amber-400 hover:bg-amber-400/10 font-mono text-xs transition-colors cursor-pointer"
+                  >
+                    {hasRank ? 'Đổi rank' : 'Thêm rank'}
+                  </button>
+                </div>
+
+                {/* 2x2 Info Cells + Bio */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                      Tựa game chính
                     </span>
+                    <b className="block text-[17px] text-white mt-1">
+                      {squadProfile?.game || 'Valorant'}
+                    </b>
+                    {squadProfile?.secondaryGames && squadProfile.secondaryGames.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1.5">
+                        {squadProfile.secondaryGames.slice(0, 3).map((sg) => (
+                          <span
+                            key={sg}
+                            className="px-2 py-0.5 rounded-full bg-cyan-400/10 border border-cyan-400/30 text-[10px] font-mono text-cyan-300"
+                          >
+                            {sg}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                      Khu vực
+                    </span>
+                    <b className="block text-[17px] text-white mt-1">
+                      {squadProfile?.timezone || 'TP. Hồ Chí Minh'}
+                    </b>
+                  </div>
+
+                  <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                      Mic &amp; trạng thái
+                    </span>
+                    <b className="block text-[15px] text-[#86EFAC] mt-1">
+                      {squadProfile?.micAvailable !== false ? 'Có mic' : 'Không mic'} ·{' '}
+                      {squadProfile?.status === 'LFG' || !squadProfile ? 'Đang tìm đội' : 'Đang ẩn'}
+                    </b>
+                  </div>
+
+                  <div className="bg-[#0A0F1C] border border-[#1C263B] rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                      Vai trò
+                    </span>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {rolesList.map((role) => (
+                        <span
+                          key={role}
+                          className="inline-flex items-center h-7 px-3 rounded-full bg-[#2A1020] border border-[#7A2350] text-[#F9A8D4] font-bold text-xs"
+                        >
+                          {role}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2 bg-[#0A0F1C] border border-[#1C263B] border-l-[3px] border-l-cyan-400 rounded-[10px] px-3.5 py-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                      Lời nhắn
+                    </span>
+                    <p className="text-[15px] font-medium text-white mt-1 leading-snug">
+                      {squadProfile?.description
+                        ? `“${squadProfile.description}”`
+                        : '“Đang tìm đồng đội leo rank cùng GameTrust!”'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Registered Tournaments */}
+            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-amber-400">
+                    — Lịch sử đăng ký giải đấu
+                  </div>
+                  <h2 className="font-orbitron text-lg font-black text-white uppercase tracking-wide mt-1">
+                    GIẢI ĐẤU ĐÃ ĐĂNG KÝ
+                  </h2>
+                </div>
+                <Link
+                  href="/tournament"
+                  className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-400 hover:text-cyan-300 transition-colors"
+                >
+                  Xem giải đấu →
+                </Link>
+              </div>
+
+              {loadingTournaments ? (
+                <div className="mt-4 py-6 text-center font-mono text-xs text-[#8B97AD]">
+                  Đang tải danh sách giải đấu...
+                </div>
+              ) : tournaments.length === 0 ? (
+                <div
+                  style={SLOT_STYLE}
+                  className="mt-3.5 min-h-[84px] border border-dashed border-[#2A3652] rounded-xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[#5D6B86]"
+                >
+                  <div className="flex items-center gap-3">
+                    <Trophy size={26} strokeWidth={1.5} className="shrink-0" />
+                    <span className="text-[13px] text-[#8B97AD]">
+                      Bạn chưa đăng ký tham gia giải đấu nào.
+                    </span>
+                  </div>
+                  <Link
+                    href="/tournament"
+                    className="h-9 px-4 rounded-lg border border-amber-400 text-amber-400 hover:bg-amber-400/10 font-orbitron font-bold text-xs uppercase flex items-center justify-center shrink-0 transition-colors"
+                  >
+                    Đăng ký giải đấu
+                  </Link>
+                </div>
+              ) : (
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {tournaments.map((reg, idx) => (
+                    <div
+                      key={reg.id || idx}
+                      className="bg-[#0A0F1C] border border-[#1C263B] hover:border-amber-400/50 p-3.5 rounded-[10px] space-y-2 font-mono text-xs transition-colors"
+                    >
+                      <div className="flex justify-between items-start gap-2">
+                        <span className="font-orbitron font-bold text-white text-sm uppercase truncate">
+                          {reg.teamName || 'Đội thi đấu'}
+                        </span>
+                        <span className="px-2 py-0.5 bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] uppercase font-bold rounded-full shrink-0">
+                          {reg.status || 'ĐÃ XÁC NHẬN'}
+                        </span>
+                      </div>
+                      <div className="text-[#8B97AD] text-[11px]">
+                        Đội trưởng Discord: <span className="text-cyan-300">{reg.captainDiscord}</span>
+                      </div>
+                      <div className="text-[#8B97AD] text-[10px] flex items-center gap-1 pt-1 border-t border-[#172036]">
+                        <Clock size={11} />
+                        <span>Giải đấu: {reg.tournamentId || 'ESPORTS OPEN'}</span>
+                      </div>
+                    </div>
                   ))}
                 </div>
               )}
-              {squadProfile?.description && (
-                <p className="text-gray-400 italic truncate max-w-xl">
-                  &ldquo;{squadProfile.description}&rdquo;
-                </p>
-              )}
             </div>
-          )}
-        </div>
 
-        {/* My Registered Tournaments */}
-        <div className="bg-[#0D121B] border border-gt-border p-6 sm:p-8 rounded-sm space-y-6">
-          <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
-            <div>
-              <div className="section-label text-gt-yellow text-[10px] font-mono uppercase">
-                Lịch sử đăng ký giải đấu
+            {/* Bottom Coming-Soon Slots */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+              <div
+                style={SLOT_STYLE}
+                className="min-h-[110px] border border-dashed border-[#2A3652] rounded-xl flex items-center justify-center px-4 text-[#5D6B86]"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
+                  Lịch sử trận đấu · Sắp ra mắt
+                </span>
               </div>
-              <h2 className="font-orbitron text-xl font-black text-white uppercase tracking-wider flex items-center gap-2">
-                GIẢI ĐẤU ĐÃ ĐĂNG KÝ
-                <Trophy size={18} className="text-gt-yellow" />
-              </h2>
+              <div
+                style={SLOT_STYLE}
+                className="min-h-[110px] border border-dashed border-[#2A3652] rounded-xl flex items-center justify-center px-4 text-[#5D6B86]"
+              >
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
+                  Agent pool &amp; thống kê · Sắp ra mắt
+                </span>
+              </div>
             </div>
-            <Link
-              href="/tournament"
-              className="font-mono text-xs text-gt-cyan hover:text-white uppercase tracking-wider"
-            >
-              XEM GIẢI ĐẤU →
-            </Link>
           </div>
 
-          {loadingTournaments ? (
-            <div className="py-8 text-center font-mono text-xs text-gt-text-dim">
-              Đang tải danh sách giải đấu...
-            </div>
-          ) : tournaments.length === 0 ? (
-            <div className="py-8 text-center font-mono text-xs text-gt-text-dim space-y-2">
-              <Trophy size={28} className="mx-auto text-gt-text-dim/40" />
-              <p>Bạn chưa đăng ký tham gia giải đấu nào.</p>
-              <Link
-                href="/tournament"
-                className="inline-block mt-2 px-4 py-1.5 bg-gt-yellow/20 border border-gt-yellow text-gt-yellow font-orbitron text-xs font-bold uppercase rounded-sm hover:bg-gt-yellow hover:text-black transition-all"
-              >
-                Đăng ký giải đấu
-              </Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {tournaments.map((reg, idx) => (
+          {/* RIGHT COLUMN */}
+          <div className="flex flex-col gap-4">
+            {/* Reputation Standing Card */}
+            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
+                  — Tài khoản tin cậy
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold uppercase">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  Đã xác thực
+                </span>
+              </div>
+
+              <div className="flex items-center gap-4 my-4">
                 <div
-                  key={reg.id || idx}
-                  className="bg-[#080D15] border border-gt-border hover:border-gt-yellow/50 p-4 rounded-sm space-y-2 font-mono text-xs transition-colors"
+                  className="w-[84px] h-[84px] rounded-full flex items-center justify-center shrink-0"
+                  style={{
+                    background: `conic-gradient(#22d3ee 0 ${repScore}%, #1c263b ${repScore}% 100%)`,
+                  }}
                 >
-                  <div className="flex justify-between items-start">
-                    <span className="font-orbitron font-bold text-white text-sm uppercase">
-                      {reg.teamName || 'SQUAD SEED'}
-                    </span>
-                    <span className="px-2 py-0.5 bg-gt-green/15 border border-gt-green/40 text-gt-green text-[10px] uppercase font-bold rounded-sm">
-                      {reg.status || 'CONFIRMED'}
-                    </span>
-                  </div>
-                  <div className="text-gt-text-dim text-[11px]">
-                    Captain Discord: <span className="text-gt-cyan">{reg.captainDiscord}</span>
-                  </div>
-                  <div className="text-gt-text-dim text-[10px] flex items-center gap-1 pt-1 border-t border-gt-border/40">
-                    <Clock size={11} />
-                    <span>Registered for Tournament: {reg.tournamentId || 'ESPORTS OPEN'}</span>
+                  <div className="w-[66px] h-[66px] rounded-full bg-[#0D1322] flex items-center justify-center font-orbitron text-2xl font-bold text-cyan-400 tabular-nums">
+                    {repScore}
                   </div>
                 </div>
-              ))}
+                <div className="font-orbitron text-base font-black text-white leading-tight uppercase">
+                  ĐỘ UY TÍN
+                  <br />
+                  CỘNG ĐỒNG
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center py-2.5 border-t border-[#172036] text-[13px] text-[#8B97AD]">
+                <span>Tình trạng tài khoản</span>
+                <b className={repScore >= 70 ? 'text-emerald-400' : 'text-amber-400'}>
+                  {repScore >= 70 ? 'Tốt' : 'Cần cải thiện'}
+                </b>
+              </div>
+              <div className="flex justify-between items-center py-2.5 border-t border-[#172036] text-[13px] text-[#8B97AD]">
+                <span>Số lần vi phạm</span>
+                <b className="text-[#E6ECF7]">0 lần</b>
+              </div>
+              <div className="flex justify-between items-center pt-2.5 border-t border-[#172036] text-[13px] text-[#8B97AD]">
+                <span>Giao tiếp mic</span>
+                <b className="text-pink-400">Văn minh</b>
+              </div>
             </div>
-          )}
+
+            {/* 30-day Reputation Trend (Sample) */}
+            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  Uy tín 30 ngày
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
+                  Mẫu
+                </span>
+              </div>
+              <svg viewBox="0 0 280 70" className="w-full h-[70px] mt-2.5" aria-hidden="true">
+                <defs>
+                  <linearGradient id="repTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0 40 L40 34 L80 36 L120 22 L160 24 L200 14 L240 12 L280 10 V70 H0Z"
+                  fill="url(#repTrendGrad)"
+                />
+                <path
+                  d="M0 40 L40 34 L80 36 L120 22 L160 24 L200 14 L240 12 L280 10"
+                  fill="none"
+                  stroke="#22d3ee"
+                  strokeWidth="2"
+                />
+              </svg>
+            </div>
+
+            {/* 4-week Activity Heatmap (Sample) */}
+            <div className="bg-[#0D1322] border border-[#1C263B] rounded-xl p-4 sm:p-5">
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8B97AD]">
+                  Hoạt động 4 tuần
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
+                  Mẫu
+                </span>
+              </div>
+              <div className="grid grid-cols-7 gap-1.5">
+                {HEATMAP_PATTERN.map((level, idx) => (
+                  <span
+                    key={idx}
+                    className={`h-[18px] rounded-[4px] ${
+                      level === 2
+                        ? 'bg-[#22D3EE]'
+                        : level === 1
+                        ? 'bg-[#164E63]'
+                        : 'bg-[#172036]'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Friends & Clan Coming-Soon Slot */}
+            <div
+              style={SLOT_STYLE}
+              className="flex-1 min-h-[90px] border border-dashed border-[#2A3652] rounded-xl flex items-center justify-center px-4 text-[#5D6B86]"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
+                Bạn bè &amp; Clan · Sắp ra mắt
+              </span>
+            </div>
+          </div>
         </div>
       </main>
     </div>

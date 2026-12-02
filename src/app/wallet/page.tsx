@@ -21,7 +21,12 @@ import {
   PlusCircle,
   AlertCircle,
   XCircle,
+  Lock,
+  LogIn,
+  UserPlus,
 } from 'lucide-react';
+import { AuthModal } from '@/components/ui/AuthModal';
+import { useAuth } from '@/contexts/AuthContext';
 import { walletService } from '@/features/wallet/services/wallet.service';
 import type { WalletTransaction } from '@/features/wallet/types/wallet.types';
 import { getApiErrorMessage } from '@/services/api-client';
@@ -48,10 +53,13 @@ const PRESET_AMOUNTS: PresetItem[] = [
 function WalletContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
 
   const statusParam = searchParams.get('status');
   const orderCodeParam = searchParams.get('orderCode');
 
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [balance, setBalance] = useState<number>(0);
   const [selectedAmount, setSelectedAmount] = useState<number>(50000);
   const [customAmount, setCustomAmount] = useState<string>('');
@@ -89,6 +97,7 @@ function WalletContent() {
   }, []);
 
   const refreshUserData = useCallback(async () => {
+    if (!user) return;
     try {
       const [currentBal, txList] = await Promise.all([
         walletService.getBalance(),
@@ -99,10 +108,15 @@ function WalletContent() {
     } catch (error) {
       showToast('error', getApiErrorMessage(error, 'Không thể tải số dư hoặc lịch sử giao dịch.'));
     }
-  }, [showToast]);
+  }, [showToast, user]);
 
   const generateOrder = useCallback(
     async (amountVnd: number) => {
+      if (!user) {
+        setAuthMode('login');
+        setAuthOpen(true);
+        return;
+      }
       if (amountVnd < 10000) {
         showToast('error', 'Số tiền nạp tối thiểu là 10.000 VNĐ.');
         return;
@@ -129,17 +143,33 @@ function WalletContent() {
         setIsCreatingOrder(false);
       }
     },
-    [refreshUserData, showToast]
+    [refreshUserData, showToast, user]
   );
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      const resetTimer = window.setTimeout(() => {
+        setBalance(0);
+        setTransactions([]);
+        setOrderCode(null);
+        setQrUrl('');
+        setQrFallbackUsed(false);
+        setCheckoutUrl(undefined);
+        setTransferNote('');
+        setShowSuccessScreen(false);
+        setSuccessOrderDetails(null);
+      }, 0);
+      return () => window.clearTimeout(resetTimer);
+    }
     const timer = window.setTimeout(() => {
       void refreshUserData();
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [refreshUserData]);
+  }, [authLoading, user, refreshUserData]);
 
   useEffect(() => {
+    if (authLoading || !user) return;
     if (statusParam === 'success' && orderCodeParam) {
       const code = parseInt(orderCodeParam, 10);
       if (!isNaN(code)) {
@@ -158,12 +188,20 @@ function WalletContent() {
               newBalance: updatedBal,
             });
           } catch {
-            const currentBalance = await walletService.getBalance();
-            setSuccessOrderDetails({
-              orderCode: code,
-              amount: 0,
-              newBalance: currentBalance,
-            });
+            try {
+              const currentBalance = await walletService.getBalance();
+              setSuccessOrderDetails({
+                orderCode: code,
+                amount: 0,
+                newBalance: currentBalance,
+              });
+            } catch {
+              setSuccessOrderDetails({
+                orderCode: code,
+                amount: 0,
+                newBalance: 0,
+              });
+            }
           } finally {
             setShowSuccessScreen(true);
           }
@@ -171,10 +209,10 @@ function WalletContent() {
         return () => window.clearTimeout(timer);
       }
     }
-  }, [statusParam, orderCodeParam]);
+  }, [authLoading, user, statusParam, orderCodeParam]);
 
   useEffect(() => {
-    if (showSuccessScreen || !orderCode) return;
+    if (authLoading || !user || showSuccessScreen || !orderCode) return;
 
     const pollInterval = setInterval(async () => {
       try {
@@ -200,7 +238,7 @@ function WalletContent() {
     }, 4000);
 
     return () => clearInterval(pollInterval);
-  }, [orderCode, showSuccessScreen, selectedAmount]);
+  }, [authLoading, user, orderCode, showSuccessScreen, selectedAmount]);
 
   useEffect(() => {
     if (!orderCode) return;
@@ -389,6 +427,88 @@ function WalletContent() {
       highlight: Boolean(transferNote),
     },
   ];
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#07090E] text-gt-text font-sans flex flex-col">
+        <Navbar />
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-gt-cyan pt-16">
+          <RefreshCw className="w-7 h-7 animate-spin" />
+          <span className="text-sm text-gray-400">Đang kiểm tra phiên đăng nhập...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#07090E] text-gt-text font-sans flex flex-col selection:bg-gt-cyan selection:text-black">
+        <Navbar />
+        <AuthModal
+          key={authMode}
+          isOpen={authOpen}
+          onClose={() => setAuthOpen(false)}
+          defaultMode={authMode}
+        />
+
+        <main className="flex-1 flex items-center justify-center px-4 pt-24 pb-16">
+          <div className="w-full max-w-lg rounded-3xl border border-gt-cyan/30 bg-[#0B0F17] p-8 sm:p-10 text-center space-y-6 shadow-[0_0_50px_rgba(0,240,255,0.12)]">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-amber-400">
+              <Lock className="w-8 h-8" />
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-semibold uppercase tracking-widest text-gt-cyan">
+                Bảo mật ví GameTrust
+              </div>
+              <h1 className="text-2xl font-bold text-white">
+                Vui lòng đăng nhập để nạp tiền
+              </h1>
+              <p className="text-sm text-gray-400 leading-relaxed">
+                Bạn cần có tài khoản GameTrust để tạo mã QR nạp tiền, đối soát giao dịch tự động và bảo vệ số dư ví của mình.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setAuthOpen(true);
+                }}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gt-cyan hover:bg-cyan-300 text-black font-bold text-sm transition-colors cursor-pointer"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>Đăng nhập</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('register');
+                  setAuthOpen(true);
+                }}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#121824] hover:bg-gray-800 border border-gt-cyan/40 text-white font-semibold text-sm transition-colors cursor-pointer"
+              >
+                <UserPlus className="w-4 h-4 text-gt-cyan" />
+                <span>Tạo tài khoản</span>
+              </button>
+            </div>
+
+            <div className="pt-2">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-gt-cyan transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Quay lại trang chủ</span>
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#07090E] text-gt-text font-sans selection:bg-gt-cyan selection:text-black">

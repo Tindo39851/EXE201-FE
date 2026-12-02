@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 import { AuthProvider } from "@/contexts/AuthContext";
 import { AppStateProvider } from "@/contexts/AppStateContext";
 import { VoiceSessionProvider } from "@/contexts/VoiceSessionContext";
+import { PreferencesProvider } from "@/contexts/PreferencesContext";
 
 export default function RootLayout({
   children,
@@ -44,11 +45,13 @@ export default function RootLayout({
             gtag("config", "G-Z20J36G2SD");
           `}
         </Script>
-        <AuthProvider>
-          <AppStateProvider>
-            <VoiceSessionProvider>{children}</VoiceSessionProvider>
-          </AppStateProvider>
-        </AuthProvider>
+        <PreferencesProvider>
+          <AuthProvider>
+            <AppStateProvider>
+              <VoiceSessionProvider>{children}</VoiceSessionProvider>
+            </AppStateProvider>
+          </AuthProvider>
+        </PreferencesProvider>
       </body>
     </html>
   );

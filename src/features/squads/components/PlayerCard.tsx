@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { getApiErrorMessage } from '@/services/api-client';
 import { Mic, Check, Crown } from 'lucide-react';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import type { PlayerProfile } from '../types/squad.types';
 
 const colorStyles = {
@@ -74,22 +75,42 @@ const colorStyles = {
 
 interface PlayerCardComponentProps {
   player: PlayerProfile;
-  onInvite?: (playerId: string) => Promise<unknown> | unknown;
+  isAlreadyInvited?: boolean;
+  onInvite?: (playerId: string) => Promise<{ success?: boolean; message?: string } | void> | unknown;
 }
 
-export const PlayerCard: React.FC<PlayerCardComponentProps> = ({ player, onInvite }) => {
+export const PlayerCard: React.FC<PlayerCardComponentProps> = ({
+  player,
+  isAlreadyInvited = false,
+  onInvite,
+}) => {
   const [invited, setInvited] = useState(false);
+  const [sendingInvite, setSendingInvite] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
   const currentStyle = colorStyles[player.accentColor] || colorStyles.cyan;
+  const isSent = Boolean(isAlreadyInvited || invited);
 
   const handleInvite = async () => {
+    if (isSent || sendingInvite) return;
+    setSendingInvite(true);
+    setInviteError(null);
     try {
       if (onInvite) {
-        await onInvite(player.id);
+        const res = await onInvite(player.id);
+        if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+          setInviteError(
+            'message' in res && typeof res.message === 'string' && res.message
+              ? res.message
+              : 'Không thể gửi lời mời.'
+          );
+          return;
+        }
       }
       setInvited(true);
-      setTimeout(() => setInvited(false), 3000);
     } catch (err: unknown) {
-      alert(getApiErrorMessage(err, 'Please log in to invite players'));
+      setInviteError(getApiErrorMessage(err, 'Vui lòng đăng nhập để gửi lời mời'));
+    } finally {
+      setSendingInvite(false);
     }
   };
 
@@ -101,9 +122,19 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({ player, onInvit
       {/* Header Row */}
       <div className="flex justify-between items-start">
         <div className="flex items-center gap-3">
-          <div className={`w-11 h-11 flex items-center justify-center font-orbitron font-extrabold text-base bg-[#080D15] border ${player.isPremium ? 'border-yellow-400 text-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.5)]' : `${currentStyle.border} ${currentStyle.text}`} cyber-cut-sm shadow-[0_0_12px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform`}>
-            {player.initial}
-          </div>
+          <UserAvatar
+            username={player.username}
+            avatarUrl={player.avatarUrl}
+            avatarDecoration={player.avatarDecoration}
+            fallbackClassName={
+              player.isPremium
+                ? 'bg-[#080D15] border-yellow-400 text-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.5)]'
+                : `bg-[#080D15] ${currentStyle.border} ${currentStyle.text}`
+            }
+            size="lg"
+            shape="cyber"
+            className="shadow-[0_0_12px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform"
+          />
 
           <div>
             <div className="flex items-center gap-2">
@@ -158,6 +189,26 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({ player, onInvit
         )}
       </div>
 
+      {player.secondaryGames && player.secondaryGames.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-gt-text-dim">
+          <span>Game phụ:</span>
+          {player.secondaryGames.map((sg) => (
+            <span
+              key={sg}
+              className="px-2 py-0.5 rounded bg-gt-cyan/10 border border-gt-cyan/30 text-gt-cyan"
+            >
+              {sg}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {inviteError && (
+        <div role="alert" className="rounded-sm border border-rose-500/40 bg-rose-950/30 px-2.5 py-1.5 text-[11px] text-rose-300 font-mono">
+          {inviteError}
+        </div>
+      )}
+
       {/* Card Footer */}
       <div className="mt-auto pt-4 border-t border-gt-border/80 flex items-center justify-between">
         <div className="flex items-center gap-3 font-mono text-xs">
@@ -175,19 +226,23 @@ export const PlayerCard: React.FC<PlayerCardComponentProps> = ({ player, onInvit
         </div>
 
         <button
+          type="button"
+          disabled={isSent || sendingInvite}
           onClick={handleInvite}
-          className={`px-4 py-1.5 border font-orbitron text-xs font-bold uppercase tracking-wider transition-all duration-300 cyber-cut-sm active:scale-95 cursor-pointer ${
-            invited
-              ? 'bg-gt-green text-black border-gt-green'
-              : 'border-gt-cyan/80 text-gt-cyan hover:bg-gt-cyan hover:text-black shadow-[0_0_10px_rgba(0,240,255,0.15)] hover:shadow-[0_0_15px_rgba(0,240,255,0.5)]'
+          className={`px-4 py-1.5 border font-orbitron text-xs font-bold uppercase tracking-wider transition-all duration-300 cyber-cut-sm ${
+            isSent
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/50 cursor-default'
+              : 'border-gt-cyan/80 text-gt-cyan hover:bg-gt-cyan hover:text-black shadow-[0_0_10px_rgba(0,240,255,0.15)] hover:shadow-[0_0_15px_rgba(0,240,255,0.5)] active:scale-95 cursor-pointer disabled:opacity-50'
           }`}
         >
-          {invited ? (
+          {isSent ? (
             <span className="flex items-center gap-1">
-              <Check size={12} /> SENT
+              <Check size={12} /> ĐÃ GỬI LỜI MỜI
             </span>
+          ) : sendingInvite ? (
+            'ĐANG GỬI...'
           ) : (
-            'INVITE'
+            'MỜI ĐỘI'
           )}
         </button>
       </div>

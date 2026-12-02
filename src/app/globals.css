@@ -220,3 +220,81 @@ html {
   height: 2px;
   background-color: currentColor;
 }
+
+/* Display Preferences: Font Scale & Reduced Motion */
+html[data-font-size="sm"] {
+  font-size: 14px;
+}
+html[data-font-size="md"] {
+  font-size: 16px;
+}
+html[data-font-size="lg"] {
+  font-size: 18px;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Light Theme Support */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-gt-bg: #F3F6FB;
+  --color-gt-bg-card: #FFFFFF;
+  --color-gt-bg-card-hover: #EAF1FA;
+  --color-gt-cyan: #0284C7;
+  --color-gt-magenta: #DB2777;
+  --color-gt-yellow: #D97706;
+  --color-gt-green: #16A34A;
+  --color-gt-red: #DC2626;
+  --color-gt-orange: #EA580C;
+  --color-gt-blue: #2563EB;
+  --color-gt-purple: #7C3AED;
+  --color-gt-border: #D2DCEB;
+  --color-gt-border-bright: #B6C6DC;
+  --color-gt-text: #0F172A;
+  --color-gt-text-dim: #475569;
+}
+
+html[data-theme="light"] body {
+  background-color: #F3F6FB;
+  color: #0F172A;
+}
+
+html[data-theme="light"] nav,
+html[data-theme="light"] footer {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: #D2DCEB;
+}
+
+html[data-theme="light"] [class*="bg-[#0"] {
+  background-color: #FFFFFF !important;
+  border-color: #D2DCEB;
+}
+
+html[data-theme="light"] .text-white {
+  color: #0F172A !important;
+}
+
+html[data-theme="light"] [class*="bg-gt-cyan"] .text-white,
+html[data-theme="light"] [class*="bg-cyan-"] .text-white,
+html[data-theme="light"] [class*="bg-rose-"] .text-white,
+html[data-theme="light"] [class*="bg-gt-red"] .text-white,
+html[data-theme="light"] [class*="bg-gradient-to-r"] .text-white {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] .text-gray-200,
+html[data-theme="light"] .text-gray-300 {
+  color: #1E293B !important;
+}
+
+html[data-theme="light"] .text-gray-400,
+html[data-theme="light"] .text-gray-500 {
+  color: #475569 !important;
+}

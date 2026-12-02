@@ -4,6 +4,14 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { apiClient, tokenStorage } from '@/services/api-client';
 import type { AuthPayload, AuthUser } from '@/types';
 
+export type ProfileUpdateInput =
+  | string
+  | {
+      avatarUrl?: string | null;
+      avatarDecoration?: string | null;
+      removeAvatar?: boolean;
+    };
+
 interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
@@ -14,7 +22,7 @@ interface AuthContextType {
   sendForgotPasswordOtp: (email: string) => Promise<void>;
   resetPassword: (email: string, otp: string, newPassword: string) => Promise<void>;
   logout: () => Promise<void>;
-  updateProfile: (avatarUrl: string) => Promise<void>;
+  updateProfile: (payload: ProfileUpdateInput) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -127,8 +135,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const updateProfile = async (avatarUrl: string) => {
-    const res = await apiClient.put<AuthPayload>('/auth/profile', { avatarUrl });
+  const updateProfile = async (payload: ProfileUpdateInput) => {
+    const body = typeof payload === 'string' ? { avatarUrl: payload } : payload;
+    const res = await apiClient.put<AuthPayload>('/auth/profile', body);
     setUser(unwrapAuthUser(res.data));
   };
 

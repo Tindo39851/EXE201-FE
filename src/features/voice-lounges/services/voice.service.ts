@@ -51,7 +51,23 @@ interface ApiChatMessage {
   content: string;
   imageUrl?: string | null;
   createdAt: string;
+  editedAt?: string | null;
 }
+
+const mapApiChatMessage = (m: ApiChatMessage): ChatMessage => ({
+  id: m.id,
+  channelId: m.channelId,
+  authorId: m.authorId,
+  authorUsername: m.authorUsername,
+  authorAvatarLetter: (m.authorUsername || 'U')[0].toUpperCase(),
+  authorColor: '#00F0FF',
+  content: m.content,
+  imageUrl: m.imageUrl || undefined,
+  createdAt: m.createdAt
+    ? new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : 'Vừa xong',
+  editedAt: m.editedAt || null,
+});
 
 const SUPPORTED_GAME_IDS = new Set(['free-fire', 'league-of-legends', 'lien-quan', 'valorant']);
 const SUPPORTED_ROOM_IDS = new Set([
@@ -541,17 +557,7 @@ export const voiceService = {
   async getMessages(channelId: string, gameId?: string): Promise<ChatMessage[]> {
     void gameId;
     const res = await apiClient.get<ApiChatMessage[]>(`/community/channels/${channelId}/messages`);
-    return (Array.isArray(res.data) ? res.data : []).map(m => ({
-          id: m.id,
-          channelId: m.channelId,
-          authorId: m.authorId,
-          authorUsername: m.authorUsername,
-          authorAvatarLetter: (m.authorUsername || 'U')[0].toUpperCase(),
-          authorColor: '#00F0FF',
-          content: m.content,
-          imageUrl: m.imageUrl || undefined,
-          createdAt: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    }));
+    return (Array.isArray(res.data) ? res.data : []).map(mapApiChatMessage);
   },
 
   /**
@@ -568,18 +574,15 @@ export const voiceService = {
       content,
       ...(imageUrl ? { imageUrl } : {}),
     });
-    const m = res.data;
-    return {
-      id: m.id,
-      channelId: m.channelId,
-      authorId: m.authorId,
-      authorUsername: m.authorUsername,
-      authorAvatarLetter: (m.authorUsername || 'U')[0].toUpperCase(),
-      authorColor: '#00F0FF',
-      content: m.content,
-      imageUrl: m.imageUrl || undefined,
-      createdAt: 'just now',
-    };
+    return mapApiChatMessage(res.data);
+  },
+
+  /**
+   * Update a chat message
+   */
+  async updateMessage(messageId: string, content: string): Promise<ChatMessage> {
+    const res = await apiClient.patch<ApiChatMessage>(`/community/messages/${messageId}`, { content });
+    return mapApiChatMessage(res.data);
   },
 
   /**

@@ -1,5 +1,13 @@
 import { apiClient, getApiErrorMessage, getApiErrorStatus } from '@/services/api-client';
-import type { PlatformMetrics, ReputationReport, ReputationReview, TopRepPlayer, CreateReviewDto, CreateReportDto } from '../types/reputation.types';
+import type {
+  PlatformMetrics,
+  ReputationReport,
+  ReputationReview,
+  TopRepPlayer,
+  MyReputationSummary,
+  CreateReviewDto,
+  CreateReportDto,
+} from '../types/reputation.types';
 
 const MOCK_METRICS: PlatformMetrics = {
   avgRepScore: 9.1,
@@ -67,15 +75,24 @@ export const reputationService = {
     }
   },
 
+  async getMyReputation(): Promise<MyReputationSummary | null> {
+    try {
+      const response = await apiClient.get<MyReputationSummary>('/reputation/me');
+      return response.data;
+    } catch {
+      return null;
+    }
+  },
+
   async submitReview(dto: CreateReviewDto): Promise<ReputationReview> {
     try {
       const response = await apiClient.post<ReputationReview>('/reputation/reviews', dto);
       return response.data;
     } catch (err: unknown) {
       if (getApiErrorStatus(err) === 401) {
-        throw new Error('Please sign in to submit a review');
+        throw new Error('Vui lòng đăng nhập để gửi đánh giá đồng đội');
       }
-      throw new Error(getApiErrorMessage(err, 'Failed to submit review'));
+      throw new Error(getApiErrorMessage(err, 'Không thể gửi đánh giá'));
     }
   },
 
@@ -85,9 +102,9 @@ export const reputationService = {
       return response.data;
     } catch (err: unknown) {
       if (getApiErrorStatus(err) === 401) {
-        throw new Error('Please sign in to submit a report');
+        throw new Error('Vui lòng đăng nhập để gửi báo cáo vi phạm');
       }
-      throw new Error(getApiErrorMessage(err, 'Failed to submit report'));
+      throw new Error(getApiErrorMessage(err, 'Không thể gửi báo cáo vi phạm'));
     }
   },
 };

@@ -1,7 +1,19 @@
 'use client';
 
 import React, { useCallback, useMemo, useState } from 'react';
-import { AlertTriangle, KeyRound, LoaderCircle, Lock, MessageSquare, Minimize2, Unlock, Users } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  KeyRound,
+  LoaderCircle,
+  Lock,
+  MessageSquare,
+  Minimize2,
+  Pencil,
+  Unlock,
+  Users,
+  X,
+} from 'lucide-react';
 import { ConnectionState, Participant } from 'livekit-client';
 import { PlayerSlot, type PlayerSlotDensity } from './PlayerSlot';
 import { RoomChat } from './RoomChat';
@@ -10,11 +22,14 @@ import { useVoiceRoom } from '../hooks/useVoiceRoom';
 import { voiceService } from '../services/voice.service';
 import type { VoiceMember, VoiceRoom } from '../types/voice.types';
 import { useAuth } from '@/contexts/AuthContext';
+import { useAppState } from '@/contexts/AppStateContext';
 import { useVoiceSession } from '@/contexts/VoiceSessionContext';
 import { getApiErrorMessage } from '@/services/api-client';
 
 interface ActiveRoomProps {
   initialRoom: VoiceRoom;
+  fullViewport?: boolean;
+  onRoomRenamed?: (newName: string) => void;
   onLeave: () => void;
 }
 
@@ -34,9 +49,12 @@ const participantToMember = (participant: Participant, ownerId?: string): VoiceM
 
 const ConnectedRoomView: React.FC<{
   room: VoiceRoom;
+  fullViewport?: boolean;
+  onRoomRenamed?: (newName: string) => void;
   onLeave: () => void;
-}> = ({ room: initialRoom, onLeave }) => {
+}> = ({ room: initialRoom, fullViewport = false, onRoomRenamed, onLeave }) => {
   const { user } = useAuth();
+  const { setActiveJoinedRoom } = useAppState();
   const {
     connectionState,
     participants,
@@ -49,9 +67,20 @@ const ConnectedRoomView: React.FC<{
     leaveRoom,
   } = useVoiceSession();
 
-  const { room: restRoom, messages, sendMessage, error: roomSyncError, refreshRoom } = useVoiceRoom(initialRoom.id);
+  const {
+    room: restRoom,
+    messages,
+    sendMessage,
+    editMessage,
+    deleteMessage,
+    error: roomSyncError,
+    refreshRoom,
+  } = useVoiceRoom(initialRoom.id);
   const [isChatOpen, setIsChatOpen] = useState(true);
   const [isTogglingLock, setIsTogglingLock] = useState(false);
+  const [isRenamingRoom, setIsRenamingRoom] = useState(false);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [isSavingRename, setIsSavingRename] = useState(false);
   const [lockActionError, setLockActionError] = useState<string | null>(null);
 
   const members = useMemo(
@@ -91,6 +120,28 @@ const ConnectedRoomView: React.FC<{
     }
   }, [canManageRoom, currentRoom.id, currentRoom.isLocked, isTogglingLock, refreshRoom]);
 
+  const handleRenameSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmed = renameDraft.trim();
+      if (!canManageRoom || !trimmed || isSavingRename) return;
+      setIsSavingRename(true);
+      setLockActionError(null);
+      try {
+        await voiceService.updateRoom(currentRoom.id, { name: trimmed });
+        await refreshRoom();
+        setActiveJoinedRoom({ ...currentRoom, name: trimmed });
+        onRoomRenamed?.(trimmed);
+        setIsRenamingRoom(false);
+      } catch (err) {
+        setLockActionError(getApiErrorMessage(err, 'Không thể đổi tên phòng.'));
+      } finally {
+        setIsSavingRename(false);
+      }
+    },
+    [canManageRoom, currentRoom, isSavingRename, onRoomRenamed, refreshRoom, renameDraft, setActiveJoinedRoom]
+  );
+
   const memberCount = members.length;
   const memberDensity: PlayerSlotDensity =
     memberCount <= 1
@@ -122,7 +173,13 @@ const ConnectedRoomView: React.FC<{
     : 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
 
   return (
-    <div className="flex flex-col h-[calc(100vh-140px)] min-h-[600px] bg-[#07090E] border border-gray-800/80 rounded-2xl overflow-hidden shadow-2xl">
+    <div
+      className={`flex flex-col bg-[#07090E] overflow-hidden ${
+        fullViewport
+          ? 'flex-1 h-full'
+          : 'h-[calc(100vh-140px)] min-h-[600px] border border-gray-800/80 rounded-2xl shadow-2xl'
+      }`}
+    >
       {/* Room Header */}
       <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-800/80 bg-[#0B0F17] flex-wrap">
         <div className="flex items-center gap-2.5 flex-wrap">
@@ -133,7 +190,56 @@ const ConnectedRoomView: React.FC<{
                 : 'bg-amber-400'
             }`}
           />
-          <h2 className="font-orbitron font-bold text-white text-base tracking-wide">{currentRoom.name}</h2>
+          {isRenamingRoom ? (
+            <form onSubmit={(e) => void handleRenameSubmit(e)} className="flex items-center gap-1.5">
+              <input
+                type="text"
+                autoFocus
+                maxLength={60}
+                value={renameDraft}
+                onChange={(e) => setRenameDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setIsRenamingRoom(false);
+                }}
+                placeholder="Tên phòng mới..."
+                className="bg-[#121824] border border-gt-cyan/70 rounded-lg px-2.5 py-1 font-orbitron font-bold text-sm text-white outline-none w-52 sm:w-64"
+              />
+              <button
+                type="submit"
+                disabled={isSavingRename || !renameDraft.trim()}
+                aria-label="Lưu tên phòng"
+                className="p-1.5 rounded-lg bg-gt-cyan/20 border border-gt-cyan/50 text-gt-cyan hover:bg-gt-cyan hover:text-black transition cursor-pointer disabled:opacity-40"
+              >
+                <Check className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsRenamingRoom(false)}
+                aria-label="Hủy đổi tên phòng"
+                className="p-1.5 rounded-lg border border-gray-700 text-gray-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-orbitron font-bold text-white text-base tracking-wide">{currentRoom.name}</h2>
+              {canManageRoom && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRenameDraft(currentRoom.name);
+                    setIsRenamingRoom(true);
+                  }}
+                  aria-label="Đổi tên phòng"
+                  title="Đổi tên phòng"
+                  className="p-1 rounded text-gray-500 hover:text-gt-cyan hover:bg-gray-800/70 transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          )}
           <div
             title="Số người đang trong phòng"
             className={`flex items-center gap-1.5 text-xs font-mono font-bold px-2.5 py-1 rounded-full border ${counterBadgeClass}`}
@@ -227,7 +333,11 @@ const ConnectedRoomView: React.FC<{
         {isChatOpen && (
           <RoomChat
             messages={messages}
+            currentUserId={user?.id}
+            canModerateMessages={canManageRoom}
             onSendMessage={sendMessage}
+            onEditMessage={editMessage}
+            onDeleteMessage={deleteMessage}
             onCollapse={() => setIsChatOpen(false)}
           />
         )}
@@ -248,7 +358,12 @@ const ConnectedRoomView: React.FC<{
   );
 };
 
-export const ActiveRoom: React.FC<ActiveRoomProps> = ({ initialRoom, onLeave }) => {
+export const ActiveRoom: React.FC<ActiveRoomProps> = ({
+  initialRoom,
+  fullViewport = false,
+  onRoomRenamed,
+  onLeave,
+}) => {
   const { user, loading: authLoading } = useAuth();
   const {
     connectedRoom,
@@ -300,6 +415,8 @@ export const ActiveRoom: React.FC<ActiveRoomProps> = ({ initialRoom, onLeave }) 
   return (
     <ConnectedRoomView
       room={connectedRoom || initialRoom}
+      fullViewport={fullViewport}
+      onRoomRenamed={onRoomRenamed}
       onLeave={onLeave}
     />
   );

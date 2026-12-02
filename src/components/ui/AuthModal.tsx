@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getApiErrorMessage } from '@/services/api-client';
 import { X, Shield, Lock, Mail, User, Sparkles, ArrowRight, ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -59,6 +61,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (timer) clearInterval(timer);
     };
   }, [step, countdown]);
+
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 
@@ -239,21 +243,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
           <h2 className="font-orbitron text-2xl font-black text-white uppercase tracking-wider text-glow-cyan">
             {mode === 'login'
-              ? 'ACCESS TERMINAL'
+              ? 'ĐĂNG NHẬP'
               : mode === 'forgot'
-              ? (step === 'otp' ? 'RESET PASSWORD' : 'PASSWORD RECOVERY')
+              ? (step === 'otp' ? 'ĐẶT LẠI MẬT KHẨU' : 'KHÔI PHỤC MẬT KHẨU')
               : step === 'otp'
-              ? 'SECURITY CHECK'
-              : 'INITIALIZE PROFILE'}
+              ? 'XÁC THỰC BẢO MẬT'
+              : 'TẠO TÀI KHOẢN'}
           </h2>
           <p className="font-mono text-xs text-gt-text-dim mt-1">
             {mode === 'login'
-              ? '// ENTER YOUR SQUAD CREDENTIALS'
+              ? 'Nhập thông tin tài khoản GameTrust của bạn'
               : mode === 'forgot'
-              ? (step === 'otp' ? '// ENTER 6-DIGIT OTP & NEW PASSWORD' : '// VERIFY ACCOUNT EMAIL TO RESET PASSWORD')
+              ? (step === 'otp' ? 'Nhập mã OTP 6 số và mật khẩu mới' : 'Xác thực email tài khoản để đặt lại mật khẩu')
               : step === 'otp'
-              ? '// VERIFY 6-DIGIT SECURITY OTP CODE'
-              : '// JOIN 62,000+ COMPETITIVE PLAYERS'}
+              ? 'Nhập mã OTP 6 số đã gửi về email của bạn'
+              : 'Tham gia cộng đồng hơn 62.000 game thủ GameTrust'}
           </p>
         </div>
 
@@ -269,7 +273,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   : 'text-gt-text-dim hover:text-white'
               }`}
             >
-              Sign In
+              Đăng nhập
             </button>
             <button
               type="button"
@@ -280,7 +284,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   : 'text-gt-text-dim hover:text-white'
               }`}
             >
-              Create Account
+              Tạo tài khoản
             </button>
           </div>
         )}
@@ -291,9 +295,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               ✓
             </div>
             <h3 className="font-orbitron text-lg font-bold text-white uppercase text-gt-green">
-              {mode === 'login' ? 'AUTHENTICATED' : 'ACCOUNT CREATED'}
+              {mode === 'login' ? 'ĐĂNG NHẬP THÀNH CÔNG' : 'TẠO TÀI KHOẢN THÀNH CÔNG'}
             </h3>
-            <p className="text-xs text-gt-text-dim">Synchronizing player profile...</p>
+            <p className="text-xs text-gt-text-dim">Đang đồng bộ hồ sơ người chơi...</p>
           </div>
         ) : step === 'otp' ? (
           /* STEP 2: OTP VERIFICATION */
@@ -312,7 +316,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="bg-[#080B12] border border-gt-border/80 p-3 rounded-sm space-y-1">
               <div className="flex items-center gap-2 text-gt-text-dim">
                 <Mail size={14} className="text-gt-cyan" />
-                <span>Verification code sent to:</span>
+                <span>Mã xác thực đã được gửi tới:</span>
               </div>
               <div className="font-bold text-white tracking-wider break-all text-sm">
                 {email}
@@ -321,7 +325,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div>
               <label className="block text-gt-text-dim uppercase tracking-wider mb-2 flex justify-between items-center">
-                <span>Enter 6-Digit OTP</span>
+                <span>Nhập mã OTP 6 số</span>
                 <span className={`font-orbitron text-xs ${countdown < 60 ? 'text-gt-red animate-pulse' : 'text-gt-cyan'}`}>
                   {formatTimer(countdown)}
                 </span>
@@ -340,7 +344,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 />
               </div>
               <p className="text-[10px] text-gt-text-dim mt-1.5 text-center">
-                Check inbox or spam folder. In local dev, code is also outputted to server console.
+                Kiểm tra hộp thư đến hoặc thư mục Spam để lấy mã xác thực.
               </p>
             </div>
 
@@ -348,7 +352,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <>
                 <div>
                   <label className="block text-gt-text-dim uppercase tracking-wider mb-1">
-                    New Password
+                    Mật khẩu mới
                   </label>
                   <div className="relative">
                     <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
@@ -366,7 +370,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                 <div>
                   <label className="block text-gt-text-dim uppercase tracking-wider mb-1">
-                    Confirm New Password
+                    Xác nhận mật khẩu mới
                   </label>
                   <div className="relative">
                     <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
@@ -395,7 +399,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="inline-flex items-center gap-1.5 text-gt-text-dim hover:text-white transition-colors cursor-pointer text-xs"
               >
                 <ArrowLeft size={14} />
-                <span>Edit details</span>
+                <span>Sửa thông tin</span>
               </button>
 
               <button
@@ -409,7 +413,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 }`}
               >
                 <RotateCw size={13} className={resending ? 'animate-spin' : ''} />
-                <span>{countdown > 240 ? `Resend (${countdown - 240}s)` : 'Resend OTP'}</span>
+                <span>{countdown > 240 ? `Gửi lại (${countdown - 240}s)` : 'Gửi lại mã OTP'}</span>
               </button>
             </div>
 
@@ -421,8 +425,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <Sparkles size={14} />
               <span>
                 {mode === 'forgot'
-                  ? (submitting ? 'RESETTING...' : 'RESET PASSWORD')
-                  : (submitting ? 'VERIFYING...' : 'VERIFY & FINISH SIGN UP')}
+                  ? (submitting ? 'ĐANG ĐẶT LẠI...' : 'ĐẶT LẠI MẬT KHẨU')
+                  : (submitting ? 'ĐANG XÁC THỰC...' : 'XÁC THỰC & HOÀN TẤT ĐĂNG KÝ')}
               </span>
               <ArrowRight size={14} />
             </button>
@@ -443,7 +447,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {mode === 'register' && (
               <div>
                 <label className="block text-gt-text-dim uppercase tracking-wider mb-1">
-                  Gamer Tag / Username
+                  Tên hiển thị / Username
                 </label>
                 <div className="relative">
                   <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
@@ -452,7 +456,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="e.g. PHANTOM_REAPER"
+                    placeholder="VD: PHANTOM_REAPER"
                     className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                   />
                 </div>
@@ -461,7 +465,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             <div>
               <label className="block text-gt-text-dim uppercase tracking-wider mb-1">
-                {mode === 'login' ? 'Email or Username' : 'Email Address'}
+                {mode === 'login' ? 'Email hoặc Tên đăng nhập' : 'Địa chỉ Email'}
               </label>
               <div className="relative">
                 <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
@@ -470,7 +474,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={mode === 'login' ? 'admin or player@gametrust.gg' : 'player@gametrust.gg'}
+                  placeholder={mode === 'login' ? 'Nhập tên đăng nhập hoặc email' : 'tenban@email.com'}
                   className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                 />
               </div>
@@ -480,7 +484,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-gt-text-dim uppercase tracking-wider">
-                    Password
+                    Mật khẩu
                   </label>
                   {mode === 'login' && (
                     <button
@@ -509,7 +513,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {mode === 'register' && (
               <div>
                 <label className="block text-gt-text-dim uppercase tracking-wider mb-1">
-                  Confirm Password
+                  Xác nhận mật khẩu
                 </label>
                 <div className="relative">
                   <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gt-text-dim" />
@@ -518,7 +522,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter your password"
+                    placeholder="Nhập lại mật khẩu"
                     className="w-full bg-[#080B12] border border-gt-border hover:border-gt-cyan focus:border-gt-cyan focus:outline-none pl-9 pr-3 py-2.5 text-white rounded-sm transition-colors"
                   />
                 </div>
@@ -537,13 +541,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <Sparkles size={14} />
               <span>
                 {mode === 'login'
-                  ? (submitting ? 'AUTHORIZING...' : 'AUTHORIZE ACCESS')
+                  ? (submitting ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP')
                   : mode === 'forgot'
-                  ? (submitting ? 'SENDING OTP...' : 'SEND RESET OTP')
-                  : (submitting ? 'SENDING OTP...' : 'CONTINUE TO VERIFY')}
+                  ? (submitting ? 'ĐANG GỬI MÃ OTP...' : 'GỬI MÃ ĐẶT LẠI MẬT KHẨU')
+                  : (submitting ? 'ĐANG GỬI MÃ OTP...' : 'TIẾP TỤC XÁC THỰC')}
               </span>
               <ArrowRight size={14} />
             </button>
+
+            {mode === 'register' && (
+              <p className="text-center text-[11px] font-mono text-gt-text-dim leading-relaxed pt-1">
+                Bằng việc tạo tài khoản, bạn đồng ý với{' '}
+                <Link
+                  href="/terms"
+                  onClick={onClose}
+                  className="text-gt-cyan hover:underline font-semibold"
+                >
+                  Điều khoản sử dụng &amp; Chính sách cộng đồng
+                </Link>{' '}
+                của GameTrust.
+              </p>
+            )}
 
             {mode === 'forgot' && (
               <div className="text-center pt-1">

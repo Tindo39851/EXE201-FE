@@ -10,6 +10,7 @@ export interface AuthUser {
   role: 'MEMBER' | 'ADMIN';
   reputationScore: number;
   avatarUrl?: string;
+  avatarDecoration?: string;
   walletBalance?: number;
   isPremium?: boolean;
   premiumTier?: string;

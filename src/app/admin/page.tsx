@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { adminService, type AdminUser, type AdminTournament, type AdminReport, type AdminClan } from '@/services/admin.service';
+import { adminService, type AdminUser, type AdminTournament, type AdminReport, type AdminClan, type AdminFeedback } from '@/services/admin.service';
 import { getApiErrorMessage } from '@/services/api-client';
 import {
   ShieldAlert,
@@ -43,7 +43,7 @@ import {
 import { aiChatService } from '@/features/ai-chat/services/ai-chat.service';
 import type { AiChatMessage, AiPlayerAnalysisResponse, AiStatusResponse } from '@/features/ai-chat/types/ai-chat.types';
 
-type AdminTab = 'overview' | 'operatives' | 'tournaments' | 'reports' | 'clans' | 'ai-sentinel';
+type AdminTab = 'overview' | 'operatives' | 'tournaments' | 'reports' | 'clans' | 'feedback' | 'ai-sentinel';
 
 export default function AdminPage() {
   const { user, loading, logout } = useAuth();
@@ -81,6 +81,9 @@ export default function AdminPage() {
   const [clans, setClans] = useState<AdminClan[]>([]);
   const [loadingClans, setLoadingClans] = useState(true);
   const [actingClanId, setActingClanId] = useState<string | number | null>(null);
+  const [feedbackList, setFeedbackList] = useState<AdminFeedback[]>([]);
+  const [loadingFeedback, setLoadingFeedback] = useState(true);
+  const [actingFeedbackId, setActingFeedbackId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   // AI Sentinel & Moderation States
@@ -127,17 +130,20 @@ export default function AdminPage() {
         setLoadingTournaments(true);
         setLoadingReports(true);
         setLoadingClans(true);
+        setLoadingFeedback(true);
         try {
-          const [userData, tournamentData, reportData, clanData] = await Promise.all([
+          const [userData, tournamentData, reportData, clanData, feedbackData] = await Promise.all([
             adminService.getUsers(),
             adminService.getTournaments(),
             adminService.getReports(),
             adminService.getClans(),
+            adminService.getFeedback().catch(() => [] as AdminFeedback[]),
           ]);
           setUsers(userData);
           setTournaments(tournamentData);
           setReports(reportData);
           setClans(clanData);
+          setFeedbackList(feedbackData);
           setActionError(null);
         } catch (error) {
           setActionError(getApiErrorMessage(error, 'Không thể tải dữ liệu Admin Console.'));
@@ -146,6 +152,7 @@ export default function AdminPage() {
           setLoadingTournaments(false);
           setLoadingReports(false);
           setLoadingClans(false);
+          setLoadingFeedback(false);
         }
       };
 
@@ -463,12 +470,26 @@ export default function AdminPage() {
   );
 
   const pendingReportsCount = reports.filter(r => r.status === 'PENDING').length;
+  const openFeedbackCount = feedbackList.filter(f => f.status === 'OPEN').length;
+
+  const handleUpdateFeedbackStatus = async (id: string, status: AdminFeedback['status']) => {
+    setActingFeedbackId(id);
+    try {
+      const updated = await adminService.updateFeedbackStatus(id, status);
+      setFeedbackList(prev => prev.map(f => (f.id === id ? { ...f, ...updated } : f)));
+    } catch (error) {
+      setActionError(getApiErrorMessage(error, 'Không thể cập nhật trạng thái góp ý.'));
+    } finally {
+      setActingFeedbackId(null);
+    }
+  };
 
   const navTabs: { id: AdminTab; label: string; icon: React.ReactNode; badge?: string }[] = [
     { id: 'overview', label: 'Tổng quan', icon: <LayoutDashboard size={16} /> },
     { id: 'operatives', label: 'Thành viên', icon: <Users size={16} />, badge: `${users.length}` },
     { id: 'tournaments', label: 'Giải đấu', icon: <Trophy size={16} />, badge: `${tournaments.length}` },
     { id: 'reports', label: 'Báo cáo vi phạm', icon: <AlertTriangle size={16} />, badge: pendingReportsCount > 0 ? `${pendingReportsCount} MỚI` : 'SẠCH' },
+    { id: 'feedback', label: 'Góp ý & Báo lỗi', icon: <FileCode2 size={16} />, badge: openFeedbackCount > 0 ? `${openFeedbackCount} MỚI` : `${feedbackList.length}` },
     { id: 'ai-sentinel', label: 'Trợ lý AI kiểm duyệt', icon: <Bot size={16} />, badge: 'TRỢ LÝ AI' },
     { id: 'clans', label: 'Clan', icon: <Shield size={16} />, badge: `${clans.length}` },
   ];
@@ -1223,8 +1244,18 @@ export default function AdminPage() {
                           const typeBadge: Record<string, string> = {
                             TOXICITY: 'border-gt-red/60 bg-gt-red/15 text-gt-red',
                             CHEATING: 'border-gt-red bg-gt-red/25 text-gt-red font-black animate-pulse',
+                            PROFANITY: 'border-gt-red/60 bg-gt-red/20 text-gt-red font-bold',
+                            SCAM_SPAM: 'border-amber-500/60 bg-amber-500/15 text-amber-300 font-bold',
+                            TOS_VIOLATION: 'border-gt-red/60 bg-gt-red/15 text-gt-red',
                             AFK: 'border-gt-yellow/60 bg-gt-yellow/15 text-gt-yellow',
                             GRIEFING: 'border-amber-500/60 bg-amber-500/15 text-amber-400',
+                          };
+                          const targetLabelMap: Record<string, string> = {
+                            PLAYER: 'Người chơi bị báo cáo',
+                            VOICE_ROOM: 'Phòng Voice bị báo cáo',
+                            CLAN: 'Clan / Đội nhóm bị báo cáo',
+                            POST: 'Bài viết / Bình luận bị báo cáo',
+                            CHAT_MESSAGE: 'Tin nhắn phòng Voice vi phạm',
                           };
                           return (
                             <tr key={r.id} className="hover:bg-white/[0.02] transition-colors">
@@ -1246,7 +1277,7 @@ export default function AdminPage() {
                                   {r.user}
                                 </div>
                                 <div className="text-[10px] text-gt-red font-mono">
-                                  Thành viên bị báo cáo
+                                  {targetLabelMap[r.targetType || 'PLAYER'] || 'Đối tượng bị báo cáo'}
                                 </div>
                               </td>
 
@@ -1257,7 +1288,14 @@ export default function AdminPage() {
                               </td>
 
                               <td className="py-3.5 px-3 text-gt-text-dim">
-                                <span className="text-gt-cyan font-bold">{r.reporter || 'System Bot'}</span>
+                                <div className="flex flex-col gap-1">
+                                  <span className="text-gt-cyan font-bold">{r.reporter || 'System Bot'}</span>
+                                  {r.source === 'AUTO_MODERATION' && (
+                                    <span className="w-fit px-1.5 py-0.5 text-[9px] uppercase font-bold rounded-xs border border-gt-cyan/50 bg-gt-cyan/10 text-gt-cyan">
+                                      AUTO-MOD
+                                    </span>
+                                  )}
+                                </div>
                               </td>
 
                               <td className="py-3.5 px-3">
@@ -1445,6 +1483,81 @@ export default function AdminPage() {
                         })}
                       </tbody>
                     </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB: USER FEEDBACK & BUG REPORTS */}
+          {activeTab === 'feedback' && (
+            <div className="space-y-6 animate-fadeIn">
+              <div>
+                <div className="section-label text-gt-cyan mb-1 font-mono text-xs uppercase tracking-widest">
+                  Hộp thư phản hồi từ người chơi
+                </div>
+                <h2 className="font-orbitron text-2xl font-black text-white uppercase tracking-wider">
+                  GÓP Ý &amp; BÁO LỖI ({feedbackList.length})
+                </h2>
+              </div>
+
+              <div className="bg-[#0B0F18] border border-gt-border rounded-sm p-5">
+                {loadingFeedback ? (
+                  <div className="py-12 text-center font-mono text-xs text-gt-cyan">
+                    Đang tải danh sách góp ý...
+                  </div>
+                ) : feedbackList.length === 0 ? (
+                  <div className="py-12 text-center font-mono text-xs text-gt-text-dim">
+                    Chưa có góp ý hoặc báo lỗi nào được gửi lên.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {feedbackList.map((item) => (
+                      <div
+                        key={item.id}
+                        className="p-4 bg-[#080D15] border border-gt-border rounded-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-xs"
+                      >
+                        <div className="space-y-1.5 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-gt-cyan font-bold">{item.id}</span>
+                            <span className="px-2 py-0.5 rounded bg-gt-cyan/10 border border-gt-cyan/30 text-gt-cyan text-[10px]">
+                              {item.category}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                item.status === 'RESOLVED'
+                                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+                                  : item.status === 'IN_REVIEW'
+                                  ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
+                                  : item.status === 'DISMISSED'
+                                  ? 'bg-gray-700/40 text-gray-300 border border-gray-600/50'
+                                  : 'bg-rose-500/15 text-rose-300 border border-rose-500/40'
+                              }`}
+                            >
+                              {item.status}
+                            </span>
+                            <span className="text-gt-text-dim">bởi <strong className="text-white">{item.username}</strong></span>
+                            {item.pageUrl && <span className="text-amber-300">{item.pageUrl}</span>}
+                          </div>
+                          <div className="font-orbitron font-bold text-sm text-white">{item.title}</div>
+                          <p className="font-rajdhani text-sm text-gray-300 whitespace-pre-wrap">{item.description}</p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2 shrink-0">
+                          {(['IN_REVIEW', 'RESOLVED', 'DISMISSED'] as const).map((nextStatus) => (
+                            <button
+                              key={nextStatus}
+                              type="button"
+                              disabled={actingFeedbackId === item.id || item.status === nextStatus}
+                              onClick={() => void handleUpdateFeedbackStatus(item.id, nextStatus)}
+                              className="px-3 py-1.5 rounded border border-gt-border hover:border-gt-cyan text-[11px] text-gray-200 hover:text-gt-cyan transition cursor-pointer disabled:opacity-40"
+                            >
+                              {nextStatus === 'IN_REVIEW' ? 'Đang xem' : nextStatus === 'RESOLVED' ? 'Đã xử lý' : 'Bỏ qua'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>

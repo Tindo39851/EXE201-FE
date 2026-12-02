@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Award, Mic } from 'lucide-react';
 import type { Clan } from '@/features/clans/types/clan.types';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { clanService } from '@/features/clans/services/clan.service';
 
 interface ClanRosterModalProps {
@@ -14,6 +15,8 @@ interface ClanRosterModalProps {
 export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, onClose }) => {
   const [isJoining, setIsJoining] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  useBodyScrollLock(Boolean(isOpen && clan));
+
   if (!isOpen || !clan) return null;
 
   const handleJoin = async () => {
@@ -62,7 +65,7 @@ export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, 
               </span>
             </div>
             <p className="font-mono text-xs text-gt-text-dim mt-0.5">
-              ROSTER ACTIVE // {clan.members} MEMBERS TOTAL
+              Đang hoạt động • Tổng {clan.members} thành viên
             </p>
           </div>
         </div>

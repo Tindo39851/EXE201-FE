@@ -6,6 +6,7 @@ export interface PlayerProfile {
   username: string;
   timezone: string;
   game: GameTitle | string;
+  secondaryGames?: string[];
   rank: string;
   status: 'LFG' | 'LFT' | 'Online';
   description: string;
@@ -15,6 +16,8 @@ export interface PlayerProfile {
   matches?: number;
   winRate: string;
   accentColor: AccentColor;
+  avatarUrl?: string;
+  avatarDecoration?: string;
   micAvailable: boolean;
   isPremium?: boolean;
 }
@@ -60,6 +63,7 @@ export interface SquadInvite {
 
 export interface UpdateSquadProfileDto {
   game: string;
+  secondaryGames?: string[];
   rank: string;
   roles: string[];
   region?: string;

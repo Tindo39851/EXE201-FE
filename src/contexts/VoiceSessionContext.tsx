@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   LiveKitRoom,
   RoomAudioRenderer,
@@ -8,15 +8,26 @@ import {
   useConnectionState,
   useLocalParticipant,
   useParticipants,
+  useRoomContext,
   useTrackToggle,
 } from '@livekit/components-react';
-import { ConnectionState, Participant, ParticipantEvent, Track, TrackPublication } from 'livekit-client';
+import { ConnectionState, Participant, ParticipantEvent, RoomEvent, Track, TrackPublication } from 'livekit-client';
 import { useAppState } from '@/contexts/AppStateContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { voiceService } from '@/features/voice-lounges/services/voice.service';
 import type { VoiceRoom, VoiceJoinCredentials } from '@/features/voice-lounges/types/voice.types';
 import { getApiErrorMessage } from '@/services/api-client';
 import { PersistentVoiceBar } from '@/features/voice-lounges/components/PersistentVoiceBar';
+import {
+  getVoiceSfxEnabled,
+  playJoinSelfSfx,
+  playLeaveSelfSfx,
+  playPeerJoinedSfx,
+  playPeerLeftSfx,
+  setVoiceSfxEnabled,
+} from '@/lib/voice-sfx';
+
+const OUTPUT_VOLUME_KEY = 'gametrust_voice_output_volume';
 
 export interface VoiceSessionContextType {
   connectedRoom: VoiceRoom | null;
@@ -27,6 +38,8 @@ export interface VoiceSessionContextType {
   mediaError: string | null;
   isMuted: boolean;
   isDeafened: boolean;
+  outputVolume: number;
+  sfxEnabled: boolean;
   participants: Participant[];
   isRoomMinimized: boolean;
   setIsRoomMinimized: (val: boolean) => void;
@@ -34,6 +47,8 @@ export interface VoiceSessionContextType {
   leaveRoom: () => Promise<void>;
   toggleMute: () => Promise<void>;
   toggleDeafen: () => void;
+  setOutputVolume: (vol: number) => void;
+  setSfxEnabled: (enabled: boolean) => void;
   setConnectionError: (err: string | null) => void;
   setMediaError: (err: string | null) => void;
 }
@@ -54,6 +69,10 @@ interface ActiveBridgeProps {
   credentials: VoiceJoinCredentials;
   isDeafened: boolean;
   setIsDeafened: React.Dispatch<React.SetStateAction<boolean>>;
+  outputVolume: number;
+  setOutputVolume: (vol: number) => void;
+  sfxEnabled: boolean;
+  setSfxEnabled: (enabled: boolean) => void;
   isConnecting: boolean;
   connectionError: string | null;
   mediaError: string | null;
@@ -71,6 +90,10 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
   credentials,
   isDeafened,
   setIsDeafened,
+  outputVolume,
+  setOutputVolume,
+  sfxEnabled,
+  setSfxEnabled,
   isConnecting,
   connectionError,
   mediaError,
@@ -81,11 +104,64 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
   joinRoom,
   leaveRoom,
 }) => {
+  const room = useRoomContext();
   const connectionState = useConnectionState();
   const participants = useParticipants();
   const { localParticipant } = useLocalParticipant();
   const microphone = useTrackToggle({ source: Track.Source.Microphone });
   const [microphoneEventMuted, setMicrophoneEventMuted] = useState(false);
+
+  const connectedAtRef = useRef<number | null>(null);
+  const sfxEnabledRef = useRef(sfxEnabled);
+  const isDeafenedRef = useRef(isDeafened);
+
+  useEffect(() => {
+    sfxEnabledRef.current = sfxEnabled;
+  }, [sfxEnabled]);
+
+  useEffect(() => {
+    isDeafenedRef.current = isDeafened;
+  }, [isDeafened]);
+
+  useEffect(() => {
+    if (connectionState === ConnectionState.Connected) {
+      if (connectedAtRef.current === null) {
+        connectedAtRef.current = Date.now();
+      }
+    } else {
+      connectedAtRef.current = null;
+    }
+  }, [connectionState]);
+
+  useEffect(() => {
+    if (!room) return;
+    const onPeerConnected = () => {
+      if (
+        connectedAtRef.current !== null &&
+        Date.now() - connectedAtRef.current > 1200 &&
+        sfxEnabledRef.current &&
+        !isDeafenedRef.current
+      ) {
+        playPeerJoinedSfx();
+      }
+    };
+    const onPeerDisconnected = () => {
+      if (
+        connectedAtRef.current !== null &&
+        Date.now() - connectedAtRef.current > 1200 &&
+        sfxEnabledRef.current &&
+        !isDeafenedRef.current
+      ) {
+        playPeerLeftSfx();
+      }
+    };
+    room.on(RoomEvent.ParticipantConnected, onPeerConnected);
+    room.on(RoomEvent.ParticipantDisconnected, onPeerDisconnected);
+    return () => {
+      room.off(RoomEvent.ParticipantConnected, onPeerConnected);
+      room.off(RoomEvent.ParticipantDisconnected, onPeerDisconnected);
+    };
+  }, [room]);
 
   useEffect(() => {
     if (!localParticipant) return;
@@ -132,6 +208,8 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
       mediaError,
       isMuted,
       isDeafened,
+      outputVolume,
+      sfxEnabled,
       participants,
       isRoomMinimized,
       setIsRoomMinimized,
@@ -139,6 +217,8 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
       leaveRoom,
       toggleMute,
       toggleDeafen,
+      setOutputVolume,
+      setSfxEnabled,
       setConnectionError,
       setMediaError,
     }),
@@ -151,6 +231,8 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
       mediaError,
       isMuted,
       isDeafened,
+      outputVolume,
+      sfxEnabled,
       participants,
       isRoomMinimized,
       setIsRoomMinimized,
@@ -158,6 +240,8 @@ const ActiveVoiceSessionBridge: React.FC<ActiveBridgeProps> = ({
       leaveRoom,
       toggleMute,
       toggleDeafen,
+      setOutputVolume,
+      setSfxEnabled,
       setConnectionError,
       setMediaError,
     ]
@@ -181,7 +265,42 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [isDeafened, setIsDeafened] = useState(false);
+  const [outputVolume, setOutputVolumeState] = useState(1);
+  const [sfxEnabled, setSfxEnabledState] = useState(true);
   const [isRoomMinimized, setIsRoomMinimized] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSfxEnabledState(getVoiceSfxEnabled());
+      try {
+        const rawVol = window.localStorage.getItem(OUTPUT_VOLUME_KEY);
+        if (rawVol !== null) {
+          const parsed = Number(rawVol);
+          if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= 1) {
+            setOutputVolumeState(parsed);
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const setOutputVolume = useCallback((vol: number) => {
+    const clamped = Math.max(0, Math.min(1, vol));
+    setOutputVolumeState(clamped);
+    try {
+      window.localStorage.setItem(OUTPUT_VOLUME_KEY, String(clamped));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const setSfxEnabled = useCallback((enabled: boolean) => {
+    setSfxEnabledState(enabled);
+    setVoiceSfxEnabled(enabled);
+  }, []);
 
   // Core join room handler
   const joinRoom = useCallback(
@@ -207,6 +326,9 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setCredentials(creds);
         setConnectedRoom(room);
         setActiveJoinedRoom(room);
+        if (sfxEnabled && !isDeafened) {
+          playJoinSelfSfx();
+        }
       } catch (err) {
         setConnectionError(getApiErrorMessage(err, 'Không thể lấy quyền tham gia voice room.'));
         setCredentials(null);
@@ -215,11 +337,12 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setIsConnecting(false);
       }
     },
-    [authLoading, user, connectedRoom?.id, credentials, setActiveJoinedRoom]
+    [authLoading, user, connectedRoom?.id, credentials, setActiveJoinedRoom, sfxEnabled, isDeafened]
   );
 
   // Core leave room handler
   const leaveRoom = useCallback(async () => {
+    const wasConnected = Boolean(connectedRoom?.id || activeJoinedRoom?.id);
     const targetRoomId = connectedRoom?.id || activeJoinedRoom?.id;
     if (targetRoomId && user?.id) {
       try {
@@ -228,12 +351,15 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         // Ignored on leave
       }
     }
+    if (wasConnected && sfxEnabled && !isDeafened) {
+      playLeaveSelfSfx();
+    }
     setCredentials(null);
     setConnectedRoom(null);
     setActiveJoinedRoom(null);
     setConnectionError(null);
     setMediaError(null);
-  }, [connectedRoom?.id, activeJoinedRoom?.id, user, setActiveJoinedRoom]);
+  }, [connectedRoom?.id, activeJoinedRoom?.id, user, setActiveJoinedRoom, sfxEnabled, isDeafened]);
 
   // Keep in sync with AppState activeJoinedRoom
   useEffect(() => {
@@ -273,6 +399,7 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   if (credentials && connectedRoom) {
     return (
       <LiveKitRoom
+        key={credentials.roomId}
         token={credentials.participantToken}
         serverUrl={credentials.serverUrl}
         connect={true}
@@ -282,13 +409,17 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         onError={handleLiveKitError}
         onMediaDeviceFailure={handleMediaDeviceFailure}
       >
-        <RoomAudioRenderer muted={isDeafened} />
+        <RoomAudioRenderer muted={isDeafened} volume={outputVolume} />
         <StartAudio label="Bật âm thanh phòng" />
         <ActiveVoiceSessionBridge
           connectedRoom={connectedRoom}
           credentials={credentials}
           isDeafened={isDeafened}
           setIsDeafened={setIsDeafened}
+          outputVolume={outputVolume}
+          setOutputVolume={setOutputVolume}
+          sfxEnabled={sfxEnabled}
+          setSfxEnabled={setSfxEnabled}
           isConnecting={isConnecting}
           connectionError={connectionError}
           mediaError={mediaError}
@@ -315,6 +446,8 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     mediaError,
     isMuted: false,
     isDeafened: false,
+    outputVolume,
+    sfxEnabled,
     participants: [],
     isRoomMinimized: false,
     setIsRoomMinimized: () => {},
@@ -322,6 +455,8 @@ export const VoiceSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     leaveRoom,
     toggleMute: async () => {},
     toggleDeafen: () => {},
+    setOutputVolume,
+    setSfxEnabled,
     setConnectionError,
     setMediaError,
   };

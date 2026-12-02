@@ -13,6 +13,7 @@ const sameMessages = (current: ChatMessage[], incoming: ChatMessage[]) =>
       && message.content === next.content
       && message.imageUrl === next.imageUrl
       && message.createdAt === next.createdAt
+      && message.editedAt === next.editedAt
       && message.authorUsername === next.authorUsername;
   });
 
@@ -104,12 +105,38 @@ export function useVoiceRoom(roomId: string | null) {
     }));
   };
 
+  const editMessage = async (messageId: string, content: string) => {
+    const trimmed = content.trim();
+    if (!roomId || !trimmed) return;
+    const updated = await voiceService.updateMessage(messageId, trimmed);
+    const applyUpdate = (list: ChatMessage[]) =>
+      list.map(m => (m.id === messageId ? { ...m, content: updated.content, editedAt: updated.editedAt || new Date().toISOString() } : m));
+    setMessages(applyUpdate);
+    setVoiceRoomMessages(prev => ({
+      ...prev,
+      [roomId]: applyUpdate(prev[roomId] || []),
+    }));
+  };
+
+  const deleteMessage = async (messageId: string) => {
+    if (!roomId) return;
+    await voiceService.deleteMessage(messageId);
+    const applyRemove = (list: ChatMessage[]) => list.filter(m => m.id !== messageId);
+    setMessages(applyRemove);
+    setVoiceRoomMessages(prev => ({
+      ...prev,
+      [roomId]: applyRemove(prev[roomId] || []),
+    }));
+  };
+
   return {
     room,
     messages,
     loading,
     error,
     sendMessage,
+    editMessage,
+    deleteMessage,
     refreshRoom: loadRoom,
   };
 }

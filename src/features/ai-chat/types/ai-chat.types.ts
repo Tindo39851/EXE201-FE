@@ -10,6 +10,8 @@ export interface AiChatResponse {
   reply: string;
   model: string;
   recommendations?: AiRoomRecommendation[];
+  remainingToday?: number;
+  dailyLimit?: number;
 }
 
 export interface AiRoomRecommendation {
@@ -28,6 +30,10 @@ export interface AiRoomRecommendation {
 export interface AiStatusResponse {
   configured: boolean;
   model: string;
+  webSearchEnabled?: boolean;
+  dailyLimit?: number;
+  usedToday?: number;
+  remainingToday?: number;
 }
 
 export interface AiPlayerAnalysisResponse {

@@ -2,8 +2,9 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
-import { Send, Smile, ChevronRight, Hash, ImagePlus, X } from 'lucide-react';
+import { Send, Smile, ChevronRight, Hash, ImagePlus, X, Pencil, Trash2, Check } from 'lucide-react';
 import { getApiErrorMessage } from '@/services/api-client';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import type { ChatMessage } from '../types/voice.types';
 
 const QUICK_EMOJIS = [
@@ -72,11 +73,23 @@ async function compressImageToDataUrl(
 
 interface RoomChatProps {
   messages: ChatMessage[];
+  currentUserId?: string;
+  canModerateMessages?: boolean;
   onSendMessage: (content: string, imageUrl?: string) => Promise<void>;
+  onEditMessage?: (messageId: string, content: string) => Promise<void>;
+  onDeleteMessage?: (messageId: string) => Promise<void>;
   onCollapse?: () => void;
 }
 
-export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage, onCollapse }) => {
+export const RoomChat: React.FC<RoomChatProps> = ({
+  messages,
+  currentUserId,
+  canModerateMessages = false,
+  onSendMessage,
+  onEditMessage,
+  onDeleteMessage,
+  onCollapse,
+}) => {
   const [inputText, setInputText] = useState('');
   const [pendingImage, setPendingImage] = useState<{ dataUrl: string; sizeKb: number } | null>(null);
   const [isCompressing, setIsCompressing] = useState(false);
@@ -84,12 +97,19 @@ export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage, onC
   const [sendError, setSendError] = useState<string | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiContainerRef = useRef<HTMLDivElement>(null);
   const shouldAutoScrollRef = useRef(true);
   const previousLastMessageIdRef = useRef<string | undefined>(undefined);
+
+  useBodyScrollLock(Boolean(lightboxImage));
 
   useEffect(() => {
     if (!showEmojiPicker) return;
@@ -186,6 +206,37 @@ export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage, onC
     inputRef.current?.focus();
   };
 
+  const handleSaveEdit = async (e: React.FormEvent, messageId: string) => {
+    e.preventDefault();
+    const trimmed = editDraft.trim();
+    if (!trimmed || !onEditMessage || isSavingEdit) return;
+    setIsSavingEdit(true);
+    setSendError(null);
+    try {
+      await onEditMessage(messageId, trimmed);
+      setEditingId(null);
+      setEditDraft('');
+    } catch (error) {
+      setSendError(getApiErrorMessage(error, 'Không thể sửa tin nhắn.'));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleConfirmDelete = async (messageId: string) => {
+    if (!onDeleteMessage || isDeletingId) return;
+    setIsDeletingId(messageId);
+    setSendError(null);
+    try {
+      await onDeleteMessage(messageId);
+      setConfirmDeleteId(null);
+    } catch (error) {
+      setSendError(getApiErrorMessage(error, 'Không thể xóa tin nhắn.'));
+    } finally {
+      setIsDeletingId(null);
+    }
+  };
+
   const canSend = (Boolean(inputText.trim()) || Boolean(pendingImage)) && !isSending && !isCompressing;
 
   return (
@@ -231,9 +282,13 @@ export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage, onC
             }
 
             const hasValidImage = Boolean(msg.imageUrl?.startsWith('data:image/'));
+            const isAuthor = Boolean(currentUserId && msg.authorId && currentUserId === msg.authorId);
+            const canEdit = Boolean(isAuthor && onEditMessage && msg.content);
+            const canDelete = Boolean((isAuthor || canModerateMessages) && onDeleteMessage);
+            const isEditing = editingId === msg.id;
 
             return (
-              <div key={msg.id} className="flex items-start gap-2.5 group">
+              <div key={msg.id} className="flex items-start gap-2.5 group relative">
                 {/* Avatar circle */}
                 <div className="w-7 h-7 rounded-full bg-cyan-950/60 border border-gt-cyan/40 text-gt-cyan flex items-center justify-center text-xs font-orbitron font-bold shrink-0 mt-0.5">
                   {msg.authorAvatarLetter || (msg.authorUsername || 'U')[0].toUpperCase()}
@@ -241,18 +296,121 @@ export const RoomChat: React.FC<RoomChatProps> = ({ messages, onSendMessage, onC
 
                 {/* Message details */}
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline gap-2 mb-0.5">
-                    <span className="font-orbitron font-bold text-xs text-gt-cyan tracking-wider">
-                      {msg.authorUsername}
-                    </span>
-                    <span className="text-[10px] font-mono text-gray-500">
-                      {msg.createdAt}
-                    </span>
+                  <div className="flex items-center justify-between gap-2 mb-0.5">
+                    <div className="flex items-baseline gap-1.5 min-w-0 flex-wrap">
+                      <span className="font-orbitron font-bold text-xs text-gt-cyan tracking-wider">
+                        {msg.authorUsername}
+                      </span>
+                      <span className="text-[10px] font-mono text-gray-500">
+                        {msg.createdAt}
+                      </span>
+                      {msg.editedAt && (
+                        <span className="text-[10px] font-mono text-gray-500 italic">
+                          (đã sửa)
+                        </span>
+                      )}
+                    </div>
+
+                    {(canEdit || canDelete) && !isEditing && (
+                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                        {confirmDeleteId === msg.id ? (
+                          <div className="flex items-center gap-1 bg-[#121824] border border-rose-500/40 rounded px-1.5 py-0.5 font-mono text-[10px]">
+                            <button
+                              type="button"
+                              disabled={isDeletingId === msg.id}
+                              onClick={() => void handleConfirmDelete(msg.id)}
+                              className="text-rose-400 hover:text-rose-300 font-bold cursor-pointer"
+                            >
+                              {isDeletingId === msg.id ? '...' : 'Xóa?'}
+                            </button>
+                            <span className="text-gray-600">·</span>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="text-gray-400 hover:text-white cursor-pointer"
+                            >
+                              Hủy
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            {canEdit && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setConfirmDeleteId(null);
+                                  setEditingId(msg.id);
+                                  setEditDraft(msg.content);
+                                }}
+                                aria-label="Sửa tin nhắn"
+                                title="Sửa tin nhắn"
+                                className="p-1 rounded text-gray-500 hover:text-gt-cyan hover:bg-gray-800/70 transition cursor-pointer"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                            )}
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingId(null);
+                                  setConfirmDeleteId(msg.id);
+                                }}
+                                aria-label="Xóa tin nhắn"
+                                title="Xóa tin nhắn"
+                                className="p-1 rounded text-gray-500 hover:text-rose-400 hover:bg-gray-800/70 transition cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  {msg.content && (
-                    <p className="text-xs text-gray-300 font-rajdhani font-medium leading-relaxed break-words">
-                      {msg.content}
-                    </p>
+
+                  {isEditing ? (
+                    <form onSubmit={(e) => void handleSaveEdit(e, msg.id)} className="mt-1 flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        autoFocus
+                        maxLength={1000}
+                        value={editDraft}
+                        onChange={(e) => setEditDraft(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            setEditingId(null);
+                            setEditDraft('');
+                          }
+                        }}
+                        className="flex-1 min-w-0 bg-[#121824] border border-gt-cyan/60 rounded-lg px-2.5 py-1 text-xs text-white outline-none"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isSavingEdit || !editDraft.trim()}
+                        aria-label="Lưu tin nhắn"
+                        className="p-1 rounded bg-gt-cyan/20 text-gt-cyan hover:bg-gt-cyan hover:text-black transition cursor-pointer disabled:opacity-40"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(null);
+                          setEditDraft('');
+                        }}
+                        aria-label="Hủy sửa"
+                        className="p-1 rounded text-gray-400 hover:text-white hover:bg-gray-800 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </form>
+                  ) : (
+                    msg.content && (
+                      <p className="text-xs text-gray-300 font-rajdhani font-medium leading-relaxed break-words">
+                        {msg.content}
+                      </p>
+                    )
                   )}
                   {hasValidImage && msg.imageUrl && (
                     <button

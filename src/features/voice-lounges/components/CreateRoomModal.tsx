@@ -9,6 +9,7 @@ import type {
   VoiceRoom,
 } from '../types/voice.types';
 import { getApiErrorMessage } from '@/services/api-client';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 interface CreateRoomModalProps {
   isOpen: boolean;
@@ -89,6 +90,8 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
 

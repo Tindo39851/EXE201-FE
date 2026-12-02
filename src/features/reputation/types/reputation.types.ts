@@ -18,7 +18,11 @@ export interface MetricRing {
 export interface ReputationReport {
   id: string;
   type: string;
+  targetType?: string;
+  source?: string;
   user: string;
+  reason?: string;
+  reporter?: string;
   status: string;
   badgeColor: 'red' | 'yellow' | 'cyan';
   timestamp?: string;
@@ -44,6 +48,18 @@ export interface TopRepPlayer {
   color: string;
 }
 
+export interface MyReputationSummary {
+  username: string;
+  reputationScore: number;
+  tier: string;
+  reviewsReceivedCount: number;
+  averageRating: number;
+  reportsSubmittedCount: number;
+  reportsAgainstCount: number;
+  pendingViolationsCount: number;
+  recentReviews: ReputationReview[];
+}
+
 export interface CreateReviewDto {
   user: string;
   stars: number;
@@ -51,8 +67,11 @@ export interface CreateReviewDto {
   badge?: string;
 }
 
+export type ReportTargetType = 'PLAYER' | 'VOICE_ROOM' | 'CLAN' | 'POST';
+
 export interface CreateReportDto {
   user: string;
   type: string;
   reason?: string;
+  targetType?: ReportTargetType;
 }

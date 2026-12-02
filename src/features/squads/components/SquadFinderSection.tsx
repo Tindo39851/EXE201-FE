@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { PlayerCard } from './PlayerCard';
 import { AiSquadRecommendations } from './AiSquadRecommendations';
 import { MySquadProfileModal } from './MySquadProfileModal';
+import { useAuth } from '@/contexts/AuthContext';
 import { useSquads } from '../hooks/useSquads';
 import { squadService } from '../services/squad.service';
+import type { SquadInvite } from '../types/squad.types';
 import {
   ArrowRight,
   ChevronLeft,
@@ -31,11 +33,66 @@ const GAMES = [
 export const SquadFinderSection: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
+  const { user } = useAuth();
   const isOnSquadFinderPage = pathname === '/squad-finder';
   const { players, activeGame, selectGame, invitePlayer, isLoading, refetch } = useSquads('ALL');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [matchmaking, setMatchmaking] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [myInvites, setMyInvites] = useState<SquadInvite[]>([]);
+
+  const loadSentInvites = useCallback(async () => {
+    if (!user) {
+      setMyInvites([]);
+      return;
+    }
+    const list = await squadService.getMyInvites();
+    setMyInvites(list);
+  }, [user]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      void loadSentInvites();
+    }, 0);
+    const handleInvitesUpdated = () => {
+      void loadSentInvites();
+    };
+    window.addEventListener('invites:updated', handleInvitesUpdated);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener('invites:updated', handleInvitesUpdated);
+    };
+  }, [loadSentInvites]);
+
+  const pendingTargetKeys = useMemo(() => {
+    const keys = new Set<string>();
+    if (!user) return keys;
+    const myUsername = user.username.toLowerCase();
+    for (const inv of myInvites) {
+      if (inv.status === 'PENDING' && inv.invitedBy?.toLowerCase() === myUsername) {
+        if (inv.playerId) keys.add(inv.playerId.toLowerCase());
+        if (inv.recipientUsername) keys.add(inv.recipientUsername.toLowerCase());
+      }
+    }
+    return keys;
+  }, [myInvites, user]);
+
+  const handleInvitePlayer = async (playerId: string) => {
+    const res = await invitePlayer(playerId);
+    if (res?.success && user) {
+      setMyInvites(prev => [
+        ...prev,
+        {
+          id: `pending_${playerId}_${Date.now()}`,
+          playerId,
+          invitedBy: user.username,
+          status: 'PENDING',
+        },
+      ]);
+      void loadSentInvites();
+    }
+    return res;
+  };
 
   const totalPages = Math.max(1, Math.ceil(players.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -101,7 +158,15 @@ export const SquadFinderSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            {user && (
+              <Link
+                href="/invites"
+                className="px-3.5 py-2 bg-[#080D15] hover:bg-gt-cyan/10 border border-gt-border hover:border-gt-cyan/50 text-gt-text hover:text-gt-cyan font-mono text-xs font-bold uppercase tracking-wider rounded-sm transition-all duration-200"
+              >
+                Lời mời đội
+              </Link>
+            )}
             <button
               onClick={() => setProfileModalOpen(true)}
               className="px-4 py-2 bg-gt-cyan/10 hover:bg-gt-cyan/20 border border-gt-cyan/40 text-gt-cyan font-mono text-xs font-bold uppercase tracking-wider rounded-sm cyber-cut-sm transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(0,240,255,0.2)]"
@@ -157,9 +222,19 @@ export const SquadFinderSection: React.FC = () => {
               Đang tải danh sách người chơi...
             </div>
           ) : paginatedPlayers.length > 0 ? (
-            paginatedPlayers.map((player) => (
-              <PlayerCard key={player.id} player={player} onInvite={invitePlayer} />
-            ))
+            paginatedPlayers.map((player) => {
+              const isAlreadyInvited =
+                pendingTargetKeys.has(player.id.toLowerCase()) ||
+                pendingTargetKeys.has(player.username.toLowerCase());
+              return (
+                <PlayerCard
+                  key={`${player.id}:${isAlreadyInvited ? 'sent' : 'idle'}`}
+                  player={player}
+                  isAlreadyInvited={isAlreadyInvited}
+                  onInvite={handleInvitePlayer}
+                />
+              );
+            })
           ) : (
             <div className="col-span-full py-16 text-center border border-dashed border-gt-border rounded-sm bg-gt-bg-card">
               <Gamepad2 size={36} className="mx-auto text-gt-text-dim mb-3 animate-bounce" />

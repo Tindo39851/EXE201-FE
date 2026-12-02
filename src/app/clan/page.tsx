@@ -27,15 +27,7 @@ export default function ClanHubPage() {
       <div className="pt-24 pb-20 px-6 max-w-7xl mx-auto space-y-8">
         
         {/* Header */}
-        <div className="space-y-3">
-          <Link
-            href="/"
-            className="font-mono text-xs text-gt-cyan hover:text-white inline-flex items-center gap-1.5 group tracking-wider uppercase"
-          >
-            <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-            <span>Quay lại trang chủ</span>
-          </Link>
-
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
             <div className="text-gt-green font-mono text-xs tracking-widest uppercase section-label">
               Cộng đồng đội nhóm
@@ -44,6 +36,16 @@ export default function ClanHubPage() {
               DANH SÁCH CLAN
               <Shield size={28} className="text-gt-cyan" />
             </h1>
+          </div>
+
+          <div>
+            <Link
+              href="/"
+              className="font-mono text-xs text-gt-cyan hover:text-white inline-flex items-center gap-1.5 group tracking-wider uppercase"
+            >
+              <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+              <span>Quay lại trang chủ</span>
+            </Link>
           </div>
         </div>
 

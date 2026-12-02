@@ -7,6 +7,7 @@ import { socialService } from '../services/social.service';
 import type { SocialComment } from '../types/social.types';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppState } from '@/contexts/AppStateContext';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 
 const TABS = ['ALL', 'LFG', 'TOURNAMENT', 'RECRUIT', 'ACHIEVEMENT'];
 const POST_TAGS = ['LFG', 'TOURNAMENT', 'RECRUIT', 'ACHIEVEMENT'] as const;
@@ -341,9 +342,14 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
 
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-start gap-3">
-                  <div className={`w-10 h-10 rounded-xl border ${post.avatarColor} flex items-center justify-center font-bold text-sm shrink-0`}>
-                    {post.initial}
-                  </div>
+                  <UserAvatar
+                    username={post.username}
+                    avatarUrl={post.avatarUrl}
+                    avatarDecoration={post.avatarDecoration}
+                    fallbackClassName={post.avatarColor}
+                    size="md"
+                    shape="rounded"
+                  />
 
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -462,16 +468,26 @@ export const SocialFeedSection: React.FC<SocialFeedSectionProps> = ({
                       {(commentsByPost[String(post.id)] ?? []).map(comment => {
                         const commentTime = resolveDisplayTime(comment.time, comment.createdAt);
                         return (
-                          <div key={comment.id} className="border-l-2 border-gt-cyan/50 pl-3">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-gt-cyan">{comment.username}</span>
-                              {commentTime && (
-                                <span className="text-[11px] text-gt-text-dim">
-                                  {commentTime}
-                                </span>
-                              )}
+                          <div key={comment.id} className="border-l-2 border-gt-cyan/50 pl-3 flex items-start gap-2.5">
+                            <UserAvatar
+                              username={comment.username}
+                              avatarUrl={comment.avatarUrl}
+                              avatarDecoration={comment.avatarDecoration}
+                              size="xs"
+                              shape="rounded"
+                              className="mt-0.5"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-gt-cyan">{comment.username}</span>
+                                {commentTime && (
+                                  <span className="text-[11px] text-gt-text-dim">
+                                    {commentTime}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-0.5 text-sm text-gt-text">{comment.content}</p>
                             </div>
-                            <p className="mt-1 text-sm text-gt-text">{comment.content}</p>
                           </div>
                         );
                       })}

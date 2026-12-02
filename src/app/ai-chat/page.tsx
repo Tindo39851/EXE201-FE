@@ -24,6 +24,7 @@ import { PremiumModal } from '@/components/ui/PremiumModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { getApiErrorMessage } from '@/services/api-client';
 import { aiChatService } from '@/features/ai-chat/services/ai-chat.service';
+import { SafeMarkdown } from '@/features/ai-chat/components/SafeMarkdown';
 import type {
   AiChatMessage,
   AiStatusResponse,
@@ -85,6 +86,29 @@ function buildSessionTitle(messages: AiChatMessage[]): string {
   if (!firstUser) return 'Cuộc trò chuyện mới';
   const clean = firstUser.content.trim();
   return clean.length > 36 ? `${clean.slice(0, 36)}...` : clean;
+}
+
+function detectMentionedGame(text: string): string | null {
+  const normalized = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase();
+
+  const matches: string[] = [];
+  if (/\b(valorant|valo)\b/.test(normalized)) {
+    matches.push('Valorant');
+  }
+  if (/\b(lmht|lol|league of legends|lien minh(?: huyen thoai)?)\b/.test(normalized)) {
+    matches.push('Liên Minh Huyền Thoại');
+  }
+  if (/\b(lien quan(?: mobile)?|aov|arena of valor|lqm)\b/.test(normalized)) {
+    matches.push('Liên Quân Mobile');
+  }
+  if (/\b(free\s*fire|freefire)\b/.test(normalized)) {
+    matches.push('Free Fire');
+  }
+  return matches.length === 1 ? matches[0] : null;
 }
 
 export default function AiChatPage() {
@@ -249,10 +273,13 @@ export default function AiChatPage() {
     try {
       const apiMessages = updatedMessages.map((msg, idx) => {
         if (attachContext && idx === updatedMessages.length - 1 && msg.role === 'user') {
-          return {
-            ...msg,
-            content: `[Ngữ cảnh: Game ${coachGame}, Rank ${coachRank}, Vai trò ${coachRole.trim() || 'Flex'}] ${msg.content}`,
-          };
+          const mentionedGame = detectMentionedGame(msg.content);
+          if (mentionedGame === null || mentionedGame === coachGame) {
+            return {
+              ...msg,
+              content: `[Hồ sơ tham khảo (chỉ áp dụng nếu liên quan trực tiếp đến câu hỏi): Game ${coachGame}, Rank ${coachRank}, Vai trò ${coachRole.trim() || 'Flex'}]\n${msg.content}`,
+            };
+          }
         }
         return msg;
       });
@@ -277,7 +304,17 @@ export default function AiChatPage() {
         persistSessions(finalSessions);
         return finalSessions;
       });
-      setStatus({ configured: true, model: response.model });
+      setStatus(prev => ({
+        configured: true,
+        model: response.model,
+        webSearchEnabled: prev?.webSearchEnabled,
+        dailyLimit: response.dailyLimit ?? prev?.dailyLimit,
+        remainingToday: response.remainingToday ?? prev?.remainingToday,
+        usedToday:
+          response.dailyLimit !== undefined && response.remainingToday !== undefined
+            ? response.dailyLimit - response.remainingToday
+            : prev?.usedToday,
+      }));
     } catch (requestError) {
       setChatError(
         getApiErrorMessage(requestError, 'Không thể kết nối AI Coach. Vui lòng kiểm tra lại cấu hình.')
@@ -395,6 +432,22 @@ export default function AiChatPage() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              {visibleStatus?.remainingToday !== undefined &&
+                visibleStatus?.dailyLimit !== undefined && (
+                  <div
+                    className={`hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] tabular-nums ${
+                      visibleStatus.remainingToday <= 10
+                        ? 'border-amber-500/50 bg-amber-500/10 text-amber-300'
+                        : 'border-gray-800 bg-[#0D121B] text-gray-300'
+                    }`}
+                    title="Số lượt hỏi AI Coach còn lại hôm nay"
+                  >
+                    <span>
+                      Còn {visibleStatus.remainingToday}/{visibleStatus.dailyLimit} lượt
+                    </span>
+                  </div>
+                )}
+
               <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-gray-800 bg-[#0D121B] text-[11px] text-gray-300">
                 <span
                   className={`w-2 h-2 rounded-full ${
@@ -454,7 +507,7 @@ export default function AiChatPage() {
                 </div>
                 <h2 className="text-xl font-bold text-white mb-3">AI Coach chỉ dành cho hội viên Premium</h2>
                 <p className="mb-6 text-sm leading-relaxed text-gray-300">
-                  Nâng cấp gói GameTrust Premium để mở khóa trợ lý chiến thuật, gợi ý phòng theo mô tả và đầy đủ tính năng AI.
+                  Nâng cấp gói GameTrust Premium để mở khóa trợ lý chiến thuật, gợi ý phòng theo mô tả và AI Coach với hạn mức 100 lượt hỏi/ngày (tối đa 6 lượt/phút, tự làm mới mỗi ngày).
                 </p>
                 <button
                   type="button"
@@ -482,13 +535,17 @@ export default function AiChatPage() {
                         </div>
                       )}
                       <div
-                        className={`max-w-[82%] px-4 py-3 rounded-2xl whitespace-pre-wrap leading-relaxed text-sm ${
+                        className={`max-w-[82%] px-4 py-3 rounded-2xl leading-relaxed text-sm ${
                           message.role === 'user'
-                            ? 'bg-gt-cyan text-black font-semibold'
+                            ? 'bg-gt-cyan text-black font-semibold whitespace-pre-wrap'
                             : 'bg-[#0D121B] border border-gray-800 text-gray-100'
                         }`}
                       >
-                        {message.content}
+                        {message.role === 'assistant' ? (
+                          <SafeMarkdown content={message.content} />
+                        ) : (
+                          message.content
+                        )}
                       </div>
                       {message.role === 'user' && (
                         <div className="shrink-0 w-8 h-8 rounded-lg border border-gt-magenta/50 bg-gt-magenta/10 flex items-center justify-center text-gt-magenta">

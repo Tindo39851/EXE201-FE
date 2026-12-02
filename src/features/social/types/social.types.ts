@@ -4,6 +4,8 @@ export interface SocialPost {
   username: string;
   initial: string;
   avatarColor: string;
+  avatarUrl?: string;
+  avatarDecoration?: string;
   timezone: string;
   tag: string;
   tagColor: string;
@@ -22,6 +24,8 @@ export interface SocialComment {
   postId: string;
   authorId: string;
   username: string;
+  avatarUrl?: string;
+  avatarDecoration?: string;
   content: string;
   createdAt: string;
   time?: string;

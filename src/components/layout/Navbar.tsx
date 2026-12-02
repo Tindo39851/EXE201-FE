@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, Sparkles, LogOut, Wallet, Crown } from 'lucide-react';
+import { Bell, Sparkles, LogOut, Wallet, Crown, Settings, Sun, Moon, Users, FileText, SlidersHorizontal } from 'lucide-react';
 import { AuthModal } from '@/components/ui/AuthModal';
 import { InboxModal } from '@/components/ui/InboxModal';
 import { PremiumModal } from '@/components/ui/PremiumModal';
+import { UserAvatar } from '@/components/ui/UserAvatar';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePreferences } from '@/contexts/PreferencesContext';
 import { walletService } from '@/features/wallet/services/wallet.service';
 import { squadService } from '@/features/squads/services/squad.service';
 import type { SquadInvite } from '@/features/squads/types/squad.types';
@@ -23,7 +25,28 @@ export default function Navbar() {
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [invites, setInvites] = useState<SquadInvite[]>([]);
   const [readNotifKeys, setReadNotifKeys] = useState<string[]>([]);
+  const [quickSettingsOpen, setQuickSettingsOpen] = useState(false);
+  const quickSettingsRef = useRef<HTMLDivElement>(null);
   const { user, logout } = useAuth();
+  const { preferences, setTheme, setFontSize, setReducedMotion } = usePreferences();
+
+  useEffect(() => {
+    if (!quickSettingsOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (quickSettingsRef.current && !quickSettingsRef.current.contains(e.target as Node)) {
+        setQuickSettingsOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQuickSettingsOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [quickSettingsOpen]);
 
   useEffect(() => {
     if (!user) return;
@@ -240,6 +263,140 @@ export default function Navbar() {
               )}
             </button>
 
+            <div className="relative" ref={quickSettingsRef}>
+              <button
+                type="button"
+                aria-label="Cài đặt nhanh"
+                aria-expanded={quickSettingsOpen}
+                title="Cài đặt nhanh & Giao diện"
+                onClick={() => setQuickSettingsOpen((prev) => !prev)}
+                className={`p-2 border rounded-sm transition-all duration-200 cursor-pointer ${
+                  quickSettingsOpen
+                    ? 'text-gt-cyan bg-gt-cyan/15 border-gt-cyan/40'
+                    : 'text-gt-text-dim hover:text-gt-cyan hover:bg-gt-cyan/10 border-transparent hover:border-gt-cyan/30'
+                }`}
+              >
+                <Settings size={18} />
+              </button>
+
+              {quickSettingsOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Cài đặt nhanh"
+                  className="absolute right-0 top-12 z-50 w-72 rounded-xl bg-[#0B0F17] border border-gt-border-bright shadow-[0_14px_36px_rgba(0,0,0,0.75)] p-4 space-y-4 font-mono text-xs"
+                >
+                  <div className="flex items-center justify-between pb-2.5 border-b border-gt-border/70">
+                    <span className="font-orbitron font-bold text-white uppercase text-[11px] flex items-center gap-1.5">
+                      <SlidersHorizontal size={13} className="text-gt-cyan" />
+                      Cài đặt nhanh
+                    </span>
+                    <Link
+                      href="/settings"
+                      onClick={() => setQuickSettingsOpen(false)}
+                      className="text-[11px] text-gt-cyan hover:underline"
+                    >
+                      Mở đầy đủ →
+                    </Link>
+                  </div>
+
+                  {/* Theme */}
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] uppercase tracking-wider text-gt-text-dim">Giao diện</div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setTheme('dark')}
+                        className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg border transition cursor-pointer ${
+                          preferences.theme === 'dark'
+                            ? 'bg-gt-cyan/15 border-gt-cyan text-gt-cyan font-bold'
+                            : 'border-gt-border text-gt-text-dim hover:text-white'
+                        }`}
+                      >
+                        <Moon size={13} />
+                        Tối
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTheme('light')}
+                        className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg border transition cursor-pointer ${
+                          preferences.theme === 'light'
+                            ? 'bg-gt-cyan/15 border-gt-cyan text-gt-cyan font-bold'
+                            : 'border-gt-border text-gt-text-dim hover:text-white'
+                        }`}
+                      >
+                        <Sun size={13} />
+                        Sáng
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Font Scale */}
+                  <div className="space-y-1.5">
+                    <div className="text-[10px] uppercase tracking-wider text-gt-text-dim">Cỡ chữ</div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {([
+                        { id: 'sm', label: 'Nhỏ' },
+                        { id: 'md', label: 'Vừa' },
+                        { id: 'lg', label: 'Lớn' },
+                      ] as const).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setFontSize(opt.id)}
+                          className={`py-1 rounded-lg border transition cursor-pointer ${
+                            preferences.fontSize === opt.id
+                              ? 'bg-gt-cyan/15 border-gt-cyan text-gt-cyan font-bold'
+                              : 'border-gt-border text-gt-text-dim hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Reduced Motion */}
+                  <label className="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-lg bg-[#080D15] border border-gt-border cursor-pointer">
+                    <span className="text-[11px] text-gray-200">Giảm hiệu ứng động</span>
+                    <input
+                      type="checkbox"
+                      checked={preferences.reducedMotion}
+                      onChange={(e) => setReducedMotion(e.target.checked)}
+                      className="accent-gt-cyan"
+                    />
+                  </label>
+
+                  {/* Quick Routes */}
+                  <div className="pt-2 border-t border-gt-border/70 flex flex-col gap-1">
+                    <Link
+                      href="/settings"
+                      onClick={() => setQuickSettingsOpen(false)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-gray-200 hover:bg-gt-cyan/10 hover:text-gt-cyan transition"
+                    >
+                      <Settings size={13} />
+                      Cài đặt tài khoản &amp; bảo mật
+                    </Link>
+                    <Link
+                      href="/invites"
+                      onClick={() => setQuickSettingsOpen(false)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-gray-200 hover:bg-gt-cyan/10 hover:text-gt-cyan transition"
+                    >
+                      <Users size={13} />
+                      Quản lý lời mời đội
+                    </Link>
+                    <Link
+                      href="/terms"
+                      onClick={() => setQuickSettingsOpen(false)}
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-gray-200 hover:bg-gt-cyan/10 hover:text-gt-cyan transition"
+                    >
+                      <FileText size={13} />
+                      Điều khoản &amp; Chính sách
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
             {user ? (
               <div className="flex items-center gap-1 sm:gap-3">
                 <Link
@@ -247,9 +404,13 @@ export default function Navbar() {
                   title="Xem hồ sơ cá nhân"
                   className="flex items-center gap-2 px-1.5 sm:px-3 py-1 bg-gt-bg-card border border-gt-cyan/50 hover:border-gt-cyan rounded-sm cyber-cut-sm shadow-[0_0_10px_rgba(0,240,255,0.2)] hover:shadow-[0_0_15px_rgba(0,240,255,0.4)] transition-all cursor-pointer"
                 >
-                  <div className="w-6 h-6 rounded-sm bg-gt-cyan/20 border border-gt-cyan flex items-center justify-center font-orbitron font-bold text-xs text-gt-cyan">
-                    {user.username?.charAt(0).toUpperCase()}
-                  </div>
+                  <UserAvatar
+                    username={user.username}
+                    avatarUrl={user.avatarUrl}
+                    avatarDecoration={user.avatarDecoration}
+                    size="xs"
+                    shape="square"
+                  />
                   <div className="hidden sm:flex flex-col">
                     <span className="font-orbitron font-bold text-xs text-white uppercase tracking-wider">
                       {user.username}

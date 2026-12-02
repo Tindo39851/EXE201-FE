@@ -149,7 +149,7 @@ export const HomeCommunityHub: React.FC = () => {
       {/* 3-Column Facebook Gaming Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Navigation & Game Categories */}
-        <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-20">
+        <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1">
           {/* Quick Functional Menu */}
           <div className="bg-[#0B0F17] border border-gray-800/90 rounded-2xl p-3 space-y-1">
             <div className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
@@ -418,7 +418,7 @@ export const HomeCommunityHub: React.FC = () => {
         </section>
 
         {/* RIGHT COLUMN: Live Rooms & Quick Profile/Wallet */}
-        <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-20">
+        <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:pr-1">
           <div className="bg-[#0B0F17] border border-gray-800/90 rounded-2xl p-4 space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">

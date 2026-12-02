@@ -24,23 +24,27 @@ export default function TournamentPage() {
       <main className="pt-24 px-6 md:px-12 max-w-7xl mx-auto pb-20">
         
         {/* Breadcrumb & Title */}
-        <div className="mb-8">
-          <Link
-            href="/"
-            className="font-mono text-xs text-gt-cyan hover:text-white inline-flex items-center gap-1.5 mb-4 group tracking-wider uppercase"
-          >
-            <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-            <span>Quay lại trang chủ</span>
-          </Link>
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div className="text-gt-magenta section-label mb-1">
+              Đấu trường Esports cộng đồng
+            </div>
 
-          <div className="text-gt-magenta section-label mb-1">
-            Đấu trường Esports cộng đồng
+            <h1 className="font-orbitron text-3xl sm:text-4xl text-white font-black tracking-wider flex items-center gap-3">
+              GIẢI ĐẤU ESPORTS
+              <Trophy size={28} className="text-gt-yellow" />
+            </h1>
           </div>
 
-          <h1 className="font-orbitron text-3xl sm:text-4xl text-white font-black tracking-wider flex items-center gap-3">
-            GIẢI ĐẤU ESPORTS
-            <Trophy size={28} className="text-gt-yellow" />
-          </h1>
+          <div>
+            <Link
+              href="/"
+              className="font-mono text-xs text-gt-cyan hover:text-white inline-flex items-center gap-1.5 group tracking-wider uppercase"
+            >
+              <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+              <span>Quay lại trang chủ</span>
+            </Link>
+          </div>
         </div>
 
         {/* Filter Tabs */}

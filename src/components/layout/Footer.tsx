@@ -49,6 +49,8 @@ export default function Footer() {
               <li><Link href="/ai-chat" className="hover:text-gt-cyan transition-colors">Trợ lý AI Coach</Link></li>
               <li><Link href="/wallet" className="hover:text-gt-cyan transition-colors">Ví &amp; Thanh toán</Link></li>
               <li><Link href="/profile" className="hover:text-gt-cyan transition-colors">Hồ sơ cá nhân</Link></li>
+              <li><Link href="/invites" className="hover:text-gt-cyan transition-colors">Quản lý lời mời</Link></li>
+              <li><Link href="/settings" className="hover:text-gt-cyan transition-colors">Cài đặt hệ thống</Link></li>
             </ul>
           </div>
         </div>
@@ -58,10 +60,10 @@ export default function Footer() {
           <p className="text-xs text-gt-text-dim">
             © 2026 GameTrust Vietnam. Nền tảng kết nối game thủ uy tín.
           </p>
-          <div className="flex gap-6 text-xs text-gt-text-dim">
-            <span className="hover:text-gt-cyan cursor-pointer transition-colors">Chính sách bảo mật</span>
-            <span className="hover:text-gt-cyan cursor-pointer transition-colors">Điều khoản sử dụng</span>
-            <span className="hover:text-gt-cyan cursor-pointer transition-colors">An toàn cộng đồng</span>
+          <div className="flex flex-wrap justify-center gap-6 text-xs text-gt-text-dim">
+            <Link href="/terms#privacy" className="hover:text-gt-cyan transition-colors">Chính sách bảo mật</Link>
+            <Link href="/terms#tos" className="hover:text-gt-cyan transition-colors">Điều khoản sử dụng</Link>
+            <Link href="/terms#community" className="hover:text-gt-cyan transition-colors">An toàn cộng đồng</Link>
           </div>
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-gt-green animate-pulse"></div>

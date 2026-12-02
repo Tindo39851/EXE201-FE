@@ -1,16 +1,24 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
+  Compass,
+  Crown,
   Eye,
   EyeOff,
   KeyRound,
   LayoutGrid,
   Lock,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
+  Radio,
   Search,
+  Settings,
   Table2,
   Users,
   X,
@@ -20,13 +28,22 @@ import { RoomCard } from './RoomCard';
 import { RoomTable } from './RoomTable';
 import { CreateRoomModal } from './CreateRoomModal';
 import { ActiveRoom } from './ActiveRoom';
+import { PremiumModal } from '@/components/ui/PremiumModal';
 import { useVoiceRooms } from '../hooks/useVoiceRooms';
 import { voiceService } from '../services/voice.service';
 import type { VoiceRoom } from '../types/voice.types';
 import { useAppState } from '@/contexts/AppStateContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useVoiceSession } from '@/contexts/VoiceSessionContext';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { getApiErrorMessage } from '@/services/api-client';
+
+const GAME_BANNERS: Record<string, string> = {
+  valorant: '/games/valorant.webp',
+  'league-of-legends': '/games/league-of-legends.webp',
+  'lien-quan': '/games/lien-quan.webp',
+  'free-fire': '/games/free-fire.webp',
+};
 
 let consumedJoinRoomId: string | null = null;
 
@@ -44,6 +61,34 @@ export const VoiceLoungesSection: React.FC = () => {
   const [showRoomPassword, setShowRoomPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [isVerifyingPassword, setIsVerifyingPassword] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [isRailCollapsed, setIsRailCollapsed] = useState(false);
+  const [premiumModalOpen, setPremiumModalOpen] = useState(false);
+
+  useBodyScrollLock(Boolean(passwordTargetRoom));
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem('gametrust_voice_view_mode');
+        if (saved === 'grid' || saved === 'table') {
+          setViewMode(saved);
+        }
+      } catch {
+        // ignore localStorage access errors
+      }
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  const handleViewModeChange = (mode: 'grid' | 'table') => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem('gametrust_voice_view_mode', mode);
+    } catch {
+      // ignore localStorage access errors
+    }
+  };
 
   const canManageRoom = useCallback(
     (room: VoiceRoom) =>
@@ -182,53 +227,306 @@ export const VoiceLoungesSection: React.FC = () => {
     };
   }, [joinRoomParam, router]);
 
-  // If user is currently in a room, render the inside room view
-  if (activeJoinedRoom && !isRoomMinimized) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <ActiveRoom
-          initialRoom={activeJoinedRoom}
-          onLeave={() => {
-            consumedJoinRoomId = null;
-            setActiveJoinedRoom(null);
-            setIsRoomMinimized(false);
-            if (joinRoomParam) {
-              router.replace('/voice-lounges', { scroll: false });
-            }
-          }}
-        />
-      </div>
-    );
-  }
+  const isInsideFullViewportRoom = Boolean(activeJoinedRoom && !isRoomMinimized);
+  const selectedGame = games.find(g => g.id === activeGameId);
+  const selectedGameBanner = activeGameId !== 'all' ? GAME_BANNERS[activeGameId] : undefined;
 
-  // Otherwise, render the Room Listing grid (Screenshot 1)
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      {/* Subheader Breadcrumbs & Live Telemetry */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-gray-500 uppercase tracking-widest mb-1">
-            <span>Trang chủ</span>
-            <span>/</span>
-            <span className="text-gt-cyan">Phòng Voice</span>
-          </div>
-          <div className="flex items-baseline gap-3 flex-wrap">
-            <h1 className="font-orbitron font-extrabold text-2xl lg:text-3xl text-white tracking-wider">
-              PHÒNG VOICE
-            </h1>
-            <span className="text-xs font-mono text-gray-400 tracking-wider">
-              {rawRoomsCount} phòng đang mở
-            </span>
-          </div>
-        </div>
+    <>
+      {isInsideFullViewportRoom && activeJoinedRoom ? (
+        <div className="fixed inset-0 top-16 z-30 bg-[#07090E] flex overflow-hidden">
+          {/* Collapsible Discord-style Left Rail */}
+          <aside
+            className={`hidden md:flex flex-col border-r border-gray-800/80 bg-[#0A0E17] shrink-0 transition-all duration-200 ${
+              isRailCollapsed ? 'w-14' : 'w-64'
+            }`}
+          >
+            <div className="px-3 py-3 border-b border-gray-800/80 flex items-center justify-between gap-2">
+              {!isRailCollapsed && (
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-gt-cyan font-bold truncate">
+                  Kênh Voice nhanh
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setIsRailCollapsed((prev) => !prev)}
+                aria-label={isRailCollapsed ? 'Mở thanh bên Voice' : 'Thu gọn thanh bên Voice'}
+                title={isRailCollapsed ? 'Mở thanh bên' : 'Thu gọn thanh bên'}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gt-cyan hover:bg-white/5 transition cursor-pointer mx-auto md:mx-0"
+              >
+                {isRailCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+              </button>
+            </div>
 
-        {/* Live Players Online Counter */}
-        <div className="flex items-center gap-2 self-start sm:self-auto bg-[#0D121B]/80 border border-gray-800 px-3.5 py-1.5 rounded-full text-xs font-mono text-emerald-400">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
-          <span className="font-bold">{totalPlayersOnline}</span>
-          <span className="text-gray-400">người đang voice</span>
+            <div className="p-2 border-b border-gray-800/60">
+              <button
+                type="button"
+                onClick={() => setIsRoomMinimized(true)}
+                title="Quay lại danh sách phòng Voice"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-mono text-gray-200 hover:bg-gt-cyan/10 hover:text-gt-cyan transition cursor-pointer"
+              >
+                <Compass className="w-4 h-4 shrink-0 text-gt-cyan" />
+                {!isRailCollapsed && <span className="truncate">Danh sách phòng</span>}
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-2 space-y-1">
+              {!isRailCollapsed && (
+                <div className="px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                  Phòng đang mở ({rooms.length})
+                </div>
+              )}
+              {rooms.slice(0, 10).map((r) => {
+                const isCurrent = r.id === activeJoinedRoom.id;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => handleRequestJoinRoom(r)}
+                    title={`${r.name} (${r.onlineCount}/${r.capacity})`}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs transition cursor-pointer ${
+                      isCurrent
+                        ? 'bg-gt-cyan/15 border border-gt-cyan/40 text-gt-cyan font-bold'
+                        : 'text-gray-300 hover:bg-white/[0.04] border border-transparent'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Radio className={`w-3.5 h-3.5 shrink-0 ${isCurrent ? 'text-emerald-400 animate-pulse' : 'text-gray-500'}`} />
+                      {!isRailCollapsed && <span className="truncate">{r.name}</span>}
+                    </div>
+                    {!isRailCollapsed && (
+                      <span className="font-mono text-[10px] text-gray-400 shrink-0 tabular-nums">
+                        {r.onlineCount}/{r.capacity}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Quick Nav Links */}
+            <div className="p-2 border-t border-gray-800/70 space-y-1 font-mono text-[11px]">
+              <Link
+                href="/squad-finder"
+                title="Tìm đồng đội"
+                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-300 hover:bg-white/[0.04] hover:text-gt-cyan transition"
+              >
+                <Users className="w-3.5 h-3.5 shrink-0 text-sky-400" />
+                {!isRailCollapsed && <span className="truncate">Tìm đồng đội</span>}
+              </Link>
+              <Link
+                href="/settings"
+                title="Cài đặt hệ thống"
+                className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-gray-300 hover:bg-white/[0.04] hover:text-gt-cyan transition"
+              >
+                <Settings className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+                {!isRailCollapsed && <span className="truncate">Cài đặt hệ thống</span>}
+              </Link>
+            </div>
+
+            {/* Free-Only Subtle Sponsor / Premium Upgrade Card */}
+            {!user?.isPremium && !isRailCollapsed && (
+              <div className="m-2.5 p-3 rounded-xl border border-amber-400/35 bg-gradient-to-br from-amber-500/10 via-[#0D1322] to-cyan-500/10 space-y-2">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-amber-300">
+                  <Crown className="w-3.5 h-3.5 text-amber-400" />
+                  GameTrust Premium
+                </div>
+                <p className="text-[11px] text-gray-300 leading-snug">
+                  Mở khóa AI Gợi ý phòng thông minh &amp; trải nghiệm không quảng cáo.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setPremiumModalOpen(true)}
+                  className="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-orbitron font-bold text-[10px] uppercase tracking-wider transition cursor-pointer"
+                >
+                  Nâng cấp ngay
+                </button>
+              </div>
+            )}
+          </aside>
+
+          {/* Main Full-Viewport Room Workspace */}
+          <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+            <ActiveRoom
+              initialRoom={activeJoinedRoom}
+              fullViewport
+              onRoomRenamed={() => void refreshRooms()}
+              onLeave={() => {
+                consumedJoinRoomId = null;
+                setActiveJoinedRoom(null);
+                setIsRoomMinimized(false);
+                if (joinRoomParam) {
+                  router.replace('/voice-lounges', { scroll: false });
+                }
+              }}
+            />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {/* Subheader: Game-specific Banner Hero when a game is selected, compact header otherwise */}
+      {activeGameId === 'all' ? (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-mono text-gray-500 uppercase tracking-widest mb-1">
+              <span>Trang chủ</span>
+              <span>/</span>
+              <span className="text-gt-cyan">Phòng Voice</span>
+            </div>
+            <div className="flex items-baseline gap-3 flex-wrap">
+              <h1 className="font-orbitron font-extrabold text-2xl lg:text-3xl text-white tracking-wider">
+                PHÒNG VOICE
+              </h1>
+              <span className="text-xs font-mono text-gray-400 tracking-wider">
+                {rawRoomsCount} phòng đang mở
+              </span>
+            </div>
+          </div>
+
+          {/* Live Players Online Counter */}
+          <div className="flex items-center gap-2 self-start sm:self-auto bg-[#0D121B]/80 border border-gray-800 px-3.5 py-1.5 rounded-full text-xs font-mono text-emerald-400">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
+            <span className="font-bold">{totalPlayersOnline}</span>
+            <span className="text-gray-400">người đang voice</span>
+          </div>
+        </div>
+      ) : (
+        <div className="relative overflow-hidden rounded-2xl border border-gt-cyan/30 bg-[#0B0F17] p-5 sm:p-6 mb-7 shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+          {selectedGameBanner && (
+            <>
+              <Image
+                src={selectedGameBanner}
+                alt={selectedGame?.name ?? activeGameId}
+                fill
+                sizes="(max-width: 1280px) 100vw, 1280px"
+                className="object-cover object-center opacity-25 scale-105 pointer-events-none select-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#07090E]/95 via-[#07090E]/82 to-[#07090E]/75 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#07090E]/92 via-transparent to-[#07090E]/55 pointer-events-none" />
+            </>
+          )}
+
+          <div className="relative z-10 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-mono text-gray-400 uppercase tracking-widest mb-1">
+                  <span>Trang chủ</span>
+                  <span>/</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setActiveGameId('all');
+                    }}
+                    className="hover:text-gt-cyan transition-colors cursor-pointer"
+                  >
+                    Phòng Voice
+                  </button>
+                  <span>/</span>
+                  <span className="text-gt-cyan">{selectedGame?.name ?? activeGameId}</span>
+                </div>
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  <h1 className="font-orbitron font-extrabold text-2xl lg:text-3xl text-white tracking-wider">
+                    {selectedGame?.name ?? 'PHÒNG VOICE'}
+                  </h1>
+                  <span className="text-xs font-mono text-gray-300 tracking-wider">
+                    {rawRoomsCount} phòng đang mở
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 self-start sm:self-auto bg-[#07090E]/90 border border-gray-700/80 px-3.5 py-1.5 rounded-full text-xs font-mono text-emerald-400">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#10b981]" />
+                <span className="font-bold">{totalPlayersOnline}</span>
+                <span className="text-gray-300">người đang voice</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-4 border-t border-white/10">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setActiveGameId('all');
+                  }}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#07090E]/90 border border-gray-700 hover:border-gt-cyan text-xs font-semibold text-gray-100 hover:text-gt-cyan transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Chọn game khác
+                </button>
+
+                <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[#07090E]/85 border border-gray-700/80">
+                  <span className="text-sm font-bold text-white">
+                    {selectedGame?.name ?? activeGameId}
+                  </span>
+                  <span className="text-gray-600">•</span>
+                  <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-medium">
+                    <Users className="w-3.5 h-3.5" />
+                    {selectedGame?.onlineCount ?? 0} đang voice
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative flex-1 sm:flex-initial sm:w-64">
+                  <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
+                    placeholder="Tìm phòng, rank, tag..."
+                    aria-label="Tìm kiếm phòng"
+                    className="w-full bg-[#07090E]/95 border border-gray-700 focus:border-gt-cyan rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-400 outline-none transition-colors"
+                  />
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Chế độ hiển thị phòng"
+                  className="inline-flex items-center p-1 rounded-xl bg-[#07090E]/95 border border-gray-700"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleViewModeChange('grid')}
+                    aria-pressed={viewMode === 'grid'}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      viewMode === 'grid'
+                        ? 'bg-gt-cyan/25 text-gt-cyan border border-gt-cyan/50'
+                        : 'text-gray-300 hover:text-white border border-transparent'
+                    }`}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                    Dạng lưới
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleViewModeChange('table')}
+                    aria-pressed={viewMode === 'table'}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      viewMode === 'table'
+                        ? 'bg-gt-cyan/25 text-gt-cyan border border-gt-cyan/50'
+                        : 'text-gray-300 hover:text-white border border-transparent'
+                    }`}
+                  >
+                    <Table2 className="w-3.5 h-3.5" />
+                    Dạng bảng
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gt-cyan text-gt-bg hover:bg-cyan-300 text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(0,240,255,0.28)] cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Tạo phòng
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Active Voice Session Banner when Minimized */}
       {activeJoinedRoom && (
@@ -297,20 +595,15 @@ export const VoiceLoungesSection: React.FC = () => {
         />
       ) : (
         <VoiceRoomListView
-          selectedGame={games.find(g => g.id === activeGameId)}
-          activeGameId={activeGameId}
           rooms={rooms}
           loading={loading}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onBackToGames={() => {
-            setSearchQuery('');
-            setActiveGameId('all');
-          }}
+          viewMode={viewMode}
           onCreateRoomClick={() => setIsCreateModalOpen(true)}
           canManageRoom={canManageRoom}
           onJoinRoom={handleRequestJoinRoom}
         />
+      )}
+        </div>
       )}
 
       {/* Room Password Prompt Modal */}
@@ -319,7 +612,7 @@ export const VoiceLoungesSection: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Nhập mật khẩu phòng"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
           onClick={closePasswordModal}
         >
           <div
@@ -420,146 +713,34 @@ export const VoiceLoungesSection: React.FC = () => {
           return created;
         }}
       />
-    </div>
+
+      <PremiumModal
+        isOpen={premiumModalOpen}
+        onClose={() => setPremiumModalOpen(false)}
+      />
+    </>
   );
 };
 
 interface VoiceRoomListViewProps {
-  selectedGame?: { id: string; name: string; shortName: string; count: number; onlineCount?: number };
-  activeGameId: string;
   rooms: VoiceRoom[];
   loading: boolean;
-  searchQuery: string;
-  onSearchChange: (q: string) => void;
-  onBackToGames: () => void;
+  viewMode: 'grid' | 'table';
   onCreateRoomClick: () => void;
   canManageRoom: (room: VoiceRoom) => boolean;
   onJoinRoom: (room: VoiceRoom) => void;
 }
 
 const VoiceRoomListView: React.FC<VoiceRoomListViewProps> = ({
-  selectedGame,
-  activeGameId,
   rooms,
   loading,
-  searchQuery,
-  onSearchChange,
-  onBackToGames,
+  viewMode,
   onCreateRoomClick,
   canManageRoom,
   onJoinRoom,
 }) => {
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      try {
-        const saved = window.localStorage.getItem('gametrust_voice_view_mode');
-        if (saved === 'grid' || saved === 'table') {
-          setViewMode(saved);
-        }
-      } catch {
-        // ignore localStorage access errors
-      }
-    }, 0);
-    return () => window.clearTimeout(timeout);
-  }, []);
-
-  const handleViewModeChange = (mode: 'grid' | 'table') => {
-    setViewMode(mode);
-    try {
-      window.localStorage.setItem('gametrust_voice_view_mode', mode);
-    } catch {
-      // ignore localStorage access errors
-    }
-  };
-
   return (
     <div className="space-y-6">
-      {/* Room List Toolbar: Back to Game Banners + Search + Grid/Table Toggle + Create */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-gray-800/80">
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={onBackToGames}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0D121B] border border-gray-800 hover:border-gt-cyan/60 text-xs font-semibold text-gray-200 hover:text-gt-cyan transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Chọn game khác
-          </button>
-
-          <div className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[#0D121B]/70 border border-gray-800/90">
-            <span className="text-sm font-bold text-white">
-              {selectedGame?.name ?? activeGameId}
-            </span>
-            <span className="text-gray-700">•</span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-medium">
-              <Users className="w-3.5 h-3.5" />
-              {selectedGame?.onlineCount ?? 0} đang voice
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Search rooms */}
-          <div className="relative flex-1 sm:flex-initial sm:w-64">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={e => onSearchChange(e.target.value)}
-              placeholder="Tìm phòng, rank, tag..."
-              aria-label="Tìm kiếm phòng"
-              className="w-full bg-[#0D121B] border border-gray-800 focus:border-gt-cyan rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-500 outline-none transition-colors"
-            />
-          </div>
-
-          {/* Grid / Table view toggle */}
-          <div
-            role="group"
-            aria-label="Chế độ hiển thị phòng"
-            className="inline-flex items-center p-1 rounded-xl bg-[#0D121B] border border-gray-800"
-          >
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('grid')}
-              aria-pressed={viewMode === 'grid'}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-gt-cyan/20 text-gt-cyan border border-gt-cyan/40'
-                  : 'text-gray-400 hover:text-white border border-transparent'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              Dạng lưới
-            </button>
-            <button
-              type="button"
-              onClick={() => handleViewModeChange('table')}
-              aria-pressed={viewMode === 'table'}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                viewMode === 'table'
-                  ? 'bg-gt-cyan/20 text-gt-cyan border border-gt-cyan/40'
-                  : 'text-gray-400 hover:text-white border border-transparent'
-              }`}
-            >
-              <Table2 className="w-3.5 h-3.5" />
-              Dạng bảng
-            </button>
-          </div>
-
-          {/* Create Room CTA */}
-          <button
-            type="button"
-            onClick={onCreateRoomClick}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gt-cyan text-gt-bg hover:bg-cyan-300 text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(0,240,255,0.28)] cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Tạo phòng
-          </button>
-        </div>
-      </div>
-
       {/* Rooms Content (Grid or Table) */}
       {loading ? (
         viewMode === 'table' ? (

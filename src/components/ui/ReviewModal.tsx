@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { getApiErrorMessage } from '@/services/api-client';
 import { X, Award, Star, Sparkles } from 'lucide-react';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { reputationService } from '@/features/reputation/services/reputation.service';
 import type { ReputationReview } from '@/features/reputation/types/reputation.types';
 
@@ -20,6 +21,8 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useBodyScrollLock(isOpen);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,15 +31,17 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
     setSubmitting(true);
     try {
       const review = await reputationService.submitReview({
-        user: targetUser,
+        user: targetUser.trim(),
         stars,
         badge,
-        quote,
+        quote: quote.trim(),
       });
+      setTargetUser('');
+      setQuote('');
       if (onSuccess) onSuccess(review);
       onClose();
     } catch (err: unknown) {
-      setErrorMsg(getApiErrorMessage(err, 'Failed to submit review'));
+      setErrorMsg(getApiErrorMessage(err, 'Không thể gửi đánh giá đồng đội. Vui lòng thử lại.'));
     } finally {
       setSubmitting(false);
     }
@@ -46,9 +51,10 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       <div className="absolute inset-0" onClick={onClose}></div>
 
-      <div className="relative z-10 w-full max-w-md bg-[#0B0F17] border-2 border-gt-magenta p-6 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,0,127,0.3)]">
+      <div className="relative z-10 w-full max-w-md bg-[#0B0F17] border-2 border-gt-magenta p-6 rounded-sm cyber-cut shadow-[0_0_50px_rgba(255,0,127,0.3)] max-h-[90vh] overflow-y-auto">
         <button
           onClick={onClose}
+          aria-label="Đóng cửa sổ đánh giá"
           className="absolute top-4 right-4 text-gt-text-dim hover:text-gt-magenta p-1 transition-colors cursor-pointer"
         >
           <X size={20} />
@@ -59,10 +65,10 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
             <Award size={24} className="text-gt-magenta" />
           </div>
           <h2 className="font-orbitron text-xl font-black text-white uppercase tracking-wider">
-            SUBMIT PLAYER ENDORSEMENT
+            ĐÁNH GIÁ ĐỒNG ĐỘI
           </h2>
           <p className="font-mono text-xs text-gt-text-dim mt-1">
-            Reward fair play and clutch teammates
+            Ghi nhận tinh thần fair-play và đồng đội ăn ý sau trận đấu
           </p>
         </div>
 
@@ -74,19 +80,19 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
 
         <form onSubmit={handleSubmit} className="space-y-4 font-mono text-xs">
           <div>
-            <label className="block text-gt-text-dim uppercase tracking-wider mb-1">Target Gamer Tag</label>
+            <label className="block text-gt-text-dim uppercase tracking-wider mb-1">Tên người chơi</label>
             <input
               type="text"
               required
               value={targetUser}
               onChange={(e) => setTargetUser(e.target.value)}
-              placeholder="e.g. AXIOM_V"
+              placeholder="VD: AXIOM_V"
               className="w-full bg-[#080B12] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none px-3 py-2 text-white rounded-sm"
             />
           </div>
 
           <div>
-            <label className="block text-gt-text-dim uppercase tracking-wider mb-1">Rating ({stars} / 5 Stars)</label>
+            <label className="block text-gt-text-dim uppercase tracking-wider mb-1">Đánh giá ({stars} / 5 sao)</label>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map((num) => (
                 <button
@@ -106,28 +112,28 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
           </div>
 
           <div>
-            <label className="block text-gt-text-dim uppercase tracking-wider mb-1">Badge Tag</label>
+            <label className="block text-gt-text-dim uppercase tracking-wider mb-1">Danh hiệu nổi bật</label>
             <select
               value={badge}
               onChange={(e) => setBadge(e.target.value)}
               className="w-full bg-[#080B12] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none px-3 py-2 text-white rounded-sm"
             >
-              <option value="Team Player">Team Player</option>
-              <option value="Clutch Player">Clutch Player</option>
-              <option value="Great IGL">Great IGL</option>
-              <option value="Calm Comms">Calm Comms</option>
-              <option value="Master Strategist">Master Strategist</option>
+              <option value="Team Player">Đồng đội ăn ý (Team Player)</option>
+              <option value="Clutch Player">Gánh team / Xử lý hay (Clutch Player)</option>
+              <option value="Great IGL">Chỉ huy chiến thuật tốt (Great IGL)</option>
+              <option value="Calm Comms">Giao tiếp bình tĩnh (Calm Comms)</option>
+              <option value="Master Strategist">Bậc thầy chiến thuật (Strategist)</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-gt-text-dim uppercase tracking-wider mb-1">Review Quote / Comment</label>
+            <label className="block text-gt-text-dim uppercase tracking-wider mb-1">Nhận xét chi tiết</label>
             <textarea
               required
               rows={3}
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
-              placeholder="Calm in clutch moments, great rotations..."
+              placeholder="Call bài rõ ràng, bình tĩnh trong tình huống quyết định..."
               className="w-full bg-[#080B12] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none p-3 text-white rounded-sm"
             />
           </div>
@@ -138,7 +144,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
             className="w-full py-3 bg-gradient-to-r from-gt-magenta to-pink-600 text-white font-orbitron text-xs font-bold uppercase tracking-wider cyber-cut glow-magenta flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             <Sparkles size={14} />
-            <span>{submitting ? 'TRANSMITTING...' : 'POST ENDORSEMENT'}</span>
+            <span>{submitting ? 'ĐANG GỬI...' : 'GỬI ĐÁNH GIÁ'}</span>
           </button>
         </form>
       </div>

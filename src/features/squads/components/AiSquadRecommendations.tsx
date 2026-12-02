@@ -43,6 +43,18 @@ interface AiRecommendation {
   matchedTraits?: string[];
 }
 
+const QUICK_TRAIT_CHIPS = [
+  'Leo Rank',
+  'Casual',
+  'Vui vẻ',
+  'Chill',
+  'Tryhard',
+  'Có mic',
+  'Không toxic',
+  'Kim Cương',
+  'Tinh Anh',
+];
+
 interface AiResponseData {
   isPremium: boolean;
   unlocked: boolean;
@@ -53,6 +65,8 @@ interface AiResponseData {
   analyzedRoomsCount?: number;
   emptyMessage?: string;
   requestedPreference?: string;
+  fallbackToOtherGames?: boolean;
+  fallbackNotice?: string;
   recommendations?: AiRecommendation[];
 }
 
@@ -223,6 +237,29 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
               )}
             </div>
           </div>
+          <div className="mt-2.5 space-y-2">
+            <div className="text-[11px] font-mono text-gt-text-dim">
+              Gợi ý tham số AI nhận diện: <span className="text-gray-300">Bậc rank · Chế độ chơi · Tính cách phòng · Số chỗ trống</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {QUICK_TRAIT_CHIPS.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  disabled={!isUnlocked || loading}
+                  onClick={() => {
+                    const clean = preference.trim();
+                    if (clean.toLowerCase().includes(chip.toLowerCase())) return;
+                    const next = clean ? `${clean}, ${chip}` : chip;
+                    setPreference(next.slice(0, 300));
+                  }}
+                  className="px-2.5 py-1 rounded-full border border-yellow-400/30 bg-yellow-400/10 hover:bg-yellow-400/20 text-[10px] font-mono text-yellow-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  + {chip}
+                </button>
+              ))}
+            </div>
+          </div>
           {appliedPreference && (
             <p className="mt-2 font-mono text-[10px] text-yellow-300">
               AI đang ưu tiên: “{data?.requestedPreference || appliedPreference}”
@@ -246,6 +283,12 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
               </span>
             </div>
 
+            {data.fallbackToOtherGames && data.fallbackNotice && (
+              <div className="px-3 py-2 rounded-sm border border-amber-400/40 bg-amber-400/10 font-mono text-[11px] text-amber-200">
+                {data.fallbackNotice}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {data.recommendations.map((rec) => (
                 <div
@@ -268,10 +311,12 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
                       </span>
                     </div>
 
-                    {appliedPreference && rec.preferenceMatchScore !== undefined && (
+                    {appliedPreference && (
                       <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
                         <span className="rounded-full border border-gt-cyan/40 bg-gt-cyan/10 px-2 py-0.5 text-gt-cyan">
-                          KHỚP MÔ TẢ {rec.preferenceMatchScore}%
+                          {rec.preferenceMatchScore && rec.preferenceMatchScore > 0
+                            ? `KHỚP MÔ TẢ ${rec.preferenceMatchScore}%`
+                            : 'Gợi ý theo phòng đang mở'}
                         </span>
                         {rec.matchedTraits?.slice(0, 3).map((trait) => (
                           <span key={trait} className="rounded-full border border-yellow-400/30 bg-yellow-400/10 px-2 py-0.5 text-yellow-200">
@@ -291,6 +336,19 @@ export const AiSquadRecommendations: React.FC<AiSquadRecommendationsProps> = ({
                         {rec.playMode ? ` · ${rec.playMode}` : ''}
                       </span>
                     </div>
+
+                    {!appliedPreference && rec.personalityTags && rec.personalityTags.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1 font-mono text-[10px]">
+                        {rec.personalityTags.slice(0, 3).map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-yellow-400/25 bg-yellow-400/10 px-2 py-0.5 text-yellow-200/90"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
 
                     {/* AI Reasoning Box */}
                     <div className="p-2.5 bg-[#090D15] border border-yellow-400/20 rounded-sm text-xs font-rajdhani text-yellow-200/90 flex items-start gap-2">

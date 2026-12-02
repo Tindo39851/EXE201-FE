@@ -81,15 +81,29 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
 
   return (
     <div className="group relative bg-[#0B0F17]/90 border border-gray-800/80 hover:border-gt-cyan/50 rounded-xl p-5 transition-all duration-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.6)] flex flex-col justify-between">
-      {/* Top Header: Title & Ping */}
+      {/* Top Header: Title, Member Counter & Ping */}
       <div>
         <div className="flex items-start justify-between gap-3 mb-2.5">
-          <h3 className="font-orbitron font-semibold text-white text-base tracking-wide truncate group-hover:text-gt-cyan transition-colors">
+          <h3 className="font-orbitron font-semibold text-white text-base tracking-wide truncate group-hover:text-gt-cyan transition-colors min-w-0">
             {room.name}
           </h3>
-          <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-400 shrink-0">
-            <Wifi className="w-3.5 h-3.5" />
-            <span>{room.ping}ms</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-mono font-semibold tabular-nums ${
+                isFull
+                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-300'
+                  : fillPercentage >= 75
+                  ? 'bg-amber-950/40 border-amber-500/40 text-amber-300'
+                  : 'bg-[#07090E] border-gray-800 text-gray-200'
+              }`}
+            >
+              <Users className="w-3 h-3 text-gt-cyan" />
+              {room.onlineCount}/{room.capacity}
+            </span>
+            <div className="flex items-center gap-1 text-[11px] font-mono text-emerald-400">
+              <Wifi className="w-3.5 h-3.5" />
+              <span>{room.ping}ms</span>
+            </div>
           </div>
         </div>
 
@@ -158,51 +172,45 @@ export const RoomCard: React.FC<RoomCardProps> = ({ room, canBypassLock = false,
           </div>
         )}
 
-        {/* Avatars Row & Capacity */}
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            {slots.map((member, index) => {
-              if (member) {
-                const isHost = member.isHost || index === 0;
-                return (
-                  <div
-                    key={member.id || index}
-                    className={`relative items-center justify-center shrink-0 ${index >= 5 ? 'hidden sm:flex' : 'flex'}`}
-                    title={member.username}
-                  >
-                    <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center font-orbitron font-bold text-xs transition-transform duration-200 group-hover:scale-105 ${
-                        isHost
-                          ? 'border-2 border-amber-400 text-amber-400 bg-amber-950/20 shadow-[0_0_10px_rgba(251,191,36,0.3)]'
-                          : 'border border-gray-700 bg-gray-900/90 text-cyan-300'
-                      }`}
-                    >
-                      {member.avatarLetter || member.username[0].toUpperCase()}
-                    </div>
-                    {member.muted && (
-                      <span className="absolute -bottom-0.5 -right-0.5 bg-rose-500 text-white rounded-full p-0.5">
-                        <MicOff className="w-2.5 h-2.5" />
-                      </span>
-                    )}
-                  </div>
-                );
-              }
-
-              // Empty Slot
+        {/* Avatars Row */}
+        <div className="flex items-center gap-2 mb-3 overflow-hidden">
+          {slots.map((member, index) => {
+            if (member) {
+              const isHost = member.isHost || index === 0;
               return (
                 <div
-                  key={`empty_${index}`}
-                  className={`w-9 h-9 rounded-full border border-dashed border-gray-800 items-center justify-center text-gray-600 text-xs font-mono shrink-0 ${index >= 5 ? 'hidden sm:flex' : 'flex'}`}
+                  key={member.id || index}
+                  className={`relative items-center justify-center shrink-0 ${index >= 5 ? 'hidden sm:flex' : 'flex'}`}
+                  title={member.username}
                 >
-                  +
+                  <div
+                    className={`w-9 h-9 rounded-full flex items-center justify-center font-orbitron font-bold text-xs transition-transform duration-200 group-hover:scale-105 ${
+                      isHost
+                        ? 'border-2 border-amber-400 text-amber-400 bg-amber-950/20 shadow-[0_0_10px_rgba(251,191,36,0.3)]'
+                        : 'border border-gray-700 bg-gray-900/90 text-cyan-300'
+                    }`}
+                  >
+                    {member.avatarLetter || member.username[0].toUpperCase()}
+                  </div>
+                  {member.muted && (
+                    <span className="absolute -bottom-0.5 -right-0.5 bg-rose-500 text-white rounded-full p-0.5">
+                      <MicOff className="w-2.5 h-2.5" />
+                    </span>
+                  )}
                 </div>
               );
-            })}
-          </div>
+            }
 
-          <span className="text-xs font-mono text-gray-400">
-            {room.onlineCount}/{room.capacity}
-          </span>
+            // Empty Slot
+            return (
+              <div
+                key={`empty_${index}`}
+                className={`w-9 h-9 rounded-full border border-dashed border-gray-800 items-center justify-center text-gray-600 text-xs font-mono shrink-0 ${index >= 5 ? 'hidden sm:flex' : 'flex'}`}
+              >
+                +
+              </div>
+            );
+          })}
         </div>
 
         {/* Capacity Progress Bar */}
