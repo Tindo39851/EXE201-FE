@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 const PUBLIC_ROUTES = new Set(['/login', '/terms']);
@@ -14,9 +14,16 @@ function LoadingScreen() {
   return (
     <div className="min-h-screen bg-[#05070B] text-white flex items-center justify-center px-6">
       <div className="flex flex-col items-center gap-4" role="status" aria-live="polite">
-        <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-gt-cyan/60 bg-gt-cyan/10 text-gt-cyan shadow-[0_0_35px_rgba(0,240,255,0.2)]">
-          <div className="absolute inset-0 rounded-2xl border border-gt-cyan/30 animate-ping" />
-          <ShieldCheck className="h-8 w-8" />
+        <div className="relative flex h-20 w-24 items-center justify-center rounded-2xl border border-gt-cyan/40 bg-gt-cyan/5 shadow-[0_0_35px_rgba(0,239,254,0.2)]">
+          <div className="absolute inset-0 rounded-2xl border border-gt-cyan/25 animate-ping" />
+          <Image
+            src="/logo-mark.png"
+            alt="GameTrust Logo"
+            width={616}
+            height={368}
+            priority
+            className="h-10 w-auto object-contain drop-shadow-[0_0_14px_rgba(0,239,254,0.55)]"
+          />
         </div>
         <div className="text-center">
           <p className="font-orbitron text-sm font-bold tracking-[0.24em] text-white">GAMETRUST</p>

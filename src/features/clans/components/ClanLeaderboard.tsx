@@ -37,45 +37,51 @@ export const ClanLeaderboard: React.FC<ClanLeaderboardProps> = ({
         </div>
 
         <div className="divide-y divide-gt-border/40 font-mono text-xs">
-          {clans.map((clan, index) => {
-            const rank = index + 1;
-            const isSelected = selectedClanId === clan.id;
-            return (
-              <div
-                key={clan.id}
-                className={`grid grid-cols-12 gap-4 p-3.5 transition-colors items-center group cursor-pointer ${
-                  isSelected ? 'bg-[#141E2E]' : 'hover:bg-[#18263B]'
-                }`}
-                onClick={() => onSelectClan(clan.id)}
-              >
-                <div className="col-span-1 font-orbitron font-bold text-sm">
-                  {rank === 1 ? <span className="text-gt-yellow">#1</span> :
-                   rank === 2 ? <span className="text-gt-cyan">#2</span> :
-                   rank === 3 ? <span className="text-gt-magenta">#3</span> :
-                   <span className="text-gt-text-dim">#{rank}</span>}
-                </div>
+          {clans.length === 0 ? (
+            <div className="p-8 text-center text-gt-text-dim">
+              Chưa có Clan nào trên bảng xếp hạng.
+            </div>
+          ) : (
+            clans.map((clan, index) => {
+              const rank = index + 1;
+              const isSelected = selectedClanId === clan.id;
+              return (
+                <div
+                  key={clan.id}
+                  className={`grid grid-cols-12 gap-4 p-3.5 transition-colors items-center group cursor-pointer ${
+                    isSelected ? 'bg-[#141E2E]' : 'hover:bg-[#18263B]'
+                  }`}
+                  onClick={() => onSelectClan(clan.id)}
+                >
+                  <div className="col-span-1 font-orbitron font-bold text-sm">
+                    {rank === 1 ? <span className="text-gt-yellow">#1</span> :
+                     rank === 2 ? <span className="text-gt-cyan">#2</span> :
+                     rank === 3 ? <span className="text-gt-magenta">#3</span> :
+                     <span className="text-gt-text-dim">#{rank}</span>}
+                  </div>
 
-                <div className="col-span-5 flex items-center gap-2">
-                  <span className="text-gt-cyan font-bold text-[11px]">[{clan.tag}]</span>
-                  <span className="font-orbitron text-xs sm:text-sm text-white group-hover:text-gt-cyan transition-colors truncate">
-                    {clan.name}
-                  </span>
-                </div>
+                  <div className="col-span-5 flex items-center gap-2">
+                    <span className="text-gt-cyan font-bold text-[11px]">[{clan.tag}]</span>
+                    <span className="font-orbitron text-xs sm:text-sm text-white group-hover:text-gt-cyan transition-colors truncate">
+                      {clan.name}
+                    </span>
+                  </div>
 
-                <div className="col-span-2 text-right text-gt-text-dim">
-                  {clan.members}
-                </div>
+                  <div className="col-span-2 text-right text-gt-text-dim">
+                    {clan.members}
+                  </div>
 
-                <div className="col-span-2 text-right text-gt-text-dim">
-                  {clan.wins}
-                </div>
+                  <div className="col-span-2 text-right text-gt-text-dim">
+                    {clan.wins}
+                  </div>
 
-                <div className="col-span-2 text-right font-orbitron font-bold text-gt-cyan">
-                  {clan.rating}
+                  <div className="col-span-2 text-right font-orbitron font-bold text-gt-cyan">
+                    {clan.rating}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </div>
     </div>

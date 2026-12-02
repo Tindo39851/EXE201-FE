@@ -9,20 +9,28 @@ export function useSquadMatchmaking() {
   const [matchResult, setMatchResult] = useState<MatchmakingResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const startMatchmaking = async (dto: MatchmakingRequestDto) => {
+  const startMatchmaking = async (dto: MatchmakingRequestDto): Promise<MatchmakingResult | null> => {
     setIsSearching(true);
     setMatchResult(null);
     setError(null);
 
+    const payload: MatchmakingRequestDto = {
+      ...dto,
+      neededRoles: dto.neededRoles.length > 0 ? dto.neededRoles : ['Any'],
+    };
+
     try {
-      // Simulate real matchmaking delay for UX
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      const result = await squadService.findSquad(dto);
+      await new Promise((resolve) => setTimeout(resolve, 650));
+      const result = await squadService.findSquad(payload);
       setMatchResult(result);
       return result;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Matchmaking failed');
-      throw err;
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể ghép đội lúc này. Vui lòng thử lại sau.'
+      );
+      return null;
     } finally {
       setIsSearching(false);
     }

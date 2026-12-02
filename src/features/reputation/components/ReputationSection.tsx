@@ -5,15 +5,39 @@ import Link from 'next/link';
 import { ShieldCheck, Activity, Award, ArrowRight, ShieldAlert } from 'lucide-react';
 import { useReputation } from '../hooks/useReputation';
 
-const RINGS = [
-  { label: 'AVG REP', value: 91, color: 'text-gt-cyan', stroke: '#22D3EE', shadow: 'rgba(34,211,238,0.4)' },
-  { label: 'SQUAD SUCCESS', value: 98, color: 'text-gt-magenta', stroke: '#EC4899', shadow: 'rgba(255,0,127,0.4)' },
-  { label: 'ZERO REPORTS', value: 97, color: 'text-gt-green', stroke: '#22C55E', shadow: 'rgba(0,255,102,0.4)' },
-  { label: 'VERIFIED', value: 99, color: 'text-gt-yellow', stroke: '#FFD700', shadow: 'rgba(255,215,0,0.4)' }
-];
-
 export const ReputationSection: React.FC = () => {
   const { metrics, topPlayers } = useReputation();
+
+  const rings = [
+    {
+      label: 'UY TÍN TB',
+      value: metrics?.ringScores?.repRatio ?? Math.round((metrics?.avgRepScore ?? 0) * 10),
+      color: 'text-gt-cyan',
+      stroke: '#22D3EE',
+      shadow: 'rgba(34,211,238,0.4)',
+    },
+    {
+      label: 'HOÀN THÀNH',
+      value: Math.round(metrics?.successRate ?? 0),
+      color: 'text-gt-magenta',
+      stroke: '#EC4899',
+      shadow: 'rgba(255,0,127,0.4)',
+    },
+    {
+      label: 'KHÔNG TOXIC',
+      value: metrics?.ringScores?.cleanRate ?? 0,
+      color: 'text-gt-green',
+      stroke: '#22C55E',
+      shadow: 'rgba(0,255,102,0.4)',
+    },
+    {
+      label: 'ĐÁNH GIÁ TỐT',
+      value: metrics?.ringScores?.positiveReviewRate ?? 0,
+      color: 'text-gt-yellow',
+      stroke: '#FFD700',
+      shadow: 'rgba(255,215,0,0.4)',
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl mx-auto">
@@ -50,33 +74,33 @@ export const ReputationSection: React.FC = () => {
             </div>
             
             <div className="text-gt-cyan font-orbitron font-extrabold bg-gt-cyan/15 border border-gt-cyan/40 px-2.5 py-0.5 rounded-sm text-xs shadow-[0_0_10px_rgba(34,211,238,0.2)]">
-              {metrics ? `${metrics.avgRepScore}/10` : '9.1/10'}
+              {metrics ? `${metrics.avgRepScore}/10` : '0/10'}
             </div>
           </div>
 
           <div className="flex flex-col gap-3 mt-2 font-mono text-xs">
             <div className="flex justify-between items-center border-b border-gt-border/60 pb-2.5">
-              <span className="text-gt-text-dim">Platform Avg Rep</span>
+              <span className="text-gt-text-dim">Điểm uy tín TB</span>
               <span className="text-gt-cyan font-bold font-orbitron text-sm">
-                {metrics ? `${metrics.avgRepScore}/10` : '9.1/10'}
+                {metrics ? `${metrics.avgRepScore}/10` : '0/10'}
               </span>
             </div>
             <div className="flex justify-between items-center border-b border-gt-border/60 pb-2.5">
-              <span className="text-gt-text-dim">Sessions Today</span>
+              <span className="text-gt-text-dim">Phiên hoạt động</span>
               <span className="text-gt-green font-bold font-orbitron text-sm">
-                {metrics ? metrics.totalSessions.toLocaleString() : '284,103'}
+                {(metrics?.totalSessions ?? 0).toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between items-center border-b border-gt-border/60 pb-2.5">
-              <span className="text-gt-text-dim">Toxicity Rate</span>
+              <span className="text-gt-text-dim">Tỉ lệ vi phạm</span>
               <span className="text-gt-red font-bold font-orbitron text-sm">
-                {metrics ? `${metrics.toxicityRate}%` : '0.4%'}
+                {metrics ? `${metrics.toxicityRate}%` : '0%'}
               </span>
             </div>
             <div className="flex justify-between items-center pt-0.5">
-              <span className="text-gt-text-dim">Squad Success Rate</span>
+              <span className="text-gt-text-dim">Đội hợp tác tốt</span>
               <span className="text-gt-cyan font-bold font-orbitron text-sm">
-                {metrics ? `${metrics.successRate}%` : '97.8%'}
+                {metrics ? `${metrics.successRate}%` : '0%'}
               </span>
             </div>
           </div>
@@ -90,7 +114,7 @@ export const ReputationSection: React.FC = () => {
           </div>
           
           <div className="grid grid-cols-4 gap-2 items-center mt-3">
-            {RINGS.map((ring, idx) => (
+            {rings.map((ring, idx) => (
               <div key={idx} className="flex flex-col items-center gap-2 group cursor-default">
                 <div className="relative w-14 h-14 sm:w-16 sm:h-16 group-hover:scale-105 transition-transform">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
@@ -129,22 +153,28 @@ export const ReputationSection: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-2.5 mt-1">
-            {topPlayers.map((p) => (
-              <div key={p.rank} className="flex items-center gap-3 p-1.5 rounded-sm hover:bg-[#18263B] transition-colors">
-                <div className="text-gt-text-dim font-orbitron font-bold text-xs w-4">#{p.rank}</div>
-                <div className="w-7 h-7 rounded-sm bg-gt-bg border border-gt-border flex items-center justify-center text-white font-orbitron text-xs font-bold">
-                  {p.name.charAt(0)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-orbitron font-bold text-xs text-white truncate">{p.name}</div>
-                  <div className="text-[10px] text-gt-text-dim font-mono uppercase truncate">{p.game} • {p.tier}</div>
-                </div>
-                <div className={`flex items-center gap-1 font-mono font-bold text-xs ${p.color}`}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-                  {p.rep}
-                </div>
+            {topPlayers.length === 0 ? (
+              <div className="py-6 text-center font-mono text-xs text-gt-text-dim border border-dashed border-gt-border rounded-sm">
+                Chưa có dữ liệu xếp hạng người chơi
               </div>
-            ))}
+            ) : (
+              topPlayers.slice(0, 4).map((p) => (
+                <div key={p.rank} className="flex items-center gap-3 p-1.5 rounded-sm hover:bg-[#18263B] transition-colors">
+                  <div className="text-gt-text-dim font-orbitron font-bold text-xs w-4">#{p.rank}</div>
+                  <div className="w-7 h-7 rounded-sm bg-gt-bg border border-gt-border flex items-center justify-center text-white font-orbitron text-xs font-bold">
+                    {p.name.charAt(0)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-orbitron font-bold text-xs text-white truncate">{p.name}</div>
+                    <div className="text-[10px] text-gt-text-dim font-mono uppercase truncate">{p.game} • {p.tier}</div>
+                  </div>
+                  <div className={`flex items-center gap-1 font-mono font-bold text-xs ${p.color}`}>
+                    <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                    {p.rep}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 

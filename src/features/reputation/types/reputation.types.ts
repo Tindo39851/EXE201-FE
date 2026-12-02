@@ -5,6 +5,15 @@ export interface PlatformMetrics {
   totalSessions: number;
   toxicityRate: number;
   successRate: number;
+  totalReviews?: number;
+  totalReports?: number;
+  starCounts?: Record<string, number>;
+  ringScores?: {
+    repRatio: number;
+    cleanRate: number;
+    positiveReviewRate: number;
+    resolvedReportRate: number;
+  };
 }
 
 export interface MetricRing {

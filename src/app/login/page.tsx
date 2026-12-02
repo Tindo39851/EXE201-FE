@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useMemo } from 'react';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { BrainCircuit, CheckCircle2, Headphones, ShieldCheck, Swords, Users } from 'lucide-react';
 import { AuthModal } from '@/components/ui/AuthModal';
@@ -32,9 +33,14 @@ function LoginScreen() {
         <div className="absolute -bottom-36 right-0 -z-10 h-96 w-96 rounded-full border border-gt-magenta/20 shadow-[0_0_120px_rgba(255,0,127,0.12)]" />
 
         <div className="flex items-center gap-3">
-          <div className="cyber-cut-sm flex h-12 w-12 items-center justify-center border border-gt-cyan bg-gradient-to-br from-gt-cyan/20 to-gt-magenta/20 shadow-[0_0_24px_rgba(0,240,255,0.25)]">
-            <span className="font-orbitron text-lg font-black text-white">GT</span>
-          </div>
+          <Image
+            src="/logo-mark.png"
+            alt="GameTrust Logo"
+            width={616}
+            height={368}
+            priority
+            className="h-11 w-auto object-contain drop-shadow-[0_0_16px_rgba(0,239,254,0.5)]"
+          />
           <div>
             <p className="font-orbitron text-xl font-black tracking-[0.14em] text-white">GAMETRUST</p>
             <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-gt-cyan">Esports matchmaking platform</p>
@@ -47,7 +53,7 @@ function LoginScreen() {
             Kết nối an toàn • Chơi game tin cậy
           </div>
           <h1 className="max-w-xl font-orbitron text-4xl font-black leading-[1.08] text-white sm:text-5xl lg:text-6xl">
-            VÀO TRậN CÙNG
+            VÀO TRẬN CÙNG
             <span className="mt-2 block bg-gradient-to-r from-gt-cyan via-white to-gt-magenta bg-clip-text text-transparent">
               ĐỒNG ĐỘI PHÙ HỢP
             </span>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Nunito, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "@livekit/components-styles";
 
@@ -9,9 +9,10 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
 });
 
-const inter = Inter({
+const nunito = Nunito({
   subsets: ["latin", "vietnamese"],
-  variable: "--font-inter",
+  variable: "--font-nunito",
+  weight: ["400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -39,11 +40,11 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${spaceGrotesk.variable} ${nunito.variable} ${jetbrainsMono.variable}`}
       data-scroll-behavior="smooth"
     >
       <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} bg-gt-bg text-gt-text font-sans antialiased`}
+        className={`${spaceGrotesk.variable} ${nunito.variable} ${jetbrainsMono.variable} bg-gt-bg text-gt-text font-sans antialiased`}
       >
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-Z20J36G2SD" strategy="afterInteractive" />
         <Script id="ga4-init" strategy="afterInteractive">

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell, Sparkles, LogOut, Wallet, Crown, Settings, Sun, Moon, Users, FileText, SlidersHorizontal } from 'lucide-react';
@@ -194,13 +195,14 @@ export default function Navbar() {
           
           {/* Left: Brand Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-9 h-9 flex items-center justify-center bg-gradient-to-br from-gt-primary/30 to-gt-cyan/25 border border-gt-primary/60 cyber-cut-sm shadow-[0_0_15px_rgba(59,130,246,0.35)] group-hover:shadow-[0_0_24px_rgba(34,211,238,0.6)] group-hover:scale-105 transition-all duration-300">
-              <span className="font-orbitron font-black text-xs tracking-wider text-gt-cyan group-hover:text-white transition-colors">
-                GT
-              </span>
-              <div className="absolute -top-1 -right-1 w-2 h-2 bg-gt-cyan rounded-full animate-ping"></div>
-              <div className="absolute -top-1 -right-1 w-2 h-2 bg-gt-cyan rounded-full"></div>
-            </div>
+            <Image
+              src="/logo-mark.png"
+              alt="GameTrust Logo"
+              width={616}
+              height={368}
+              priority
+              className="h-9 w-auto object-contain drop-shadow-[0_0_12px_rgba(0,239,254,0.45)] group-hover:drop-shadow-[0_0_18px_rgba(0,239,254,0.75)] group-hover:scale-105 transition-all duration-300"
+            />
             
             <div className="flex flex-col">
               <span className="font-orbitron font-extrabold text-lg text-white tracking-widest flex items-center gap-1 group-hover:text-gt-cyan transition-colors">

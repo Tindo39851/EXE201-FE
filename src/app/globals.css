@@ -19,10 +19,10 @@
   --color-gt-border-bright: #384C68;
   --color-gt-text: #F1F5F9;
   --color-gt-text-dim: #A7B4C7;
-  --font-heading: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-orbitron: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-rajdhani: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-space-grotesk), var(--font-nunito), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-nunito), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-orbitron: var(--font-space-grotesk), var(--font-nunito), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-rajdhani: var(--font-nunito), ui-rounded, ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 

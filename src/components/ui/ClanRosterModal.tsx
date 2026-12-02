@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Award, Mic } from 'lucide-react';
+import { X, Users } from 'lucide-react';
 import type { Clan } from '@/features/clans/types/clan.types';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { clanService } from '@/features/clans/services/clan.service';
@@ -26,19 +26,11 @@ export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, 
       const response = await clanService.requestJoinClan(clan.id);
       setMessage(response.message);
     } catch (error) {
-      setMessage(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Join request failed');
+      setMessage(error && typeof error === 'object' && 'message' in error ? String(error.message) : 'Gửi đơn gia nhập thất bại');
     } finally {
       setIsJoining(false);
     }
   };
-
-  const mockMembers = [
-    { name: `${clan.tag}_COMMANDER`, role: 'Guild Leader / IGL', rank: 'Radiant #4', rep: 9.9, mic: true },
-    { name: `${clan.tag}_VIPER`, role: 'First Fragger', rank: 'Radiant #12', rep: 9.8, mic: true },
-    { name: `${clan.tag}_NEXUS`, role: 'Sentinel / Strat', rank: 'Immortal 3', rep: 9.7, mic: true },
-    { name: `${clan.tag}_CYPHER`, role: 'Smokes / Flex', rank: 'Immortal 3', rep: 9.6, mic: true },
-    { name: `${clan.tag}_REAPER`, role: 'Initiator', rank: 'Immortal 2', rep: 9.5, mic: true },
-  ];
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
@@ -65,48 +57,28 @@ export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, 
               </span>
             </div>
             <p className="font-mono text-xs text-gt-text-dim mt-0.5">
-              Đang hoạt động • Tổng {clan.members} thành viên
+              Khu vực {clan.region} • {clan.members} thành viên • {clan.wins} trận thắng
             </p>
           </div>
         </div>
 
-        {/* Member List */}
-        <div className="space-y-3 max-h-[350px] overflow-y-auto pr-2">
-          {mockMembers.map((member, i) => (
-            <div
-              key={i}
-              className="flex items-center justify-between p-3 bg-[#111C2E] border border-gt-border hover:border-gt-cyan/50 rounded-sm font-mono text-xs transition-colors group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-sm bg-gt-bg border border-gt-border flex items-center justify-center font-orbitron font-bold text-gt-cyan text-xs">
-                  {i + 1}
-                </div>
-                <div>
-                  <div className="font-orbitron font-bold text-white group-hover:text-gt-cyan transition-colors">
-                    {member.name}
-                  </div>
-                  <div className="text-gt-text-dim text-[11px]">{member.role}</div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <span className="text-gt-yellow font-semibold">{member.rank}</span>
-                <span className="text-gt-cyan flex items-center gap-1">
-                  <Award size={13} /> {member.rep} REP
-                </span>
-                {member.mic && (
-                  <span className="p-1 bg-gt-green/10 border border-gt-green/30 text-gt-green rounded-sm">
-                    <Mic size={12} />
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
+        {/* Clan Summary & Roster Empty State */}
+        <div className="space-y-4 font-mono text-xs">
+          {clan.desc && (
+            <p className="p-3 bg-[#0B1220] border border-gt-border rounded-sm text-gray-300 leading-relaxed">
+              {clan.desc}
+            </p>
+          )}
+          <div className="p-6 bg-[#0B1220] border border-dashed border-gt-border rounded-sm text-center text-gt-text-dim">
+            <Users size={22} className="mx-auto mb-2 text-gt-cyan/70" />
+            <p className="text-white font-semibold mb-1">Danh sách thành viên công khai chưa có dữ liệu</p>
+            <p className="text-[11px]">Thành viên chính thức sẽ hiển thị sau khi ban quản trị Clan duyệt hồ sơ gia nhập.</p>
+          </div>
         </div>
 
-        <div className="mt-6 pt-4 border-t border-gt-border flex justify-between items-center">
+        <div className="mt-6 pt-4 border-t border-gt-border flex flex-wrap justify-between items-center gap-3">
           <span className="font-mono text-xs text-gt-text-dim">
-            Minimum Requirement: <strong className="text-gt-yellow">{clan.req}</strong>
+            Yêu cầu tối thiểu: <strong className="text-gt-yellow">{clan.req}</strong>
           </span>
           {message && <span className="font-mono text-xs text-gt-cyan">{message}</span>}
           <button
@@ -114,7 +86,7 @@ export const ClanRosterModal: React.FC<ClanRosterModalProps> = ({ clan, isOpen, 
             disabled={isJoining}
             className="px-6 py-2.5 bg-gt-cyan hover:bg-white text-black font-orbitron text-xs font-bold uppercase tracking-wider cyber-cut-sm cursor-pointer shadow-[0_0_15px_rgba(34,211,238,0.4)]"
           >
-            {isJoining ? 'Sending...' : 'Apply To Join Clan'}
+            {isJoining ? 'Đang gửi...' : 'Xin gia nhập Clan'}
           </button>
         </div>
       </div>

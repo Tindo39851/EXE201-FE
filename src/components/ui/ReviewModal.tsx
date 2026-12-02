@@ -86,7 +86,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onSuc
               required
               value={targetUser}
               onChange={(e) => setTargetUser(e.target.value)}
-              placeholder="VD: AXIOM_V"
+              placeholder="VD: ten_nguoi_choi"
               className="w-full bg-[#0B1220] border border-gt-border hover:border-gt-magenta focus:border-gt-magenta focus:outline-none px-3 py-2 text-white rounded-sm"
             />
           </div>

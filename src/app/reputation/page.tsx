@@ -152,37 +152,37 @@ export default function ReputationPage() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 divide-y lg:divide-y-0 lg:divide-x divide-gt-border/60">
             <div className="pt-2 lg:pt-0">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-cyan mb-1">
-                {metrics ? `${metrics.avgRepScore}` : '9.1'}
+                {metrics ? `${metrics.avgRepScore}` : '0'}
               </div>
               <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Điểm uy tín TB</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-green mb-1">
-                {metrics ? metrics.squadsFormed.toLocaleString() : '62,100'}
+                {(metrics?.squadsFormed ?? 0).toLocaleString()}
               </div>
               <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Đội đã ghép</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-magenta mb-1">
-                {metrics ? metrics.activeNow.toLocaleString() : '1,203'}
+                {(metrics?.activeNow ?? 0).toLocaleString()}
               </div>
               <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Đang hoạt động</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-yellow mb-1">
-                {metrics ? metrics.totalSessions.toLocaleString() : '284,103'}
+                {(metrics?.totalSessions ?? 0).toLocaleString()}
               </div>
               <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Phiên chơi</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-gt-green mb-1">
-                {metrics ? `${metrics.toxicityRate}%` : '0.4%'}
+                {metrics ? `${metrics.toxicityRate}%` : '0%'}
               </div>
               <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Tỉ lệ vi phạm</div>
             </div>
             <div className="pt-2 lg:pt-0 lg:pl-6">
               <div className="font-orbitron text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-gt-cyan via-gt-magenta to-gt-yellow mb-1">
-                {metrics ? `${metrics.successRate}%` : '97.8%'}
+                {metrics ? `${metrics.successRate}%` : '0%'}
               </div>
               <div className="font-mono text-xs text-gt-text-dim uppercase tracking-wider">Hoàn thành tốt</div>
             </div>
@@ -284,10 +284,26 @@ export default function ReputationPage() {
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <RingProgress percentage={91} color="#22D3EE" label="UY TÍN TRUNG BÌNH" />
-                <RingProgress percentage={98} color="#EC4899" label="HOÀN THÀNH TRẬN" />
-                <RingProgress percentage={97} color="#22C55E" label="KHÔNG BỊ BÁO CÁO" />
-                <RingProgress percentage={99} color="#FFD700" label="TÀI KHOẢN XÁC THỰC" />
+                <RingProgress
+                  percentage={metrics?.ringScores?.repRatio ?? Math.round((metrics?.avgRepScore ?? 0) * 10)}
+                  color="#22D3EE"
+                  label="UY TÍN TRUNG BÌNH"
+                />
+                <RingProgress
+                  percentage={Math.round(metrics?.successRate ?? 0)}
+                  color="#EC4899"
+                  label="HOÀN THÀNH TRẬN"
+                />
+                <RingProgress
+                  percentage={metrics?.ringScores?.cleanRate ?? 0}
+                  color="#22C55E"
+                  label="KHÔNG VI PHẠM"
+                />
+                <RingProgress
+                  percentage={metrics?.ringScores?.positiveReviewRate ?? 0}
+                  color="#FFD700"
+                  label="ĐÁNH GIÁ TÍCH CỰC"
+                />
               </div>
             </div>
 
@@ -296,20 +312,35 @@ export default function ReputationPage() {
               <div className="mb-6 flex items-center justify-between">
                 <div>
                   <div className="section-label text-gt-green mb-1 font-mono text-[10px] uppercase tracking-wide">
-                    Phân tầng uy tín
+                    Phản hồi đồng đội theo số sao
                   </div>
                   <h2 className="font-orbitron text-base font-bold text-white uppercase">
-                    PHÂN BỐ ĐIỂM UY TÍN
+                    PHÂN BỐ ĐÁNH GIÁ ({metrics?.totalReviews ?? reviews.length})
                   </h2>
                 </div>
               </div>
 
               <div className="space-y-4">
-                <BarRow label="1-3" count="10K" percentage={20} colorClass="bg-gt-red" />
-                <BarRow label="3-5" count="18K" percentage={35} colorClass="bg-gt-orange" />
-                <BarRow label="5-7" count="14K" percentage={28} colorClass="bg-gt-yellow" />
-                <BarRow label="7-9" count="10K" percentage={20} colorClass="bg-gt-green" />
-                <BarRow label="9-10" count="4K" percentage={8} colorClass="bg-gt-cyan" />
+                {[
+                  { star: '5', label: '5 ★', colorClass: 'bg-gt-cyan' },
+                  { star: '4', label: '4 ★', colorClass: 'bg-gt-green' },
+                  { star: '3', label: '3 ★', colorClass: 'bg-gt-yellow' },
+                  { star: '2', label: '2 ★', colorClass: 'bg-gt-orange' },
+                  { star: '1', label: '1 ★', colorClass: 'bg-gt-red' },
+                ].map((tier) => {
+                  const total = Math.max(1, metrics?.totalReviews ?? reviews.length);
+                  const countVal = metrics?.starCounts?.[tier.star] ?? reviews.filter((r) => r.stars === Number(tier.star)).length;
+                  const pct = (metrics?.totalReviews ?? reviews.length) === 0 ? 0 : Math.round((countVal / total) * 100);
+                  return (
+                    <BarRow
+                      key={tier.star}
+                      label={tier.label}
+                      count={String(countVal)}
+                      percentage={pct}
+                      colorClass={tier.colorClass}
+                    />
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -323,25 +354,31 @@ export default function ReputationPage() {
                 BẢNG XẾP HẠNG NGƯỜI CHƠI UY TÍN
               </h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {topPlayers.map((player) => (
-                <div
-                  key={`${player.rank}-${player.name}`}
-                  className="p-4 bg-[#0B1220] border border-gt-border rounded-sm flex items-center justify-between"
-                >
-                  <div>
-                    <div className="font-mono text-[10px] text-gt-text-dim uppercase">
-                      Hạng #{player.rank} · {player.game}
+            {topPlayers.length === 0 ? (
+              <div className="py-8 text-center font-mono text-xs text-gt-text-dim border border-dashed border-gt-border rounded-sm">
+                Chưa có người chơi nào trong bảng xếp hạng.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {topPlayers.map((player) => (
+                  <div
+                    key={`${player.rank}-${player.name}`}
+                    className="p-4 bg-[#0B1220] border border-gt-border rounded-sm flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="font-mono text-[10px] text-gt-text-dim uppercase">
+                        Hạng #{player.rank} · {player.game}
+                      </div>
+                      <div className={`font-orbitron text-sm font-bold mt-0.5 ${player.color}`}>
+                        {player.name}
+                      </div>
+                      <div className="font-mono text-[11px] text-gt-text-dim">{player.tier}</div>
                     </div>
-                    <div className={`font-orbitron text-sm font-bold mt-0.5 ${player.color}`}>
-                      {player.name}
-                    </div>
-                    <div className="font-mono text-[11px] text-gt-text-dim">{player.tier}</div>
+                    <div className="font-orbitron text-xl font-black text-white">{player.rep}</div>
                   </div>
-                  <div className="font-orbitron text-xl font-black text-white">{player.rep}</div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -374,20 +411,26 @@ export default function ReputationPage() {
                 </div>
               </div>
 
-              <div className="space-y-3">
-                {reports.map((report) => (
-                  <ReportRow
-                    key={report.id}
-                    id={report.id}
-                    type={report.type}
-                    targetType={report.targetType}
-                    source={report.source}
-                    user={report.user}
-                    status={report.status}
-                    badgeColor={report.badgeColor}
-                  />
-                ))}
-              </div>
+              {reports.length === 0 ? (
+                <div className="py-8 text-center font-mono text-xs text-gt-text-dim border border-dashed border-gt-border rounded-sm">
+                  Chưa có báo cáo vi phạm nào.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {reports.map((report) => (
+                    <ReportRow
+                      key={report.id}
+                      id={report.id}
+                      type={report.type}
+                      targetType={report.targetType}
+                      source={report.source}
+                      user={report.user}
+                      status={report.status}
+                      badgeColor={report.badgeColor}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Recent Reviews */}
@@ -410,20 +453,26 @@ export default function ReputationPage() {
                 </button>
               </div>
 
-              <div className="space-y-5">
-                {reviews.map((review) => (
-                  <ReviewRow
-                    key={review.id}
-                    user={review.user}
-                    stars={review.stars}
-                    quote={review.quote}
-                    author={review.author}
-                    time={review.time}
-                    badge={review.badge}
-                    badgeColor={review.badgeColor}
-                  />
-                ))}
-              </div>
+              {reviews.length === 0 ? (
+                <div className="py-8 text-center font-mono text-xs text-gt-text-dim border border-dashed border-gt-border rounded-sm">
+                  Chưa có đánh giá đồng đội nào. Hãy là người đầu tiên gửi đánh giá!
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {reviews.map((review) => (
+                    <ReviewRow
+                      key={review.id}
+                      user={review.user}
+                      stars={review.stars}
+                      quote={review.quote}
+                      author={review.author}
+                      time={review.time}
+                      badge={review.badge}
+                      badgeColor={review.badgeColor}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
 
           </div>

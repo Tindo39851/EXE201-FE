@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getApiErrorMessage } from '@/services/api-client';
-import { X, Shield, Lock, Mail, User, Sparkles, ArrowRight, ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
+import { X, Lock, Mail, User, Sparkles, ArrowRight, ArrowLeft, KeyRound, RotateCw } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
@@ -256,9 +257,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-sm bg-gradient-to-br from-gt-cyan/20 to-gt-magenta/20 border border-gt-cyan cyber-cut-sm mb-3 shadow-[0_0_15px_rgba(34,211,238,0.3)]">
-            <Shield size={24} className="text-gt-cyan animate-pulse" />
-          </div>
+          <Image
+            src="/logo-mark.png"
+            alt="GameTrust Logo"
+            width={616}
+            height={368}
+            className="h-10 w-auto mx-auto mb-3 object-contain drop-shadow-[0_0_14px_rgba(0,239,254,0.5)]"
+          />
           <h2 className="font-orbitron text-2xl font-black text-white uppercase tracking-wider text-glow-cyan">
             {mode === 'login'
               ? 'ĐĂNG NHẬP'
@@ -275,7 +280,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               ? (step === 'otp' ? 'Nhập mã OTP 6 số và mật khẩu mới' : 'Xác thực email tài khoản để đặt lại mật khẩu')
               : step === 'otp'
               ? 'Nhập mã OTP 6 số đã gửi về email của bạn'
-              : 'Tham gia cộng đồng hơn 62.000 game thủ GameTrust'}
+              : 'Tham gia cộng đồng kết nối game thủ uy tín GameTrust'}
           </p>
         </div>
 

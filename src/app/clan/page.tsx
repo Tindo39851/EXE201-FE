@@ -92,40 +92,55 @@ export default function ClanHubPage() {
               {clans.length} Clan đã đăng ký
             </div>
 
-            {clans.map((clan) => {
-              const isSelected = selectedClan?.id === clan.id;
-              return (
-                <div                  key={clan.id}
-                  onClick={() => selectClanById(clan.id)}
-                  className={`cursor-pointer p-4 rounded-sm border transition-all duration-300 flex items-center justify-between cyber-cut-sm ${
-                    isSelected                      ? 'border-l-4 border-l-gt-cyan border-y-gt-cyan/40 border-r-gt-cyan/40 bg-[#18263B] shadow-[0_0_15px_rgba(34,211,238,0.15)]'                      : 'border-gt-border bg-[#111C2E] hover:bg-[#111C2E] hover:border-gt-border-bright'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-sm bg-[#0B1220] border border-gt-cyan/50 flex items-center justify-center font-orbitron font-extrabold text-gt-cyan text-xs cyber-cut-sm">
-                      {clan.tag}
-                    </div>
-                    <div>
-                      <div className="font-orbitron text-xs sm:text-sm font-bold text-white tracking-wide">
-                        {clan.name}
+            {clans.length === 0 ? (
+              <div className="p-8 bg-[#111C2E] border border-dashed border-gt-border rounded-sm text-center font-mono text-xs text-gt-text-dim">
+                Chưa có Clan nào phù hợp với bộ lọc hiện tại.
+              </div>
+            ) : (
+              clans.map((clan) => {
+                const isSelected = selectedClan?.id === clan.id;
+                return (
+                  <div
+                    key={clan.id}
+                    onClick={() => selectClanById(clan.id)}
+                    className={`cursor-pointer p-4 rounded-sm border transition-all duration-300 flex items-center justify-between cyber-cut-sm ${
+                      isSelected
+                        ? 'border-l-4 border-l-gt-cyan border-y-gt-cyan/40 border-r-gt-cyan/40 bg-[#18263B] shadow-[0_0_15px_rgba(34,211,238,0.15)]'
+                        : 'border-gt-border bg-[#111C2E] hover:bg-[#111C2E] hover:border-gt-border-bright'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-sm bg-[#0B1220] border border-gt-cyan/50 flex items-center justify-center font-orbitron font-extrabold text-gt-cyan text-xs cyber-cut-sm">
+                        {clan.tag}
                       </div>
-                      <div className="font-mono text-[11px] text-gt-text-dim mt-0.5">
-                        {clan.members} members • <span className="text-gt-cyan font-bold">{clan.rating}</span>
+                      <div>
+                        <div className="font-orbitron text-xs sm:text-sm font-bold text-white tracking-wide">
+                          {clan.name}
+                        </div>
+                        <div className="font-mono text-[11px] text-gt-text-dim mt-0.5">
+                          {clan.members} members • <span className="text-gt-cyan font-bold">{clan.rating}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <span className="font-mono text-[10px] px-2 py-0.5 border border-gt-border rounded-sm uppercase text-gt-text-dim">
-                    {clan.tier}
-                  </span>
-                </div>
-              );
-            })}
+                    <span className="font-mono text-[10px] px-2 py-0.5 border border-gt-border rounded-sm uppercase text-gt-text-dim">
+                      {clan.tier}
+                    </span>
+                  </div>
+                );
+              })
+            )}
           </div>
 
           {/* Right Panel - Clan Detail & Standings */}
           <div className="lg:col-span-8 space-y-8">
-            {selectedClan && <ClanDetailCard clan={selectedClan} />}
+            {selectedClan ? (
+              <ClanDetailCard clan={selectedClan} />
+            ) : (
+              <div className="p-10 bg-[#111C2E] border border-dashed border-gt-border rounded-sm text-center font-mono text-xs text-gt-text-dim">
+                Chưa có Clan nào được tạo trên hệ thống.
+              </div>
+            )}
 
             <ClanLeaderboard
               clans={clans}

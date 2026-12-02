@@ -31,7 +31,12 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative font-mono text-xs">
+      {matches.length === 0 ? (
+        <div className="py-10 text-center font-mono text-xs text-gt-text-dim border border-dashed border-gt-border rounded-sm">
+          Chưa có dữ liệu nhánh đấu cho giải này.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative font-mono text-xs">
         {/* Quarterfinals */}
         <div className="flex flex-col gap-4">
           <div className="text-[11px] text-gt-text-dim uppercase text-center font-bold tracking-wider">
@@ -88,7 +93,8 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
             </div>
           ))}
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -47,6 +47,9 @@ export interface MatchmakingResult {
   channel?: string;
   matchedCount?: number;
   maxPlayers?: number;
+  onlineCount?: number;
+  createdNewRoom?: boolean;
+  matchedPlayers?: PlayerProfile[];
   voiceChannelUrl: string;
   status: 'QUEUED' | 'MATCHED' | 'FAILED';
 }

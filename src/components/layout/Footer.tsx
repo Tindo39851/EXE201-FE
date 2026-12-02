@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function Footer() {
@@ -9,10 +10,14 @@ export default function Footer() {
           
           {/* Brand */}
           <div className="col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-gradient-to-br from-gt-primary to-gt-cyan rounded-lg flex items-center justify-center shadow-[0_0_14px_rgba(59,130,246,0.35)]">
-                <span className="text-white font-heading text-xs font-bold">GT</span>
-              </div>
+            <div className="flex items-center gap-2.5 mb-4">
+              <Image
+                src="/logo-mark.png"
+                alt="GameTrust Logo"
+                width={616}
+                height={368}
+                className="h-8 w-auto object-contain drop-shadow-[0_0_10px_rgba(0,239,254,0.4)]"
+              />
               <span className="font-heading text-lg font-bold text-white tracking-wider">GAMETRUST</span>
             </div>
             <p className="text-gt-text-dim text-xs leading-relaxed">

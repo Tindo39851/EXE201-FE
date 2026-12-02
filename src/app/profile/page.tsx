@@ -7,12 +7,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { tournamentService } from '@/features/tournaments/services/tournament.service';
 import { walletService } from '@/features/wallet/services/wallet.service';
 import { squadService } from '@/features/squads/services/squad.service';
+import { reputationService } from '@/features/reputation/services/reputation.service';
 import { MySquadProfileModal } from '@/features/squads/components/MySquadProfileModal';
 import { UserAvatar } from '@/components/ui/UserAvatar';
 import { AvatarEditorModal } from '@/components/ui/AvatarEditorModal';
 import { AVATAR_PRESETS, isAvatarImageUrl } from '@/lib/avatar';
 import type { TournamentRegistration } from '@/features/tournaments/types/tournament.types';
 import type { PlayerProfile } from '@/features/squads/types/squad.types';
+import type { MyReputationSummary } from '@/features/reputation/types/reputation.types';
 import {
   ArrowLeft,
   Award,
@@ -25,13 +27,6 @@ import {
   Trash2,
   Trophy,
 } from 'lucide-react';
-
-const HEATMAP_PATTERN = [
-  0, 1, 0, 2, 1, 2, 0,
-  1, 0, 2, 2, 0, 1, 2,
-  0, 2, 1, 0, 2, 2, 1,
-  1, 0, 0, 2, 1, 0, 0,
-];
 
 const SLOT_STYLE = {
   backgroundImage:
@@ -46,6 +41,7 @@ export default function ProfilePage() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [squadProfile, setSquadProfile] = useState<PlayerProfile | null>(null);
+  const [myRep, setMyRep] = useState<MyReputationSummary | null>(null);
   const [squadModalOpen, setSquadModalOpen] = useState(false);
 
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
@@ -84,11 +80,13 @@ export default function ProfilePage() {
     const timer = window.setTimeout(async () => {
       setLoadingTournaments(true);
       try {
-        const [data] = await Promise.all([
+        const [data, repSummary] = await Promise.all([
           tournamentService.getMyTournaments(),
+          reputationService.getMyReputation(),
           refreshSquadProfile(),
         ]);
         setTournaments(data);
+        setMyRep(repSummary);
       } finally {
         setLoadingTournaments(false);
       }
@@ -698,69 +696,48 @@ export default function ProfilePage() {
                 </b>
               </div>
               <div className="flex justify-between items-center py-2.5 border-t border-[#18263B] text-[13px] text-[#A7B4C7]">
-                <span>Số lần vi phạm</span>
-                <b className="text-[#E6ECF7]">0 lần</b>
+                <span>Phiếu vi phạm chờ xử lý</span>
+                <b className="text-[#E6ECF7]">{myRep ? `${myRep.pendingViolationsCount} phiếu` : '0 phiếu'}</b>
+              </div>
+              <div className="flex justify-between items-center py-2.5 border-t border-[#18263B] text-[13px] text-[#A7B4C7]">
+                <span>Đánh giá nhận được</span>
+                <b className="text-gt-cyan">
+                  {myRep ? `${myRep.reviewsReceivedCount} lượt${myRep.averageRating > 0 ? ` (${myRep.averageRating}★)` : ''}` : 'Chưa có'}
+                </b>
               </div>
               <div className="flex justify-between items-center pt-2.5 border-t border-[#18263B] text-[13px] text-[#A7B4C7]">
-                <span>Giao tiếp mic</span>
-                <b className="text-pink-400">Văn minh</b>
+                <span>Báo cáo đã gửi</span>
+                <b className="text-pink-400">{myRep ? myRep.reportsSubmittedCount : 0} lượt</b>
               </div>
             </div>
 
-            {/* 30-day Reputation Trend (Sample) */}
-            <div className="bg-[#111C2E] border border-[#18263B] rounded-xl p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
-                  Uy tín 30 ngày
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
-                  Mẫu
-                </span>
-              </div>
-              <svg viewBox="0 0 280 70" className="w-full h-[70px] mt-2.5" aria-hidden="true">
-                <defs>
-                  <linearGradient id="repTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M0 40 L40 34 L80 36 L120 22 L160 24 L200 14 L240 12 L280 10 V70 H0Z"
-                  fill="url(#repTrendGrad)"
-                />
-                <path
-                  d="M0 40 L40 34 L80 36 L120 22 L160 24 L200 14 L240 12 L280 10"
-                  fill="none"
-                  stroke="#22d3ee"
-                  strokeWidth="2"
-                />
-              </svg>
-            </div>
-
-            {/* 4-week Activity Heatmap (Sample) */}
+            {/* Real Recent Reviews Card */}
             <div className="bg-[#111C2E] border border-[#18263B] rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between mb-2.5">
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A7B4C7]">
-                  Hoạt động 4 tuần
+                  Đánh giá từ đồng đội
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">
-                  Mẫu
-                </span>
+                <Link href="/reputation" className="font-mono text-[10px] text-gt-cyan hover:underline">
+                  Xem tất cả →
+                </Link>
               </div>
-              <div className="grid grid-cols-7 gap-1.5">
-                {HEATMAP_PATTERN.map((level, idx) => (
-                  <span
-                    key={idx}
-                    className={`h-[18px] rounded-[4px] ${
-                      level === 2
-                        ? 'bg-[#22D3EE]'
-                        : level === 1
-                        ? 'bg-[#164E63]'
-                        : 'bg-[#18263B]'
-                    }`}
-                  />
-                ))}
-              </div>
+              {myRep && myRep.recentReviews && myRep.recentReviews.length > 0 ? (
+                <div className="space-y-2.5">
+                  {myRep.recentReviews.slice(0, 2).map((rev) => (
+                    <div key={rev.id} className="p-2.5 rounded-lg bg-[#0B1220] border border-[#18263B] text-xs">
+                      <div className="flex items-center justify-between text-[#A7B4C7] font-mono text-[10px] mb-1">
+                        <span>Từ {rev.author}</span>
+                        <span className="text-gt-yellow">{'★'.repeat(Math.max(1, Math.min(5, rev.stars)))}</span>
+                      </div>
+                      <p className="text-gray-200 line-clamp-2">{rev.quote}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[#A7B4C7] py-4 text-center border border-dashed border-[#29384D] rounded-lg">
+                  Chưa có đánh giá đồng đội nào gần đây.
+                </p>
+              )}
             </div>
 
             {/* Friends & Clan Coming-Soon Slot */}
