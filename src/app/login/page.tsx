@@ -13,7 +13,7 @@ const advantages = [
   { icon: Users, text: 'Tìm đồng đội theo game, rank và vai trò' },
   { icon: Headphones, text: 'Phòng voice realtime với LiveKit' },
   { icon: BrainCircuit, text: 'AI Coach và gợi ý phòng cho Premium' },
-  { icon: Swords, text: 'Giải đấu, clan và hệ thống uy tín' },
+  { icon: Swords, text: 'Giải đấu cộng đồng và hệ thống uy tín' },
 ];
 
 function LoginScreen() {

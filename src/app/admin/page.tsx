@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { adminService, type AdminUser, type AdminTournament, type AdminReport, type AdminClan, type AdminFeedback } from '@/services/admin.service';
+import { adminService, type AdminUser, type AdminTournament, type AdminReport, type AdminFeedback } from '@/services/admin.service';
 import { getApiErrorMessage } from '@/services/api-client';
 import {
   ShieldAlert,
@@ -18,7 +18,6 @@ import {
   LayoutDashboard,
   Trophy,
   AlertTriangle,
-  Shield,
   Server,
   Radio,
   Clock,
@@ -43,7 +42,7 @@ import {
 import { aiChatService } from '@/features/ai-chat/services/ai-chat.service';
 import type { AiChatMessage, AiPlayerAnalysisResponse, AiStatusResponse } from '@/features/ai-chat/types/ai-chat.types';
 
-type AdminTab = 'overview' | 'operatives' | 'tournaments' | 'reports' | 'clans' | 'feedback' | 'ai-sentinel';
+type AdminTab = 'overview' | 'operatives' | 'tournaments' | 'reports' | 'feedback' | 'ai-sentinel';
 
 export default function AdminPage() {
   const { user, loading, logout } = useAuth();
@@ -77,10 +76,6 @@ export default function AdminPage() {
   const [loadingReports, setLoadingReports] = useState(true);
   const [actingReportId, setActingReportId] = useState<string | null>(null);
 
-  // Clan Oversight States
-  const [clans, setClans] = useState<AdminClan[]>([]);
-  const [loadingClans, setLoadingClans] = useState(true);
-  const [actingClanId, setActingClanId] = useState<string | number | null>(null);
   const [feedbackList, setFeedbackList] = useState<AdminFeedback[]>([]);
   const [loadingFeedback, setLoadingFeedback] = useState(true);
   const [actingFeedbackId, setActingFeedbackId] = useState<string | null>(null);
@@ -129,20 +124,17 @@ export default function AdminPage() {
         setLoadingUsers(true);
         setLoadingTournaments(true);
         setLoadingReports(true);
-        setLoadingClans(true);
         setLoadingFeedback(true);
         try {
-          const [userData, tournamentData, reportData, clanData, feedbackData] = await Promise.all([
+          const [userData, tournamentData, reportData, feedbackData] = await Promise.all([
             adminService.getUsers(),
             adminService.getTournaments(),
             adminService.getReports(),
-            adminService.getClans(),
             adminService.getFeedback().catch(() => [] as AdminFeedback[]),
           ]);
           setUsers(userData);
           setTournaments(tournamentData);
           setReports(reportData);
-          setClans(clanData);
           setFeedbackList(feedbackData);
           setActionError(null);
         } catch (error) {
@@ -151,7 +143,6 @@ export default function AdminPage() {
           setLoadingUsers(false);
           setLoadingTournaments(false);
           setLoadingReports(false);
-          setLoadingClans(false);
           setLoadingFeedback(false);
         }
       };
@@ -159,19 +150,6 @@ export default function AdminPage() {
       void loadAdminData();
     }
   }, [user]);
-
-  const handleDeleteClan = async (clanId: string | number) => {
-    if (!confirm('Are you sure you want to disband this clan? This action cannot be undone.')) return;
-    setActingClanId(clanId);
-    try {
-      await adminService.deleteClan(clanId);
-      setClans(prev => prev.filter(c => c.id !== clanId));
-    } catch (error) {
-      setActionError(getApiErrorMessage(error, 'Không thể xóa clan.'));
-    } finally {
-      setActingClanId(null);
-    }
-  };
 
   const handleOpenEditUser = (targetUser: AdminUser) => {
     setEditingUser(targetUser);
@@ -491,7 +469,6 @@ export default function AdminPage() {
     { id: 'reports', label: 'Báo cáo vi phạm', icon: <AlertTriangle size={16} />, badge: pendingReportsCount > 0 ? `${pendingReportsCount} MỚI` : 'SẠCH' },
     { id: 'feedback', label: 'Góp ý & Báo lỗi', icon: <FileCode2 size={16} />, badge: openFeedbackCount > 0 ? `${openFeedbackCount} MỚI` : `${feedbackList.length}` },
     { id: 'ai-sentinel', label: 'Trợ lý AI kiểm duyệt', icon: <Bot size={16} />, badge: 'TRỢ LÝ AI' },
-    { id: 'clans', label: 'Clan', icon: <Shield size={16} />, badge: `${clans.length}` },
   ];
 
   return (
@@ -1370,113 +1347,6 @@ export default function AdminPage() {
                                     Closed Ticket
                                   </span>
                                 )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 5: CLANS DIRECTORY (Task 4) */}
-          {activeTab === 'clans' && (
-            <div className="space-y-6 animate-fadeIn">
-              <div>
-                <div className="section-label text-gt-cyan mb-1 font-mono text-xs uppercase tracking-widest flex items-center gap-2">
-                  <Shield size={14} />
-                  <span>GUILD OVERSIGHT // CLAN DIRECTORY</span>
-                </div>
-                <h1 className="font-orbitron text-2xl md:text-3xl font-black uppercase text-white tracking-widest">
-                  CLAN & FACTION DIRECTORY
-                </h1>
-              </div>
-
-              <div className="bg-[#111C2E] border border-gt-border p-6 rounded-sm space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-gt-border/60">
-                  <div className="font-mono text-xs text-gt-text-dim">
-                    Overseeing <span className="text-white font-bold">{clans.length}</span> registered esports factions
-                  </div>
-                  <div className="flex items-center gap-2 font-mono text-xs text-gt-cyan">
-                    <Shield size={14} className="animate-pulse" />
-                    <span>FACTION SYNC ACTIVE</span>
-                  </div>
-                </div>
-
-                {loadingClans ? (
-                  <div className="py-12 text-center font-mono text-xs text-gt-text-dim">
-                    Querying guild rosters from database...
-                  </div>
-                ) : clans.length === 0 ? (
-                  <div className="py-12 text-center font-mono text-xs text-gt-text-dim">
-                    No active clans found in platform registry.
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left font-mono text-xs">
-                      <thead>
-                        <tr className="border-b border-gt-border/60 text-gt-text-dim text-[11px] uppercase tracking-wider">
-                          <th className="pb-3 px-3">FACTION / CLAN</th>
-                          <th className="pb-3 px-3">FOUNDER / LEADER</th>
-                          <th className="pb-3 px-3">TIER & RATING</th>
-                          <th className="pb-3 px-3">ROSTER SIZE</th>
-                          <th className="pb-3 px-3">REGION</th>
-                          <th className="pb-3 px-3 text-right">CLEARANCE ACTION</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gt-border/40">
-                        {clans.map((c) => {
-                          return (
-                            <tr key={c.id} className="hover:bg-white/[0.02] transition-colors">
-                              <td className="py-3.5 px-3">
-                                <div className="flex items-center gap-2">
-                                  <span className="px-1.5 py-0.5 bg-gt-cyan/15 border border-gt-cyan/40 text-gt-cyan font-bold text-[10px] rounded-xs font-mono">
-                                    [{c.tag}]
-                                  </span>
-                                  <div className="font-orbitron font-bold text-white text-sm uppercase">
-                                    {c.name}
-                                  </div>
-                                </div>
-                              </td>
-
-                              <td className="py-3.5 px-3 text-gt-text-dim">
-                                <span className="text-white font-bold">{c.leader || 'N/A'}</span>
-                              </td>
-
-                              <td className="py-3.5 px-3">
-                                <div className="flex items-center gap-2">
-                                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm border border-gt-yellow/50 bg-gt-yellow/10 text-gt-yellow">
-                                    {c.tier || 'CHALLENGER'}
-                                  </span>
-                                  <span className="text-gt-text-dim text-[11px]">
-                                    {c.rating ?? 1200} ELO
-                                  </span>
-                                </div>
-                              </td>
-
-                              <td className="py-3.5 px-3">
-                                <span className="text-white font-bold">{c.membersCount ?? 1}</span>
-                                <span className="text-gt-text-dim text-[10px] ml-1">Thành viên</span>
-                              </td>
-
-                              <td className="py-3.5 px-3">
-                                <span className="font-mono text-gt-cyan text-[11px]">
-                                  {c.region || 'GLOBAL'}
-                                </span>
-                              </td>
-
-                              <td className="py-3.5 px-3 text-right">
-                                <button
-                                  onClick={() => handleDeleteClan(c.id)}
-                                  disabled={actingClanId === c.id}
-                                  title="Disband Clan Guild"
-                                  className="px-3 py-1 bg-gt-red/20 hover:bg-gt-red text-gt-red hover:text-white border border-gt-red/60 font-mono text-[10px] font-bold uppercase rounded-sm cyber-cut-sm transition-all cursor-pointer shadow-[0_0_8px_rgba(255,42,77,0.2)] active:scale-95 disabled:opacity-50"
-                                >
-                                  {actingClanId === c.id ? 'DISBANDING...' : 'DISBAND CLAN'}
-                                </button>
                               </td>
                             </tr>
                           );

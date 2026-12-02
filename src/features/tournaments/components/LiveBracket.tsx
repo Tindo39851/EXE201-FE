@@ -18,16 +18,16 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
       <div className="flex items-center justify-between mb-6 pb-3 border-b border-gt-border/80">
         <div>
           <div className="text-gt-text-dim font-mono text-[10px] uppercase tracking-widest mb-1">
-            — BRACKET_01 // REALTIME TREE
+            — SƠ ĐỒ NHÁNH ĐẤU // CẬP NHẬT TRỰC TIẾP
           </div>
           <h3 className="font-orbitron text-lg text-white font-extrabold flex items-center gap-2">
-            LIVE CHAMPIONSHIP BRACKET
+            NHÁNH ĐẤU GIẢI
             <Trophy size={16} className="text-gt-yellow" />
           </h3>
         </div>
         <span className="font-mono text-xs text-gt-green flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-gt-green animate-ping"></span>
-          REALTIME
+          TRỰC TIẾP
         </span>
       </div>
 
@@ -40,7 +40,7 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
         {/* Quarterfinals */}
         <div className="flex flex-col gap-4">
           <div className="text-[11px] text-gt-text-dim uppercase text-center font-bold tracking-wider">
-            Quarterfinals
+            Tứ kết
           </div>
           {qfMatches.map((m) => (
             <div key={m.id} className="bg-[#0B1220] border border-gt-border rounded-sm overflow-hidden shadow-sm">
@@ -59,7 +59,7 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
         {/* Semifinals */}
         <div className="flex flex-col gap-4 justify-center">
           <div className="text-[11px] text-gt-text-dim uppercase text-center font-bold tracking-wider">
-            Semifinals
+            Bán kết
           </div>
           {sfMatches.map((m) => (
             <div key={m.id} className="bg-[#0B1220] border border-gt-cyan/40 rounded-sm overflow-hidden shadow-[0_0_15px_rgba(34,211,238,0.1)]">
@@ -78,7 +78,7 @@ export const LiveBracket: React.FC<LiveBracketProps> = ({ matches }) => {
         {/* Finals */}
         <div className="flex flex-col gap-4 justify-center">
           <div className="text-[11px] text-gt-yellow uppercase text-center font-bold tracking-wider flex items-center justify-center gap-1">
-            <Sparkles size={12} /> Grand Finals
+            <Sparkles size={12} /> Chung kết
           </div>
           {fMatches.map((m) => (
             <div key={m.id} className="bg-[#0B1220] border border-gt-yellow/60 rounded-sm overflow-hidden shadow-[0_0_20px_rgba(255,215,0,0.15)]">

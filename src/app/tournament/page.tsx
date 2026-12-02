@@ -101,17 +101,17 @@ export default function TournamentPage() {
                       <div className="flex justify-between items-start mb-2">
                         {tournament.status === 'LIVE' && (
                           <span className="bg-gt-red text-white text-[9px] font-bold px-2 py-0.5 rounded-sm flex items-center gap-1 font-mono animate-pulse">
-                            <Radio size={10} /> LIVE
+                            <Radio size={10} /> ĐANG DIỄN RA
                           </span>
                         )}
                         {tournament.status === 'OPEN' && (
                           <span className="bg-gt-cyan/15 text-gt-cyan border border-gt-cyan/50 text-[9px] font-bold px-2 py-0.5 rounded-sm font-mono">
-                            OPEN
+                            ĐANG MỞ
                           </span>
                         )}
                         {tournament.status === 'UPCOMING' && (
                           <span className="bg-[#1A2636] text-gt-text-dim text-[9px] font-bold px-2 py-0.5 rounded-sm font-mono">
-                            UPCOMING
+                            SẮP TỚI
                           </span>
                         )}
                         <span className="font-mono text-[10px] text-gt-text-dim uppercase">{tournament.format}</span>
@@ -124,7 +124,7 @@ export default function TournamentPage() {
                         {tournament.game}
                       </div>
                       <div className="flex justify-between items-center text-xs font-mono pt-2 border-t border-gt-border/40">
-                        <span className="text-gt-yellow font-orbitron font-bold">{formatCurrency(tournament.prize)}</span>
+                        <span className="text-gt-yellow font-orbitron font-bold">{formatCurrency(tournament.prizePool ?? tournament.prize)}</span>
                         <span className="text-gt-magenta font-mono text-[11px] flex items-center gap-1">
                           <Clock size={11} /> {tournament.countdown}
                         </span>

@@ -12,7 +12,6 @@ import {
   MessageSquare,
   Plus,
   Radio,
-  Shield,
   Trophy,
   UserCheck,
   Users,
@@ -189,13 +188,6 @@ export const HomeCommunityHub: React.FC = () => {
             >
               <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
               <span>Giải đấu Esports</span>
-            </Link>
-            <Link
-              href="/clan"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-200 hover:bg-white/[0.04] hover:text-gt-cyan font-medium text-sm transition-colors"
-            >
-              <Shield className="w-4 h-4 text-pink-400 shrink-0" />
-              <span>Cộng đồng Clan</span>
             </Link>
           </div>
 

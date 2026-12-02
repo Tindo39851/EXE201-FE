@@ -8,7 +8,8 @@ export interface Tournament {
   game: GameTitle | string;
   status: TournamentStatus;
   format: string;
-  prize: number;
+  prize: number | string;
+  prizePool?: number | string;
   countdown: string;
   teams: number;
   featured?: boolean;

@@ -746,7 +746,7 @@ export default function ProfilePage() {
               className="flex-1 min-h-[90px] border border-dashed border-[#29384D] rounded-xl flex items-center justify-center px-4 text-[#A7B4C7]"
             >
               <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-center">
-                Bạn bè &amp; Clan · Sắp ra mắt
+                Bạn bè &amp; Tổ đội · Sắp ra mắt
               </span>
             </div>
           </div>

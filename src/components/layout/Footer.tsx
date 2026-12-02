@@ -32,7 +32,6 @@ export default function Footer() {
               <li><Link href="/squad-finder" className="hover:text-gt-cyan transition-colors">Tìm đồng đội</Link></li>
               <li><Link href="/voice-lounges" className="hover:text-gt-cyan transition-colors">Phòng Voice</Link></li>
               <li><Link href="/tournament" className="hover:text-gt-cyan transition-colors">Giải đấu</Link></li>
-              <li><Link href="/clan" className="hover:text-gt-cyan transition-colors">Clan</Link></li>
               <li><Link href="/reputation" className="hover:text-gt-cyan transition-colors">Uy tín</Link></li>
             </ul>
           </div>

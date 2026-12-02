@@ -164,7 +164,6 @@ export default function Navbar() {
     { name: 'Phòng Voice', href: '/voice-lounges' },
     { name: 'AI Coach', href: '/ai-chat' },
     { name: 'Giải đấu', href: '/tournament' },
-    { name: 'Clan', href: '/clan' },
     { name: 'Uy tín', href: '/reputation' },
     { name: 'Bảng tin', href: '/social-feed' },
     ...(user?.role === 'ADMIN' ? [{ name: '⚡ Quản trị', href: '/admin' }] : []),

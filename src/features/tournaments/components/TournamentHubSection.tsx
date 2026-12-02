@@ -37,7 +37,7 @@ export const TournamentHubSection: React.FC = () => {
       <div className="flex flex-col gap-3.5">
         {isLoading ? (
           <div className="py-8 text-center text-gt-text-dim font-mono text-xs">
-            LOADING ARENA EVENTS...
+            Đang tải danh sách giải đấu...
           </div>
         ) : (
           tournaments.map((t) => (
@@ -68,7 +68,7 @@ export const TournamentHubSection: React.FC = () => {
                 <div className="flex items-center gap-1.5 text-gt-text-dim font-mono text-xs">
                   <Users size={14} className="text-gt-cyan" />
                   <span className="text-white font-bold">{t.teams}</span>
-                  <span className="text-[10px]">TEAMS</span>
+                  <span className="text-[10px]">ĐỘI</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 text-gt-magenta font-mono text-xs">
@@ -77,14 +77,14 @@ export const TournamentHubSection: React.FC = () => {
                 </div>
 
                 <div className="font-orbitron font-extrabold text-gt-yellow text-glow-yellow text-lg text-right min-w-[95px]">
-                  {formatCurrency(t.prize)}
+                  {formatCurrency(t.prizePool ?? t.prize)}
                 </div>
 
                 <Link
                   href="/tournament"
                   className="px-4 py-1.5 border border-gt-cyan/70 text-gt-cyan font-mono text-xs uppercase tracking-wider hover:bg-gt-cyan hover:text-black transition-all duration-300 cyber-cut-sm active:scale-95 text-center font-bold"
                 >
-                  Register
+                  Đăng ký
                 </Link>
               </div>
             </div>
